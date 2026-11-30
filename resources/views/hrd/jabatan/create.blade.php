@@ -4,294 +4,112 @@
 @section('title', 'Tambah Jabatan')
 @section('page_title', 'Tambah Jabatan')
 
-@push('styles')
-<style>
-    #tjJabatanPage.tj-page {
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        box-sizing: border-box;
-    }
-
-    #tjJabatanPage .tj-card {
-        width: 100% !important;
-        max-width: none !important;
-        background: #ffffff;
-        border: 1px solid #d8e0da;
-        border-radius: 10px;
-        padding: 32px 40px;
-        box-sizing: border-box;
-    }
-
-    #tjJabatanPage .tj-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        padding-bottom: 18px;
-        margin-bottom: 24px;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    #tjJabatanPage .tj-header h1 {
-        margin: 0 0 6px;
-        font-size: 24px;
-        font-weight: 700;
-        color: #2c4a3e;
-        line-height: 1.25;
-    }
-
-    #tjJabatanPage .tj-header p {
-        margin: 0;
-        font-size: 14.5px;
-        color: #4b5563;
-        line-height: 1.45;
-    }
-
-    /* Tombol Kembali */
-    #tjJabatanPage .tj-btn-back {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 18px;
-        border-radius: 7px;
-        background: #f4f6f4;
-        color: #2c4a3e;
-        border: 1px solid #c6d2c9;
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-        white-space: nowrap;
-        box-sizing: border-box;
-    }
-
-    #tjJabatanPage .tj-btn-back:hover,
-    #tjJabatanPage .tj-btn-back:active {
-        background: #4a7c59;
-        color: #fdfdfc;
-        border-color: #4a7c59;
-    }
-
-    /* Pesan Error */
-    #tjJabatanPage .tj-err {
-        background: #fef2f2;
-        color: #991b1b;
-        border: 1px solid #fecaca;
-        border-left: 4px solid #991b1b;
-        border-radius: 8px;
-        padding: 14px 18px;
-        margin-bottom: 22px;
-        font-size: 14.5px;
-        line-height: 1.55;
-    }
-
-    #tjJabatanPage .tj-err ul {
-        margin: 8px 0 0 20px;
-        padding: 0;
-    }
-
-    /* Panduan Tipe Jabatan */
-    #tjJabatanPage .tj-guide {
-        background: #f4f6f4;
-        color: #1f2937;
-        border: 1px solid #d8e0da;
-        border-left: 4px solid #e3b535;
-        border-radius: 8px;
-        padding: 15px 18px;
-        margin-bottom: 24px;
-        font-size: 14px;
-        line-height: 1.6;
-    }
-
-    #tjJabatanPage .tj-guide strong {
-        color: #2c4a3e;
-    }
-
-    /* Grid Form */
-    #tjJabatanPage .tj-grid-2 {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 22px 32px;
-        margin-bottom: 22px;
-    }
-
-    #tjJabatanPage .tj-group {
-        margin-bottom: 22px;
-    }
-
-    #tjJabatanPage .tj-grid-2 .tj-group {
-        margin-bottom: 0;
-    }
-
-    #tjJabatanPage .tj-group label {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 14.5px;
-        font-weight: 700;
-        color: #111827;
-    }
-
-    /* Input, Select dan Textarea */
-    #tjJabatanPage .tj-group input[type="text"],
-    #tjJabatanPage .tj-group input[type="number"],
-    #tjJabatanPage .tj-group select,
-    #tjJabatanPage .tj-group textarea {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 12px 15px;
-        font-size: 15px;
-        line-height: 1.45;
-        color: #111827;
-        background: #ffffff;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 8px;
-        font-family: inherit;
-    }
-
-    #tjJabatanPage .tj-group input[type="text"]:focus,
-    #tjJabatanPage .tj-group input[type="number"]:focus,
-    #tjJabatanPage .tj-group select:focus,
-    #tjJabatanPage .tj-group textarea:focus {
-        outline: none;
-        border-color: #4a7c59;
-    }
-
-    #tjJabatanPage .tj-group textarea {
-        min-height: 125px;
-        resize: vertical;
-    }
-
-    #tjJabatanPage .tj-help {
-        display: block;
-        margin-top: 7px;
-        font-size: 13px;
-        color: #4b5563;
-        line-height: 1.45;
-    }
-
-    #tjJabatanPage .tj-error {
-        display: block;
-        margin-top: 7px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #991b1b;
-    }
-
-    /* Bagian Tombol Aksi */
-    #tjJabatanPage .tj-actions {
-        margin-top: 28px;
-        padding-top: 22px;
-        border-top: 1px solid #e5e7eb;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    /* Tombol Simpan Jabatan */
-    #tjJabatanPage .tj-btn-save {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px 24px;
-        border-radius: 8px;
-        border: 1.5px solid #4a7c59;
-        background: #4a7c59;
-        color: #fdfdfc;
-        font-size: 15px;
-        font-weight: 700;
-        cursor: pointer;
-        box-sizing: border-box;
-    }
-
-    #tjJabatanPage .tj-btn-save:hover,
-    #tjJabatanPage .tj-btn-save:active {
-        background: #3b6649;
-        border-color: #3b6649;
-    }
-
-    /* Tombol Batal */
-    #tjJabatanPage .tj-btn-cancel {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px 22px;
-        border-radius: 8px;
-        border: 1.5px solid #cbd5e1;
-        background: #ffffff;
-        color: #1f2937;
-        font-size: 15px;
-        font-weight: 600;
-        text-decoration: none;
-        box-sizing: border-box;
-    }
-
-    #tjJabatanPage .tj-btn-cancel:hover,
-    #tjJabatanPage .tj-btn-cancel:active {
-        background: #f4f6f4;
-        border-color: #4a7c59;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-        #tjJabatanPage .tj-grid-2 {
-            grid-template-columns: 1fr;
-        }
-
-        #tjJabatanPage .tj-card {
-            padding: 20px;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
-<div id="tjJabatanPage" class="tj-page">
-    <div class="tj-card">
 
-        <div class="tj-header">
+<div id="tjJabatanPage" class="m-0 box-border w-full max-w-none">
+
+    {{-- ======================================
+         CARD UTAMA
+    ====================================== --}}
+    <div class="box-border w-full max-w-none rounded-[10px] border border-[#D8E0DA] bg-white p-5 min-[769px]:px-10 min-[769px]:py-8">
+
+        {{-- ======================================
+             HEADER
+        ====================================== --}}
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] pb-[18px]">
+
             <div>
-                <h1>Tambah Jabatan</h1>
-                <p>Tambahkan jabatan baru ke sistem.</p>
+                <h1 class="mb-1.5 text-2xl font-bold leading-[1.25] text-[#2C4A3E]">
+                    Tambah Jabatan
+                </h1>
+
+                <p class="text-[14.5px] leading-[1.45] text-[#4B5563]">
+                    Tambahkan jabatan baru ke sistem.
+                </p>
             </div>
 
-            <a href="{{ route('hrd.jabatan.index') }}" class="tj-btn-back">
+            {{-- TOMBOL KEMBALI --}}
+            <a
+                href="{{ route('hrd.jabatan.index') }}"
+                class="inline-flex box-border items-center justify-center whitespace-nowrap rounded-[7px] border border-[#C6D2C9] bg-[#F4F6F4] px-[18px] py-2.5 text-sm font-semibold text-[#2C4A3E] no-underline transition-colors duration-200 hover:border-[#4A7C59] hover:bg-[#4A7C59] hover:text-[#FDFDFC] active:border-[#4A7C59] active:bg-[#4A7C59] active:text-[#FDFDFC]"
+            >
                 Kembali
             </a>
+
         </div>
 
-        {{-- Pesan Error --}}
+        {{-- ======================================
+             PESAN ERROR
+        ====================================== --}}
         @if($errors->any())
-            <div class="tj-err">
-                <strong>Terjadi kesalahan:</strong>
-                <ul>
+
+            <div
+                class="mb-[22px] rounded-lg border border-[#FECACA] border-l-4 border-l-[#991B1B] bg-[#FEF2F2] px-[18px] py-3.5 text-[14.5px] leading-[1.55] text-[#991B1B]"
+            >
+                <strong>
+                    Terjadi kesalahan:
+                </strong>
+
+                <ul class="ml-5 mt-2 list-disc pl-0">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
             </div>
+
         @endif
 
-        {{-- Panduan Tipe Jabatan --}}
-        <div class="tj-guide">
-            <strong>Panduan Tipe Jabatan:</strong><br>
-            <strong>Operasional</strong> —
-            Crew, Operator Loader Level 1, Operator Loader Level 2, dst.<br>
-            <strong>Struktural</strong> —
+        {{-- ======================================
+             PANDUAN TIPE JABATAN
+        ====================================== --}}
+        <div class="mb-6 rounded-lg border border-[#D8E0DA] border-l-4 border-l-[#E3B535] bg-[#F4F6F4] px-[18px] py-[15px] text-sm leading-[1.6] text-[#1F2937]">
+
+            <strong class="text-[#2C4A3E]">
+                Panduan Tipe Jabatan:
+            </strong>
+            <br>
+
+            <strong class="text-[#2C4A3E]">
+                Operasional
+            </strong>
+            —
+            Crew, Operator Loader Level 1, Operator Loader Level 2, dst.
+            <br>
+
+            <strong class="text-[#2C4A3E]">
+                Struktural
+            </strong>
+            —
             Wakil Foreman (urutan 1), Foreman (2),
             Wakil Supervisor (3), Supervisor (4),
             Wakil General Manager (5), Manager (6).
+
         </div>
 
-        <form method="POST" action="{{ route('hrd.jabatan.store') }}">
+        {{-- ======================================
+             FORM TAMBAH JABATAN
+        ====================================== --}}
+        <form
+            method="POST"
+            action="{{ route('hrd.jabatan.store') }}"
+        >
             @csrf
 
-            {{-- Nama Jabatan dan Tipe Jabatan --}}
-            <div class="tj-grid-2">
+            {{-- ======================================
+                 NAMA JABATAN DAN TIPE JABATAN
+            ====================================== --}}
+            <div class="mb-[22px] grid grid-cols-1 gap-x-8 gap-y-[22px] min-[769px]:grid-cols-2">
 
-                <div class="tj-group">
-                    <label for="nama_jabatan">Nama Jabatan</label>
+                {{-- NAMA JABATAN --}}
+                <div>
+
+                    <label
+                        for="nama_jabatan"
+                        class="mb-2 block text-[14.5px] font-bold text-[#111827]"
+                    >
+                        Nama Jabatan
+                    </label>
+
                     <input
                         type="text"
                         id="nama_jabatan"
@@ -300,21 +118,35 @@
                         required
                         placeholder="Contoh: Operator Loader Level 1"
                         autocomplete="off"
+                        class="box-border w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-[1.45] text-[#111827] outline-none focus:border-[#4A7C59] focus:outline-none focus:ring-0"
                     >
 
                     @error('nama_jabatan')
-                        <span class="tj-error">{{ $message }}</span>
+                        <span class="mt-[7px] block text-[13px] font-semibold text-[#991B1B]">
+                            {{ $message }}
+                        </span>
                     @enderror
+
                 </div>
 
-                <div class="tj-group">
-                    <label for="tipe_jabatan">Tipe Jabatan</label>
+                {{-- TIPE JABATAN --}}
+                <div>
+
+                    <label
+                        for="tipe_jabatan"
+                        class="mb-2 block text-[14.5px] font-bold text-[#111827]"
+                    >
+                        Tipe Jabatan
+                    </label>
+
                     <select
                         name="tipe_jabatan"
                         id="tipe_jabatan"
                         required
                         onchange="toggleUrutan()"
+                        class="box-border w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-[1.45] text-[#111827] outline-none focus:border-[#4A7C59] focus:outline-none focus:ring-0"
                     >
+
                         <option
                             value="operasional"
                             {{ old('tipe_jabatan', 'operasional') === 'operasional' ? 'selected' : '' }}
@@ -328,73 +160,113 @@
                         >
                             Struktural (Wakil Foreman, Foreman, Supervisor, dll)
                         </option>
+
                     </select>
 
                     @error('tipe_jabatan')
-                        <span class="tj-error">{{ $message }}</span>
+                        <span class="mt-[7px] block text-[13px] font-semibold text-[#991B1B]">
+                            {{ $message }}
+                        </span>
                     @enderror
+
                 </div>
 
             </div>
 
-            {{-- Level, Urutan dan Standar Nilai --}}
-            <div class="tj-grid-2">
+            {{-- ======================================
+                 LEVEL, URUTAN DAN STANDAR NILAI
+            ====================================== --}}
+            <div class="mb-[22px] grid grid-cols-1 gap-x-8 gap-y-[22px] min-[769px]:grid-cols-2">
 
+                {{-- URUTAN STRUKTURAL --}}
                 <div
                     id="wrap_urutan"
-                    class="tj-group"
-                    style="{{ old('tipe_jabatan') === 'struktural' ? '' : 'display:none;' }}"
+                    class="{{ old('tipe_jabatan') === 'struktural' ? 'block' : 'hidden' }}"
                 >
-                    <label for="urutan_struktural">
+
+                    <label
+                        for="urutan_struktural"
+                        class="mb-2 block text-[14.5px] font-bold text-[#111827]"
+                    >
                         Urutan Struktural
                     </label>
 
                     <select
                         id="urutan_struktural"
                         name="urutan_struktural"
+                        class="box-border w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-[1.45] text-[#111827] outline-none focus:border-[#4A7C59] focus:outline-none focus:ring-0"
                     >
-                        <option value="">-- Pilih Urutan --</option>
 
-                        <option value="1" {{ old('urutan_struktural') == 1 ? 'selected' : '' }}>
+                        <option value="">
+                            -- Pilih Urutan --
+                        </option>
+
+                        <option
+                            value="1"
+                            {{ old('urutan_struktural') == 1 ? 'selected' : '' }}
+                        >
                             1 — Wakil Foreman
                         </option>
 
-                        <option value="2" {{ old('urutan_struktural') == 2 ? 'selected' : '' }}>
+                        <option
+                            value="2"
+                            {{ old('urutan_struktural') == 2 ? 'selected' : '' }}
+                        >
                             2 — Foreman
                         </option>
 
-                        <option value="3" {{ old('urutan_struktural') == 3 ? 'selected' : '' }}>
+                        <option
+                            value="3"
+                            {{ old('urutan_struktural') == 3 ? 'selected' : '' }}
+                        >
                             3 — Wakil Supervisor
                         </option>
 
-                        <option value="4" {{ old('urutan_struktural') == 4 ? 'selected' : '' }}>
+                        <option
+                            value="4"
+                            {{ old('urutan_struktural') == 4 ? 'selected' : '' }}
+                        >
                             4 — Supervisor
                         </option>
 
-                        <option value="5" {{ old('urutan_struktural') == 5 ? 'selected' : '' }}>
+                        <option
+                            value="5"
+                            {{ old('urutan_struktural') == 5 ? 'selected' : '' }}
+                        >
                             5 — Wakil General Manager
                         </option>
 
-                        <option value="6" {{ old('urutan_struktural') == 6 ? 'selected' : '' }}>
+                        <option
+                            value="6"
+                            {{ old('urutan_struktural') == 6 ? 'selected' : '' }}
+                        >
                             6 — Manager
                         </option>
+
                     </select>
 
-                    <small class="tj-help">
+                    <small class="mt-[7px] block text-[13px] leading-[1.45] text-[#4B5563]">
                         Urutan menentukan hierarki kenaikan jabatan struktural.
                     </small>
 
                     @error('urutan_struktural')
-                        <span class="tj-error">{{ $message }}</span>
+                        <span class="mt-[7px] block text-[13px] font-semibold text-[#991B1B]">
+                            {{ $message }}
+                        </span>
                     @enderror
+
                 </div>
 
+                {{-- LEVEL JABATAN --}}
                 <div
                     id="wrap_level"
-                    class="tj-group"
-                    style="{{ old('tipe_jabatan') === 'struktural' ? 'display:none;' : '' }}"
+                    class="{{ old('tipe_jabatan') === 'struktural' ? 'hidden' : 'block' }}"
                 >
-                    <label for="level_jabatan">
+
+                    <label
+                        for="level_jabatan"
+                        class="mb-2 block text-[14.5px] font-bold text-[#111827]"
+                    >
                         Level Jabatan
                     </label>
 
@@ -405,19 +277,28 @@
                         value="{{ old('level_jabatan', 1) }}"
                         min="0"
                         placeholder="Contoh: 1"
+                        class="box-border w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-[1.45] text-[#111827] outline-none focus:border-[#4A7C59] focus:outline-none focus:ring-0"
                     >
 
-                    <small class="tj-help">
+                    <small class="mt-[7px] block text-[13px] leading-[1.45] text-[#4B5563]">
                         0 = Crew, 1 = Level 1, 2 = Level 2, dst.
                     </small>
 
                     @error('level_jabatan')
-                        <span class="tj-error">{{ $message }}</span>
+                        <span class="mt-[7px] block text-[13px] font-semibold text-[#991B1B]">
+                            {{ $message }}
+                        </span>
                     @enderror
+
                 </div>
 
-                <div class="tj-group">
-                    <label for="standar_nilai">
+                {{-- STANDAR NILAI ASSESSMENT --}}
+                <div>
+
+                    <label
+                        for="standar_nilai"
+                        class="mb-2 block text-[14.5px] font-bold text-[#111827]"
+                    >
                         Standar Nilai Assessment
                     </label>
 
@@ -431,63 +312,104 @@
                         step="0.01"
                         required
                         placeholder="Contoh: 80"
+                        class="box-border w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-[1.45] text-[#111827] outline-none focus:border-[#4A7C59] focus:outline-none focus:ring-0"
                     >
 
-                    <small class="tj-help">
+                    <small class="mt-[7px] block text-[13px] leading-[1.45] text-[#4B5563]">
                         Nilai minimal yang digunakan sebagai standar kelulusan.
                     </small>
 
                     @error('standar_nilai')
-                        <span class="tj-error">{{ $message }}</span>
+                        <span class="mt-[7px] block text-[13px] font-semibold text-[#991B1B]">
+                            {{ $message }}
+                        </span>
                     @enderror
+
                 </div>
 
             </div>
 
-            {{-- Deskripsi --}}
-            <div class="tj-group">
-                <label for="deskripsi">Deskripsi</label>
+            {{-- ======================================
+                 DESKRIPSI
+            ====================================== --}}
+            <div class="mb-[22px]">
+
+                <label
+                    for="deskripsi"
+                    class="mb-2 block text-[14.5px] font-bold text-[#111827]"
+                >
+                    Deskripsi
+                </label>
 
                 <textarea
                     id="deskripsi"
                     name="deskripsi"
                     rows="5"
                     placeholder="Deskripsi jabatan..."
+                    class="box-border min-h-[125px] w-full resize-y rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-[1.45] text-[#111827] outline-none focus:border-[#4A7C59] focus:outline-none focus:ring-0"
                 >{{ old('deskripsi') }}</textarea>
 
                 @error('deskripsi')
-                    <span class="tj-error">{{ $message }}</span>
+                    <span class="mt-[7px] block text-[13px] font-semibold text-[#991B1B]">
+                        {{ $message }}
+                    </span>
                 @enderror
+
             </div>
 
-            {{-- Tombol Aksi --}}
-            <div class="tj-actions">
-                <button type="submit" class="tj-btn-save">
+            {{-- ======================================
+                 TOMBOL AKSI
+            ====================================== --}}
+            <div class="mt-7 flex flex-wrap items-center gap-3 border-t border-[#E5E7EB] pt-[22px]">
+
+                {{-- SIMPAN JABATAN --}}
+                <button
+                    type="submit"
+                    class="inline-flex box-border cursor-pointer items-center justify-center rounded-lg border border-[#4A7C59] bg-[#4A7C59] px-6 py-3 text-[15px] font-bold text-[#FDFDFC] transition-colors duration-200 hover:border-[#3B6649] hover:bg-[#3B6649] active:border-[#3B6649] active:bg-[#3B6649]"
+                >
                     Simpan Jabatan
                 </button>
 
+                {{-- BATAL --}}
                 <a
                     href="{{ route('hrd.jabatan.index') }}"
-                    class="tj-btn-cancel"
+                    class="inline-flex box-border items-center justify-center rounded-lg border border-[#CBD5E1] bg-white px-[22px] py-3 text-[15px] font-semibold text-[#1F2937] no-underline transition-colors duration-200 hover:border-[#4A7C59] hover:bg-[#F4F6F4] active:border-[#4A7C59] active:bg-[#F4F6F4]"
                 >
                     Batal
                 </a>
+
             </div>
 
         </form>
 
     </div>
+
 </div>
 
+{{-- ======================================
+     SCRIPT TIPE JABATAN
+====================================== --}}
 <script>
-function toggleUrutan() {
-    const tipe = document.getElementById('tipe_jabatan').value;
+    function toggleUrutan() {
+        const tipe = document.getElementById('tipe_jabatan').value;
 
-    document.getElementById('wrap_urutan').style.display =
-        tipe === 'struktural' ? 'block' : 'none';
+        const wrapUrutan = document.getElementById('wrap_urutan');
+        const wrapLevel = document.getElementById('wrap_level');
 
-    document.getElementById('wrap_level').style.display =
-        tipe === 'struktural' ? 'none' : 'block';
-}
+        if (tipe === 'struktural') {
+            wrapUrutan.classList.remove('hidden');
+            wrapUrutan.classList.add('block');
+
+            wrapLevel.classList.remove('block');
+            wrapLevel.classList.add('hidden');
+        } else {
+            wrapUrutan.classList.remove('block');
+            wrapUrutan.classList.add('hidden');
+
+            wrapLevel.classList.remove('hidden');
+            wrapLevel.classList.add('block');
+        }
+    }
 </script>
+
 @endsection

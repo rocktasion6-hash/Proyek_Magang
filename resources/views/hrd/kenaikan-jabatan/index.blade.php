@@ -1,303 +1,311 @@
 
 @extends('layouts.hrd')
 
-@section('title', 'Pemindahan Jabatan')
-@section('page_title', 'Pemindahan Jabatan')
+@section('title', 'Kenaikan Jabatan')
+@section('page_title', 'Kenaikan Jabatan')
 
 @section('content')
 
-<div class="w-full min-w-0 space-y-5">
+<div id="kjPage" class="m-0 box-border w-full max-w-none">
 
-    {{-- HEADER --}}
-    <section class="rounded-2xl border border-[#d9e2db] bg-white p-6 sm:p-8">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-                <h1 class="text-2xl font-bold text-[#304c3f]">
-                    Pemindahan Jabatan
-                </h1>
+    {{-- ======================================
+         HEADER HALAMAN
+    ====================================== --}}
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
 
-                <p class="mt-2 text-sm text-gray-500">
-                    Manajemen proses pengajuan dan persetujuan
-                    pemindahan jabatan karyawan.
-                </p>
-            </div>
+        <div>
 
-            <a
-                href="{{ route('hrd.pemindahan-jabatan.create') }}"
-                class="inline-flex h-11 shrink-0 items-center justify-center
-                       self-start rounded-lg bg-[#4c7b58] px-5
-                       text-sm font-semibold text-white
-                       transition-colors duration-200 hover:bg-[#304c3f]"
-            >
-                Buat Pengajuan
-            </a>
-        </div>
+            <h1 class="mb-1 text-2xl font-bold leading-[1.25] text-[#214B38]">
+                Kenaikan Jabatan
+            </h1>
 
-        <div class="mt-6 border-t border-[#e3e8e3]"></div>
-    </section>
-
-    {{-- NOTIFIKASI --}}
-    @if (session('success'))
-        <div class="rounded-lg border border-[#d3e3d6] bg-[#f0f6f1] px-5 py-4">
-            <p class="text-sm font-medium text-[#304c3f]">
-                {{ session('success') }}
+            <p class="text-[14.5px] leading-[1.45] text-[#4B5563]">
+                Manajemen proses kenaikan jabatan karyawan.
             </p>
+
         </div>
+
+        {{-- TOMBOL BUAT PENGAJUAN --}}
+        <a
+            href="{{ route('hrd.kenaikan-jabatan.create') }}"
+            class="inline-flex box-border items-center justify-center whitespace-nowrap rounded-lg border border-[#438452] bg-[#438452] px-[18px] py-[11px] text-[14.5px] font-semibold leading-[1.2] text-white no-underline transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42] hover:text-white"
+        >
+            + Buat Pengajuan
+        </a>
+
+    </div>
+
+    {{-- ======================================
+         PESAN BERHASIL
+    ====================================== --}}
+    @if(session('success'))
+
+        <div
+            role="status"
+            class="mb-5 rounded-lg border border-[#D1DBD4] border-l-4 border-l-[#438452] bg-[#F5F6EF] px-4 py-[13px] text-[14.5px] font-medium text-[#214B38]"
+        >
+            {{ session('success') }}
+        </div>
+
     @endif
 
-    @if (session('error'))
-        <div class="rounded-lg border border-red-200 bg-red-50 px-5 py-4">
-            <p class="text-sm font-medium text-red-700">
-                {{ session('error') }}
-            </p>
+    {{-- ======================================
+         PESAN ERROR
+    ====================================== --}}
+    @if(session('error'))
+
+        <div
+            role="alert"
+            class="mb-5 rounded-lg border border-[#FECACA] border-l-4 border-l-[#991B1B] bg-[#FEF2F2] px-4 py-[13px] text-[14.5px] font-medium text-[#991B1B]"
+        >
+            {{ session('error') }}
         </div>
+
     @endif
 
-    {{-- FILTER --}}
-    <section class="rounded-xl border border-[#e0e5df] bg-white p-5">
-
-        <div class="mb-5 overflow-hidden rounded-lg bg-[#f4f6f3]">
-            <div class="rounded-l-md border-l-[5px] border-[#4c7b58] px-5 py-3">
-                <h2 class="text-base font-bold text-[#304c3f]">
-                    Filter Pengajuan
-                </h2>
-            </div>
-        </div>
+    {{-- ======================================
+         FILTER PENGAJUAN
+    ====================================== --}}
+    <div class="mb-5 rounded-[10px] border border-[#E2E8E4] bg-white px-4 py-[18px] sm:px-[22px]">
 
         <form
             method="GET"
-            action="{{ route('hrd.pemindahan-jabatan.index') }}"
-            class="flex flex-col gap-4 md:flex-row md:items-end"
+            class="flex flex-wrap items-center gap-3"
         >
-            <div class="w-full md:max-w-sm">
-                <label
-                    for="search"
-                    class="mb-2 block text-sm font-semibold text-[#304c3f]"
-                >
-                    Cari Karyawan
-                </label>
 
-                <input
-                    id="search"
-                    type="text"
-                    name="search"
-                    value="{{ request('search') }}"
-                    placeholder="Cari nama atau NIK..."
-                    class="h-11 w-full rounded-lg border border-[#d9e2db]
-                           bg-white px-4 text-sm text-gray-700 outline-none
-                           placeholder:text-gray-400
-                           focus:border-[#4c7b58]
-                           focus:ring-2 focus:ring-[#dce8df]"
-                >
-            </div>
+            {{-- INPUT PENCARIAN --}}
+            <input
+                type="text"
+                name="search"
+                placeholder="Cari nama / NIK..."
+                value="{{ request('search') }}"
+                class="box-border h-11 min-w-0 flex-[1_1_280px] rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-[#111827] outline-none transition-colors duration-200 placeholder:text-[#9CA3AF] focus:border-[#438452] focus:ring-0"
+            >
 
-            <div class="w-full md:w-52">
-                <label
-                    for="status"
-                    class="mb-2 block text-sm font-semibold text-[#304c3f]"
-                >
-                    Status Pengajuan
-                </label>
+            {{-- FILTER STATUS --}}
+            <select
+                name="status"
+                class="box-border h-11 min-w-[200px] rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-[#111827] outline-none transition-colors duration-200 focus:border-[#438452] focus:ring-0 max-sm:w-full max-sm:min-w-0"
+            >
 
-                <select
-                    id="status"
-                    name="status"
-                    class="h-11 w-full rounded-lg border border-[#d9e2db]
-                           bg-white px-4 text-sm text-gray-700 outline-none
-                           focus:border-[#4c7b58]
-                           focus:ring-2 focus:ring-[#dce8df]"
-                >
-                    <option value="">Semua Status</option>
-                    <option value="diajukan" @selected(request('status') === 'diajukan')>
-                        Diajukan
-                    </option>
-                    <option value="diproses" @selected(request('status') === 'diproses')>
-                        Diproses
-                    </option>
-                    <option value="disetujui" @selected(request('status') === 'disetujui')>
-                        Disetujui
-                    </option>
-                    <option value="ditolak" @selected(request('status') === 'ditolak')>
-                        Ditolak
-                    </option>
-                </select>
-            </div>
+                <option value="">
+                    Semua Status
+                </option>
 
-            <div class="flex items-center gap-2">
-                <button
-                    type="submit"
-                    class="inline-flex h-11 min-w-[96px] items-center justify-center
-                           rounded-lg bg-[#4c7b58] px-5 text-sm font-semibold
-                           text-white transition-colors hover:bg-[#304c3f]"
+                <option
+                    value="diajukan"
+                    {{ request('status') === 'diajukan' ? 'selected' : '' }}
                 >
-                    Filter
-                </button>
+                    Diajukan
+                </option>
 
-                <a
-                    href="{{ route('hrd.pemindahan-jabatan.index') }}"
-                    class="inline-flex h-11 min-w-[96px] items-center justify-center
-                           rounded-lg border border-[#c9d4df] bg-white px-5
-                           text-sm font-semibold text-[#304c3f]
-                           transition-colors hover:border-[#4c7b58]
-                           hover:bg-[#4c7b58] hover:text-white"
+                <option
+                    value="diproses"
+                    {{ request('status') === 'diproses' ? 'selected' : '' }}
                 >
-                    Reset
-                </a>
-            </div>
+                    Diproses
+                </option>
+
+                <option
+                    value="disetujui"
+                    {{ request('status') === 'disetujui' ? 'selected' : '' }}
+                >
+                    Disetujui
+                </option>
+
+                <option
+                    value="ditolak"
+                    {{ request('status') === 'ditolak' ? 'selected' : '' }}
+                >
+                    Ditolak
+                </option>
+
+            </select>
+
+            {{-- TOMBOL FILTER --}}
+            <button
+                type="submit"
+                class="inline-flex box-border h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border border-[#438452] bg-[#438452] px-[18px] text-[14.5px] font-semibold text-white transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42]"
+            >
+                Filter
+            </button>
+
         </form>
-    </section>
 
-    {{-- DAFTAR PENGAJUAN --}}
-    <section class="w-full min-w-0 overflow-hidden rounded-xl
-                    border border-[#e0e5df] bg-white">
+    </div>
 
-        <div class="p-5">
-            <div class="overflow-hidden rounded-lg bg-[#f4f6f3]">
-                <div class="rounded-l-md border-l-[5px] border-[#4c7b58] px-5 py-3">
-                    <h2 class="text-base font-bold text-[#304c3f]">
-                        Daftar Pengajuan Pemindahan Jabatan
-                    </h2>
-                </div>
-            </div>
+    {{-- ======================================
+         TABEL KENAIKAN JABATAN
+    ====================================== --}}
+    <div class="w-full overflow-x-auto rounded-[10px] border border-[#E2E8E4] bg-white">
 
-            <p class="mt-3 text-sm text-gray-500">
-                Informasi jabatan asal, jabatan tujuan, nilai assessment,
-                dan status pengajuan pemindahan jabatan.
-            </p>
-        </div>
+        <table class="w-full min-w-[1100px] border-collapse text-left">
 
-        <div class="w-full overflow-x-auto">
-            <table class="w-full min-w-[1050px] border-collapse text-sm">
+            <thead>
 
-                <thead class="bg-[#f4f6f3]">
-                    <tr class="text-xs uppercase tracking-wide text-[#304c3f]">
-                        <th class="w-16 px-4 py-4 text-left font-bold">No</th>
-                        <th class="px-4 py-4 text-left font-bold">Karyawan</th>
-                        <th class="px-4 py-4 text-left font-bold">Jabatan Asal</th>
-                        <th class="px-4 py-4 text-left font-bold">Jabatan Tujuan</th>
-                        <th class="px-4 py-4 text-center font-bold">Nilai Assessment</th>
-                        <th class="px-4 py-4 text-center font-bold">Status</th>
-                        <th class="px-4 py-4 text-left font-bold">Tanggal</th>
-                        <th class="px-4 py-4 text-center font-bold">Aksi</th>
+                <tr class="border-b border-[#D8E0DA] bg-[#F5F6EF]">
+
+                    <th class="w-16 whitespace-nowrap px-4 py-3.5 text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        No
+                    </th>
+
+                    <th class="whitespace-nowrap px-4 py-3.5 text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Karyawan
+                    </th>
+
+                    <th class="whitespace-nowrap px-4 py-3.5 text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Jabatan Asal
+                    </th>
+
+                    <th class="whitespace-nowrap px-4 py-3.5 text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Jabatan Tujuan
+                    </th>
+
+                    <th class="w-[165px] whitespace-nowrap px-4 py-3.5 text-center text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Nilai Assessment
+                    </th>
+
+                    <th class="w-[140px] whitespace-nowrap px-4 py-3.5 text-center text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Status
+                    </th>
+
+                    <th class="w-[130px] whitespace-nowrap px-4 py-3.5 text-center text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Tanggal
+                    </th>
+
+                    <th class="w-[125px] whitespace-nowrap px-4 py-3.5 text-center text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Aksi
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody class="divide-y divide-[#E5E7EB]">
+
+                @forelse($pengajuans as $pengajuan)
+
+                    <tr class="transition-colors duration-150 hover:bg-[#F5F6EF]">
+
+                        {{-- NOMOR --}}
+                        <td class="px-4 py-3.5 text-[14.5px] text-[#1F2937]">
+                            {{ $pengajuans->firstItem() + $loop->index }}
+                        </td>
+
+                        {{-- KARYAWAN --}}
+                        <td class="px-4 py-3.5">
+
+                            <strong class="block text-[14.5px] font-bold text-[#214B38]">
+                                {{ $pengajuan->karyawan->nama }}
+                            </strong>
+
+                            <small class="mt-1 block text-[12.5px] text-[#6B7280]">
+                                {{ $pengajuan->karyawan->nik }}
+                            </small>
+
+                        </td>
+
+                        {{-- JABATAN ASAL --}}
+                        <td class="px-4 py-3.5 text-[14.5px] text-[#1F2937]">
+                            {{ $pengajuan->jabatanAsal->nama_jabatan }}
+                        </td>
+
+                        {{-- JABATAN TUJUAN --}}
+                        <td class="px-4 py-3.5 text-[14.5px] text-[#1F2937]">
+                            {{ $pengajuan->jabatanTujuan->nama_jabatan }}
+                        </td>
+
+                        {{-- NILAI ASSESSMENT --}}
+                        <td class="px-4 py-3.5 text-center">
+
+                            <strong class="text-[14.5px] font-bold text-[#214B38]">
+                                {{ number_format($pengajuan->hasilAssessment->nilai_akhir, 2) }}
+                            </strong>
+
+                        </td>
+
+                        {{-- STATUS PENGAJUAN --}}
+                        <td class="px-4 py-3.5 text-center">
+
+                            @if($pengajuan->status === 'diajukan')
+
+                                <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-[#E8C94E] bg-[#FFF9DF] px-3 py-1 text-[12.5px] font-bold text-[#7A5B12]">
+                                    Diajukan
+                                </span>
+
+                            @elseif($pengajuan->status === 'diproses')
+
+                                <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-blue-200 bg-blue-50 px-3 py-1 text-[12.5px] font-bold text-blue-700">
+                                    Diproses
+                                </span>
+
+                            @elseif($pengajuan->status === 'disetujui')
+
+                                <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-[#438452] bg-[#438452] px-3 py-1 text-[12.5px] font-bold text-white">
+                                    Disetujui
+                                </span>
+
+                            @elseif($pengajuan->status === 'ditolak')
+
+                                <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-red-200 bg-red-50 px-3 py-1 text-[12.5px] font-bold text-red-800">
+                                    Ditolak
+                                </span>
+
+                            @else
+
+                                <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-[12.5px] font-bold text-gray-700">
+                                    {{ ucfirst($pengajuan->status) }}
+                                </span>
+
+                            @endif
+
+                        </td>
+
+                        {{-- TANGGAL PENGAJUAN --}}
+                        <td class="whitespace-nowrap px-4 py-3.5 text-center text-[14.5px] text-[#1F2937]">
+                            {{ \Carbon\Carbon::parse($pengajuan->tanggal_pengajuan)->format('d-m-Y') }}
+                        </td>
+
+                        {{-- AKSI --}}
+                        <td class="px-4 py-3.5 text-center">
+
+                            <a
+                                href="{{ route('hrd.kenaikan-jabatan.show', $pengajuan) }}"
+                                class="inline-flex box-border items-center justify-center whitespace-nowrap rounded-[7px] border border-[#438452] bg-[#F5F6EF] px-[13px] py-[7px] text-[13.5px] font-bold leading-[1.2] text-[#214B38] no-underline transition-colors duration-200 hover:border-[#438452] hover:bg-[#438452] hover:text-white"
+                            >
+                                Detail
+                            </a>
+
+                        </td>
+
                     </tr>
-                </thead>
 
-                <tbody class="divide-y divide-[#e8ece8]">
-                    @forelse ($pengajuans as $pengajuan)
-                        <tr class="transition-colors hover:bg-[#fafbf9]">
+                @empty
 
-                            <td class="px-4 py-4 align-middle text-gray-600">
-                                {{ $pengajuans->firstItem() + $loop->index }}.
-                            </td>
+                    <tr>
+                        <td
+                            colspan="8"
+                            class="px-4 py-9 text-center text-[14.5px] text-[#6B7280]"
+                        >
+                            Belum ada pengajuan kenaikan jabatan.
+                        </td>
+                    </tr>
 
-                            <td class="px-4 py-4 align-middle">
-                                <p class="font-semibold text-gray-800">
-                                    {{ $pengajuan->karyawan?->nama ?? '-' }}
-                                </p>
-                                <p class="mt-1 text-xs text-gray-500">
-                                    {{ $pengajuan->karyawan?->nik ?? '-' }}
-                                </p>
-                            </td>
+                @endforelse
 
-                            <td class="px-4 py-4 align-middle text-gray-700">
-                                {{ $pengajuan->jabatanAsal?->nama_jabatan ?? '-' }}
-                            </td>
+            </tbody>
 
-                            <td class="px-4 py-4 align-middle text-gray-700">
-                                {{ $pengajuan->jabatanTujuan?->nama_jabatan ?? '-' }}
-                            </td>
+        </table>
 
-                            <td class="px-4 py-4 text-center align-middle">
-                                @if ($pengajuan->hasilAssessment)
-                                    <span class="font-bold text-[#304c3f]">
-                                        {{ number_format($pengajuan->hasilAssessment->nilai_akhir, 2) }}
-                                    </span>
-                                @else
-                                    <span class="text-gray-400">-</span>
-                                @endif
-                            </td>
+    </div>
 
-                            <td class="px-4 py-4 text-center align-middle">
-                                @if ($pengajuan->status === 'diajukan')
-                                    <span class="inline-flex min-w-[100px] justify-center
-                                                 rounded-lg border border-[#f2e3ab]
-                                                 bg-[#fff8e6] px-3 py-2
-                                                 text-xs font-semibold text-[#927018]">
-                                        Diajukan
-                                    </span>
-                                @elseif ($pengajuan->status === 'diproses')
-                                    <span class="inline-flex min-w-[100px] justify-center
-                                                 rounded-lg border border-blue-200
-                                                 bg-blue-50 px-3 py-2
-                                                 text-xs font-semibold text-blue-700">
-                                        Diproses
-                                    </span>
-                                @elseif ($pengajuan->status === 'disetujui')
-                                    <span class="inline-flex min-w-[100px] justify-center
-                                                 rounded-lg bg-[#4c7b58] px-3 py-2
-                                                 text-xs font-semibold text-white">
-                                        Disetujui
-                                    </span>
-                                @elseif ($pengajuan->status === 'ditolak')
-                                    <span class="inline-flex min-w-[100px] justify-center
-                                                 rounded-lg border border-red-200
-                                                 bg-red-50 px-3 py-2
-                                                 text-xs font-semibold text-red-700">
-                                        Ditolak
-                                    </span>
-                                @else
-                                    <span class="inline-flex min-w-[100px] justify-center
-                                                 rounded-lg bg-gray-100 px-3 py-2
-                                                 text-xs font-semibold text-gray-600">
-                                        {{ ucwords(str_replace('_', ' ', $pengajuan->status ?? '-')) }}
-                                    </span>
-                                @endif
-                            </td>
+    {{-- ======================================
+         PAGINATION
+    ====================================== --}}
+    <div class="mt-[18px]">
+        {{ $pengajuans->links() }}
+    </div>
 
-                            <td class="whitespace-nowrap px-4 py-4 align-middle text-gray-600">
-                                {{ $pengajuan->tanggal_pengajuan
-                                    ? \Carbon\Carbon::parse($pengajuan->tanggal_pengajuan)->format('d M Y')
-                                    : '-' }}
-                            </td>
-
-                            <td class="px-4 py-4 text-center align-middle">
-                                <a
-                                    href="{{ route('hrd.pemindahan-jabatan.show', $pengajuan) }}"
-                                    class="inline-flex h-10 min-w-[90px] items-center
-                                           justify-center rounded-lg border border-[#c9d4df]
-                                           bg-white px-4 text-sm font-semibold text-[#304c3f]
-                                           transition-colors hover:border-[#4c7b58]
-                                           hover:bg-[#4c7b58] hover:text-white"
-                                >
-                                    Detail
-                                </a>
-                            </td>
-
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="px-6 py-14 text-center">
-                                <p class="text-sm font-semibold text-gray-600">
-                                    Belum ada pengajuan pemindahan jabatan.
-                                </p>
-                                <p class="mt-2 text-xs text-gray-400">
-                                    Pengajuan yang dibuat akan ditampilkan pada tabel ini.
-                                </p>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-
-            </table>
-        </div>
-
-        @if ($pengajuans->hasPages())
-            <div class="border-t border-[#e8ece8] px-5 py-4">
-                {{ $pengajuans->withQueryString()->links() }}
-            </div>
-        @endif
-
-    </section>
 </div>
 
 @endsection

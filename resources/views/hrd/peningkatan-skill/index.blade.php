@@ -1,195 +1,90 @@
-<!DOCTYPE html>
-<html lang="id">
 
-<head>
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Peningkatan Skill</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
-            margin: 0;
-            padding: 30px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: auto;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-
-        h1 {
-            margin: 0;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 10px 15px;
-            text-decoration: none;
-            border-radius: 6px;
-            border: none;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .btn-primary {
-            background: #2563eb;
-            color: white;
-        }
-
-        .btn-detail {
-            background: #111827;
-            color: white;
-        }
-
-        .filter {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-        }
-
-        .filter form {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        input,
-        select {
-            padding: 10px;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        th,
-        td {
-            padding: 12px;
-            border-bottom: 1px solid #e5e7eb;
-            text-align: left;
-        }
-
-        th {
-            background: #f9fafb;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .diajukan {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .diproses {
-            background: #dbeafe;
-            color: #1d4ed8;
-        }
-
-        .disetujui {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .ditolak {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .alert {
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-        }
-
-        .success {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .error {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-    </style>
-</head>
-
-<body>
 @extends('layouts.hrd')
+
 @section('title', 'Peningkatan Skill')
 @section('page_title', 'Peningkatan Skill')
-@section('content')
-<div class="container">
 
-    <div class="header">
+@section('content')
+
+<div id="psPage" class="m-0 box-border w-full max-w-none">
+
+    {{-- ======================================
+         HEADER HALAMAN
+    ====================================== --}}
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
 
         <div>
-            <h1>Peningkatan Skill</h1>
+            <h1 class="mb-1 text-2xl font-bold leading-[1.25] text-[#214B38]">
+                Peningkatan Skill
+            </h1>
 
-            <p>
+            <p class="text-[14.5px] leading-[1.45] text-[#4B5563]">
                 Manajemen proses peningkatan skill karyawan.
             </p>
         </div>
 
+        {{-- TOMBOL BUAT PENGAJUAN --}}
         <a
             href="{{ route('hrd.peningkatan-skill.create') }}"
-            class="btn btn-primary"
+            class="inline-flex box-border items-center justify-center whitespace-nowrap rounded-lg border border-[#438452] bg-[#438452] px-[18px] py-[11px] text-[14.5px] font-semibold leading-[1.2] text-white no-underline transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42] hover:text-white active:border-[#356C42] active:bg-[#356C42]"
         >
             + Buat Pengajuan
         </a>
 
     </div>
 
+    {{-- ======================================
+         PESAN BERHASIL
+    ====================================== --}}
     @if(session('success'))
-        <div class="alert success">
+
+        <div
+            role="status"
+            class="mb-5 rounded-lg border border-[#D1DBD4] border-l-4 border-l-[#438452] bg-[#F5F6EF] px-4 py-[13px] text-[14.5px] font-medium text-[#214B38]"
+        >
             {{ session('success') }}
         </div>
+
     @endif
 
+    {{-- ======================================
+         PESAN ERROR
+    ====================================== --}}
     @if(session('error'))
-        <div class="alert error">
+
+        <div
+            role="alert"
+            class="mb-5 rounded-lg border border-[#FECACA] border-l-4 border-l-[#991B1B] bg-[#FEF2F2] px-4 py-[13px] text-[14.5px] font-medium text-[#991B1B]"
+        >
             {{ session('error') }}
         </div>
+
     @endif
 
-    <div class="filter">
+    {{-- ======================================
+         FILTER PENGAJUAN
+    ====================================== --}}
+    <div class="mb-5 rounded-[10px] border border-[#E2E8E4] bg-white px-4 py-[18px] sm:px-[22px]">
 
-        <form method="GET">
+        <form
+            method="GET"
+            class="flex flex-wrap items-center gap-3"
+        >
 
+            {{-- INPUT PENCARIAN --}}
             <input
                 type="text"
                 name="search"
                 placeholder="Cari nama / NIK..."
                 value="{{ request('search') }}"
+                class="box-border h-11 min-w-0 flex-[1_1_280px] rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-[#111827] outline-none transition-colors duration-200 placeholder:text-[#9CA3AF] focus:border-[#438452] focus:ring-0"
             >
 
-            <select name="status">
+            {{-- FILTER STATUS --}}
+            <select
+                name="status"
+                class="box-border h-11 min-w-[200px] rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-[#111827] outline-none transition-colors duration-200 focus:border-[#438452] focus:ring-0 max-sm:w-full max-sm:min-w-0"
+            >
 
                 <option value="">
                     Semua Status
@@ -225,7 +120,11 @@
 
             </select>
 
-            <button class="btn btn-primary">
+            {{-- TOMBOL FILTER --}}
+            <button
+                type="submit"
+                class="inline-flex box-border h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border border-[#438452] bg-[#438452] px-[18px] text-[14.5px] font-semibold text-white transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42] active:border-[#356C42] active:bg-[#356C42]"
+            >
                 Filter
             </button>
 
@@ -233,115 +132,192 @@
 
     </div>
 
-    <table>
+    {{-- ======================================
+         TABEL PENINGKATAN SKILL
+    ====================================== --}}
+    <div class="w-full overflow-x-auto rounded-[10px] border border-[#E2E8E4] bg-white">
 
-        <thead>
+        <table class="w-full min-w-[1000px] border-collapse text-left">
 
-            <tr>
-                <th>No</th>
-                <th>Karyawan</th>
-                <th>Peningkatan Jabatan</th>
-                <th>Nilai Assessment</th>
-                <th>Status</th>
-                <th>Tanggal</th>
-                <th>Aksi</th>
-            </tr>
+            <thead>
 
-        </thead>
+                <tr class="border-b border-[#D8E0DA] bg-[#F5F6EF]">
 
-        <tbody>
+                    <th class="w-16 whitespace-nowrap px-4 py-3.5 text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        No
+                    </th>
 
-        @forelse($pengajuans as $pengajuan)
+                    <th class="whitespace-nowrap px-4 py-3.5 text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Karyawan
+                    </th>
 
-            <tr>
+                    <th class="whitespace-nowrap px-4 py-3.5 text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Peningkatan Jabatan
+                    </th>
 
-                <td>
-                    {{ $pengajuans->firstItem() + $loop->index }}
-                </td>
+                    <th class="w-[165px] whitespace-nowrap px-4 py-3.5 text-center text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Nilai Assessment
+                    </th>
 
-                <td>
+                    <th class="w-[140px] whitespace-nowrap px-4 py-3.5 text-center text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Status
+                    </th>
 
-                    <strong>
-                        {{ $pengajuan->karyawan->nama }}
-                    </strong>
+                    <th class="w-[130px] whitespace-nowrap px-4 py-3.5 text-center text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Tanggal
+                    </th>
 
-                    <br>
+                    <th class="w-[125px] whitespace-nowrap px-4 py-3.5 text-center text-[13px] font-bold uppercase tracking-[0.04em] text-[#214B38]">
+                        Aksi
+                    </th>
 
-                    <small>
-                        {{ $pengajuan->karyawan->nik }}
-                    </small>
+                </tr>
 
-                </td>
+            </thead>
 
-                <td>
-                    {{ $pengajuan->jabatanAsal->nama_jabatan ?? '-' }}
-                    →
-                    {{ $pengajuan->jabatanTujuan->nama_jabatan ?? '-' }}
-                </td>
+            <tbody class="divide-y divide-[#E5E7EB]">
 
-                <td>
-                    {{ number_format(
-                        $pengajuan->hasilAssessment->nilai_akhir,
-                        2
-                    ) }}
-                </td>
+                @forelse($pengajuans as $pengajuan)
 
-                <td>
+                    <tr class="transition-colors duration-150 hover:bg-[#F5F6EF]">
 
-                    <span class="badge {{ $pengajuan->status }}">
-                        {{ ucfirst($pengajuan->status) }}
-                    </span>
+                        {{-- NOMOR --}}
+                        <td class="px-4 py-3.5 text-[14.5px] text-[#1F2937]">
+                            {{ $pengajuans->firstItem() + $loop->index }}
+                        </td>
 
-                </td>
+                        {{-- DATA KARYAWAN --}}
+                        <td class="px-4 py-3.5">
 
-                <td>
+                            <strong class="block text-[14.5px] font-bold text-[#214B38]">
+                                {{ $pengajuan->karyawan->nama }}
+                            </strong>
 
-                    {{ \Carbon\Carbon::parse(
-                        $pengajuan->tanggal_pengajuan
-                    )->format('d-m-Y') }}
+                            <small class="mt-1 block text-[12.5px] text-[#6B7280]">
+                                {{ $pengajuan->karyawan->nik }}
+                            </small>
 
-                </td>
+                        </td>
 
-                <td>
+                        {{-- PENINGKATAN JABATAN --}}
+                        <td class="px-4 py-3.5 text-[14.5px] text-[#1F2937]">
 
-                    <a
-                        href="{{ route(
-                            'hrd.peningkatan-skill.show',
-                            $pengajuan
-                        ) }}"
-                        class="btn btn-detail"
-                    >
-                        Detail
-                    </a>
+                            <div class="flex flex-wrap items-center gap-2">
 
-                </td>
+                                <span>
+                                    {{ $pengajuan->jabatanAsal->nama_jabatan ?? '-' }}
+                                </span>
 
-            </tr>
+                                <span class="font-bold text-[#438452]">
+                                    &rarr;
+                                </span>
 
-        @empty
+                                <span class="font-semibold text-[#214B38]">
+                                    {{ $pengajuan->jabatanTujuan->nama_jabatan ?? '-' }}
+                                </span>
 
-            <tr>
+                            </div>
 
-                <td
-                    colspan="7"
-                    style="text-align:center;"
-                >
-                    Belum ada pengajuan peningkatan skill.
-                </td>
+                        </td>
 
-            </tr>
+                        {{-- NILAI ASSESSMENT --}}
+                        <td class="px-4 py-3.5 text-center">
 
-        @endforelse
+                            <strong class="text-[14.5px] font-bold text-[#214B38]">
+                                {{ number_format(
+                                    $pengajuan->hasilAssessment->nilai_akhir,
+                                    2
+                                ) }}
+                            </strong>
 
-        </tbody>
+                        </td>
 
-    </table>
+                        {{-- STATUS PENGAJUAN --}}
+                        <td class="px-4 py-3.5 text-center">
 
-    <div style="margin-top:20px;">
+                            @if($pengajuan->status === 'diajukan')
+
+                                <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-[#E8C94E] bg-[#FFF9DF] px-3 py-1 text-[12.5px] font-bold text-[#7A5B12]">
+                                    Diajukan
+                                </span>
+
+                            @elseif($pengajuan->status === 'diproses')
+
+                                <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-blue-200 bg-blue-50 px-3 py-1 text-[12.5px] font-bold text-blue-700">
+                                    Diproses
+                                </span>
+
+                            @elseif($pengajuan->status === 'disetujui')
+
+                                <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-[#438452] bg-[#438452] px-3 py-1 text-[12.5px] font-bold text-white">
+                                    Disetujui
+                                </span>
+
+                            @elseif($pengajuan->status === 'ditolak')
+
+                                <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-red-200 bg-red-50 px-3 py-1 text-[12.5px] font-bold text-red-800">
+                                    Ditolak
+                                </span>
+
+                            @else
+
+                                <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-[12.5px] font-bold text-gray-700">
+                                    {{ ucfirst($pengajuan->status) }}
+                                </span>
+
+                            @endif
+
+                        </td>
+
+                        {{-- TANGGAL PENGAJUAN --}}
+                        <td class="whitespace-nowrap px-4 py-3.5 text-center text-[14.5px] text-[#1F2937]">
+
+                            {{ \Carbon\Carbon::parse(
+                                $pengajuan->tanggal_pengajuan
+                            )->format('d-m-Y') }}
+
+                        </td>
+
+                        {{-- AKSI DETAIL --}}
+                        <td class="px-4 py-3.5 text-center">
+
+                            <a
+                                href="{{ route('hrd.peningkatan-skill.show', $pengajuan) }}"
+                                class="inline-flex box-border items-center justify-center whitespace-nowrap rounded-[7px] border border-[#438452] bg-[#F5F6EF] px-[13px] py-[7px] text-[13.5px] font-bold leading-[1.2] text-[#214B38] no-underline transition-colors duration-200 hover:border-[#438452] hover:bg-[#438452] hover:text-white active:border-[#438452] active:bg-[#438452] active:text-white"
+                            >
+                                Detail
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                @empty
+
+                    <tr>
+                        <td
+                            colspan="7"
+                            class="px-4 py-9 text-center text-[14.5px] text-[#6B7280]"
+                        >
+                            Belum ada pengajuan peningkatan skill.
+                        </td>
+                    </tr>
+
+                @endforelse
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {{-- ======================================
+         PAGINATION
+    ====================================== --}}
+    <div class="mt-5">
         {{ $pengajuans->links() }}
     </div>
 
 </div>
+
 @endsection
-</body>
-</html>

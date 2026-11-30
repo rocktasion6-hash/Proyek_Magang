@@ -4,245 +4,49 @@
 @section('title', 'Edit Karyawan')
 @section('page_title', 'Edit Karyawan')
 
-@push('styles')
-<style>
-    .edit-page-wide {
-        width: 100%;
-        max-width: 100%;
-    }
-
-    .edit-card-main {
-        background: #ffffff;
-        border: 1px solid #d8e0da;
-        border-radius: 10px;
-        padding: 32px 44px;
-    }
-
-    .edit-header-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        padding-bottom: 18px;
-        margin-bottom: 24px;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    .edit-header-row h1 {
-        margin: 0 0 6px;
-        font-size: 24px;
-        font-weight: 700;
-        color: #2c4a3e;
-        line-height: 1.25;
-    }
-
-    .edit-header-row p {
-        margin: 0;
-        font-size: 14.5px;
-        color: #4b5563;
-        line-height: 1.45;
-    }
-
-    .btn-top-back {
-        display: inline-block;
-        padding: 10px 18px;
-        border-radius: 7px;
-        background: #f4f6f4;
-        color: #2c4a3e;
-        border: 1px solid #c6d2c9;
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-    }
-
-    .btn-top-back:hover {
-        background: #4a7c59;
-        color: #fdfdfc;
-        border-color: #4a7c59;
-    }
-
-    .info-notice {
-        background: #f4f6f4;
-        color: #1f2937;
-        border: 1px solid #d8e0da;
-        border-left: 4px solid #e3b535;
-        border-radius: 8px;
-        padding: 14px 18px;
-        margin-bottom: 22px;
-        font-size: 14.5px;
-        line-height: 1.55;
-    }
-
-    .info-notice strong {
-        color: #2c4a3e;
-    }
-
-    .err-notice {
-        background: #fef2f2;
-        color: #991b1b;
-        border: 1px solid #fecaca;
-        border-left: 4px solid #991b1b;
-        border-radius: 8px;
-        padding: 14px 18px;
-        margin-bottom: 22px;
-        font-size: 14.5px;
-        line-height: 1.55;
-    }
-
-    .err-notice ul {
-        margin: 8px 0 0 20px;
-        padding: 0;
-    }
-
-    .part-heading {
-        margin: 28px 0 16px;
-        padding: 9px 16px;
-        background: #f4f6f4;
-        border-left: 4px solid #4a7c59;
-        border-radius: 4px;
-        font-size: 15.5px;
-        font-weight: 700;
-        color: #2c4a3e;
-    }
-
-    .part-heading:first-of-type {
-        margin-top: 6px;
-    }
-
-    .form-grid-2 {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 22px 36px;
-    }
-
-    .span-full {
-        grid-column: 1 / -1;
-    }
-
-    .f-group label {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 14.5px;
-        font-weight: 700;
-        color: #111827;
-    }
-
-    .f-group input,
-    .f-group select {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 12px 15px;
-        font-size: 15px;
-        line-height: 1.4;
-        color: #111827;
-        background: #ffffff;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 8px;
-    }
-
-    .f-group input:focus,
-    .f-group select:focus {
-        outline: none;
-        border-color: #4a7c59;
-    }
-
-    .f-group input[readonly],
-    .f-group select:disabled {
-        background: #f4f6f4;
-        color: #374151;
-        border-color: #d8e0da;
-        cursor: not-allowed;
-    }
-
-    .f-help {
-        display: block;
-        margin-top: 7px;
-        font-size: 13px;
-        color: #4b5563;
-        line-height: 1.45;
-    }
-
-    .f-error {
-        display: block;
-        margin-top: 7px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #991b1b;
-    }
-
-    .form-footer-actions {
-        margin-top: 32px;
-        padding-top: 22px;
-        border-top: 1px solid #e5e7eb;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    .btn-save-primary {
-        padding: 12px 26px;
-        border-radius: 8px;
-        border: none;
-        background: #4a7c59;
-        color: #fdfdfc;
-        font-size: 15px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .btn-save-primary:hover {
-        background: #3b6649;
-    }
-
-    .btn-cancel-light {
-        padding: 11px 22px;
-        border-radius: 8px;
-        border: 1.5px solid #cbd5e1;
-        background: #ffffff;
-        color: #1f2937;
-        font-size: 15px;
-        font-weight: 600;
-        text-decoration: none;
-    }
-
-    .btn-cancel-light:hover {
-        background: #f4f6f4;
-        border-color: #4a7c59;
-    }
-
-    @media (max-width: 768px) {
-        .form-grid-2 {
-            grid-template-columns: 1fr;
-        }
-
-        .edit-card-main {
-            padding: 20px;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
-<div class="edit-page-wide">
-    <div class="edit-card-main">
 
-        <div class="edit-header-row">
+<div class="w-full max-w-none">
+
+    <div class="rounded-xl border border-[#D8E0DA] bg-white p-5 sm:p-7 lg:px-11 lg:py-8">
+
+        {{-- ======================================
+             HEADER
+        ====================================== --}}
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-[18px]">
+
             <div>
-                <h1>Edit Karyawan</h1>
-                <p>Perbarui informasi karyawan.</p>
+                <h1 class="mb-1.5 text-2xl font-bold leading-tight text-[#214B38]">
+                    Edit Karyawan
+                </h1>
+
+                <p class="text-[14.5px] leading-relaxed text-gray-600">
+                    Perbarui informasi karyawan.
+                </p>
             </div>
 
-            <a href="{{ route('hrd.karyawan.show', $karyawan) }}" class="btn-top-back">
+            <a
+                href="{{ route('hrd.karyawan.show', $karyawan) }}"
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#C6D2C9] bg-[#F5F6EF] px-[18px] py-2.5 text-sm font-semibold text-[#214B38] no-underline transition-colors duration-200 hover:border-[#438452] hover:bg-[#438452] hover:text-white"
+            >
                 Kembali
             </a>
+
         </div>
 
+        {{-- ======================================
+             PESAN ERROR
+        ====================================== --}}
         @if($errors->any())
-            <div class="err-notice">
-                <strong>Terjadi kesalahan:</strong>
-                <ul>
+            <div
+                role="alert"
+                class="mb-[22px] rounded-lg border border-red-200 border-l-4 border-l-red-700 bg-red-50 px-[18px] py-3.5 text-[14.5px] leading-relaxed text-red-800"
+            >
+                <strong class="font-bold">
+                    Terjadi kesalahan:
+                </strong>
+
+                <ul class="mt-2 list-disc space-y-1 pl-5">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -250,46 +54,84 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('hrd.karyawan.update', $karyawan) }}">
+        {{-- ======================================
+             FORM EDIT KARYAWAN
+        ====================================== --}}
+        <form
+            method="POST"
+            action="{{ route('hrd.karyawan.update', $karyawan) }}"
+        >
             @csrf
             @method('PUT')
 
-            {{-- ====================================== --}}
-            {{-- DATA KARYAWAN --}}
-            {{-- ====================================== --}}
-            <div class="part-heading">Data Karyawan</div>
+            {{-- ======================================
+                 DATA KARYAWAN
+            ====================================== --}}
+            <div class="mb-4 mt-1.5 rounded-md border-l-4 border-[#438452] bg-[#F5F6EF] px-4 py-2.5 text-[15.5px] font-bold text-[#214B38]">
+                Data Karyawan
+            </div>
 
-            <div class="form-grid-2">
-                <div class="f-group">
-                    <label for="nik">NIK</label>
+            <div class="grid grid-cols-1 gap-x-9 gap-y-[22px] md:grid-cols-2">
+
+                {{-- NIK --}}
+                <div>
+                    <label
+                        for="nik"
+                        class="mb-2 block text-[14.5px] font-bold text-gray-900"
+                    >
+                        NIK
+                    </label>
+
                     <input
                         type="text"
                         id="nik"
                         name="nik"
                         value="{{ old('nik', $karyawan->nik) }}"
                         required
+                        class="w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-normal text-gray-900 outline-none transition-colors focus:border-[#438452] focus:ring-1 focus:ring-[#438452]/20"
                     >
+
                     @error('nik')
-                        <span class="f-error">{{ $message }}</span>
+                        <span class="mt-1.5 block text-[13px] font-semibold text-red-700">
+                            {{ $message }}
+                        </span>
                     @enderror
                 </div>
 
-                <div class="f-group">
-                    <label for="nama">Nama Karyawan</label>
+                {{-- NAMA KARYAWAN --}}
+                <div>
+                    <label
+                        for="nama"
+                        class="mb-2 block text-[14.5px] font-bold text-gray-900"
+                    >
+                        Nama Karyawan
+                    </label>
+
                     <input
                         type="text"
                         id="nama"
                         name="nama"
                         value="{{ old('nama', $karyawan->nama) }}"
                         required
+                        class="w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-normal text-gray-900 outline-none transition-colors focus:border-[#438452] focus:ring-1 focus:ring-[#438452]/20"
                     >
+
                     @error('nama')
-                        <span class="f-error">{{ $message }}</span>
+                        <span class="mt-1.5 block text-[13px] font-semibold text-red-700">
+                            {{ $message }}
+                        </span>
                     @enderror
                 </div>
 
-                <div class="f-group span-full">
-                    <label for="pt">PT/Perusahaan</label>
+                {{-- PT / PERUSAHAAN --}}
+                <div class="md:col-span-2">
+                    <label
+                        for="pt"
+                        class="mb-2 block text-[14.5px] font-bold text-gray-900"
+                    >
+                        PT/Perusahaan
+                    </label>
+
                     <input
                         type="text"
                         id="pt"
@@ -297,55 +139,97 @@
                         value="{{ old('pt', $karyawan->pt) }}"
                         maxlength="255"
                         placeholder="Contoh: OSMI atau GCNS"
+                        class="w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-normal text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-[#438452] focus:ring-1 focus:ring-[#438452]/20"
                     >
+
                     @error('pt')
-                        <span class="f-error">{{ $message }}</span>
+                        <span class="mt-1.5 block text-[13px] font-semibold text-red-700">
+                            {{ $message }}
+                        </span>
                     @enderror
                 </div>
+
             </div>
 
-            {{-- ====================================== --}}
-            {{-- AKUN LOGIN --}}
-            {{-- ====================================== --}}
-            <div class="part-heading">Akun Login</div>
+            {{-- ======================================
+                 AKUN LOGIN
+            ====================================== --}}
+            <div class="mb-4 mt-7 rounded-md border-l-4 border-[#438452] bg-[#F5F6EF] px-4 py-2.5 text-[15.5px] font-bold text-[#214B38]">
+                Akun Login
+            </div>
 
-            <div class="form-grid-2">
-                <div class="f-group">
-                    <label for="username">Username</label>
+            <div class="grid grid-cols-1 gap-x-9 gap-y-[22px] md:grid-cols-2">
+
+                {{-- USERNAME --}}
+                <div>
+                    <label
+                        for="username"
+                        class="mb-2 block text-[14.5px] font-bold text-gray-900"
+                    >
+                        Username
+                    </label>
+
                     <input
                         type="text"
                         id="username"
                         value="{{ $karyawan->user->username ?? '-' }}"
                         readonly
+                        class="w-full cursor-not-allowed rounded-lg border border-[#D8E0DA] bg-[#F5F6EF] px-[15px] py-3 text-[15px] leading-normal text-gray-700 outline-none"
                     >
-                    <small class="f-help">
+
+                    <small class="mt-2 block text-[13px] leading-relaxed text-gray-600">
                         Username tidak diubah dari halaman ini.
                     </small>
                 </div>
 
-                <div class="f-group">
-                    <label for="email">Email</label>
+                {{-- EMAIL --}}
+                <div>
+                    <label
+                        for="email"
+                        class="mb-2 block text-[14.5px] font-bold text-gray-900"
+                    >
+                        Email
+                    </label>
+
                     <input
                         type="email"
                         id="email"
                         value="{{ $karyawan->user->email ?? '-' }}"
                         readonly
+                        class="w-full cursor-not-allowed rounded-lg border border-[#D8E0DA] bg-[#F5F6EF] px-[15px] py-3 text-[15px] leading-normal text-gray-700 outline-none"
                     >
-                    <small class="f-help">
+
+                    <small class="mt-2 block text-[13px] leading-relaxed text-gray-600">
                         Email login juga tidak diubah dari halaman ini.
                     </small>
                 </div>
+
             </div>
 
-            {{-- ====================================== --}}
-            {{-- DATA PEKERJAAN --}}
-            {{-- ====================================== --}}
-            <div class="part-heading">Data Pekerjaan</div>
+            {{-- ======================================
+                 DATA PEKERJAAN
+            ====================================== --}}
+            <div class="mb-4 mt-7 rounded-md border-l-4 border-[#438452] bg-[#F5F6EF] px-4 py-2.5 text-[15.5px] font-bold text-[#214B38]">
+                Data Pekerjaan
+            </div>
 
-            <div class="form-grid-2">
-                <div class="f-group">
-                    <label for="departemen_id">Departemen</label>
-                    <select id="departemen_id" name="departemen_id" required>
+            <div class="grid grid-cols-1 gap-x-9 gap-y-[22px] md:grid-cols-2">
+
+                {{-- DEPARTEMEN --}}
+                <div>
+                    <label
+                        for="departemen_id"
+                        class="mb-2 block text-[14.5px] font-bold text-gray-900"
+                    >
+                        Departemen
+                    </label>
+
+                    <select
+                        id="departemen_id"
+                        name="departemen_id"
+                        required
+                        class="w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-normal text-gray-900 outline-none transition-colors focus:border-[#438452] focus:ring-1 focus:ring-[#438452]/20"
+                    >
                         @foreach($departemens as $departemen)
                             <option
                                 value="{{ $departemen->id }}"
@@ -355,20 +239,36 @@
                             </option>
                         @endforeach
                     </select>
+
                     @error('departemen_id')
-                        <span class="f-error">{{ $message }}</span>
+                        <span class="mt-1.5 block text-[13px] font-semibold text-red-700">
+                            {{ $message }}
+                        </span>
                     @enderror
                 </div>
 
-                <div class="f-group">
-                    <label for="status">Status</label>
-                    <select id="status" name="status" required>
+                {{-- STATUS --}}
+                <div>
+                    <label
+                        for="status"
+                        class="mb-2 block text-[14.5px] font-bold text-gray-900"
+                    >
+                        Status
+                    </label>
+
+                    <select
+                        id="status"
+                        name="status"
+                        required
+                        class="w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-normal text-gray-900 outline-none transition-colors focus:border-[#438452] focus:ring-1 focus:ring-[#438452]/20"
+                    >
                         <option
                             value="aktif"
                             {{ old('status', $karyawan->status) === 'aktif' ? 'selected' : '' }}
                         >
                             Aktif
                         </option>
+
                         <option
                             value="nonaktif"
                             {{ old('status', $karyawan->status) === 'nonaktif' ? 'selected' : '' }}
@@ -376,28 +276,53 @@
                             Nonaktif
                         </option>
                     </select>
+
                     @error('status')
-                        <span class="f-error">{{ $message }}</span>
+                        <span class="mt-1.5 block text-[13px] font-semibold text-red-700">
+                            {{ $message }}
+                        </span>
                     @enderror
                 </div>
 
-                <div class="f-group">
-                    <label for="tanggal_masuk">Tanggal Masuk</label>
+                {{-- TANGGAL MASUK --}}
+                <div>
+                    <label
+                        for="tanggal_masuk"
+                        class="mb-2 block text-[14.5px] font-bold text-gray-900"
+                    >
+                        Tanggal Masuk
+                    </label>
+
                     <input
                         type="date"
                         id="tanggal_masuk"
                         name="tanggal_masuk"
                         value="{{ old('tanggal_masuk', $karyawan->tanggal_masuk) }}"
                         required
+                        class="w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-normal text-gray-900 outline-none transition-colors focus:border-[#438452] focus:ring-1 focus:ring-[#438452]/20"
                     >
+
                     @error('tanggal_masuk')
-                        <span class="f-error">{{ $message }}</span>
+                        <span class="mt-1.5 block text-[13px] font-semibold text-red-700">
+                            {{ $message }}
+                        </span>
                     @enderror
                 </div>
 
-                <div class="f-group">
-                    <label for="jabatan_saat_ini">Jabatan Saat Ini</label>
-                    <select id="jabatan_saat_ini" disabled>
+                {{-- JABATAN SAAT INI --}}
+                <div>
+                    <label
+                        for="jabatan_saat_ini"
+                        class="mb-2 block text-[14.5px] font-bold text-gray-900"
+                    >
+                        Jabatan Saat Ini
+                    </label>
+
+                    <select
+                        id="jabatan_saat_ini"
+                        disabled
+                        class="w-full cursor-not-allowed rounded-lg border border-[#D8E0DA] bg-[#F5F6EF] px-[15px] py-3 text-[15px] leading-normal text-gray-700 outline-none"
+                    >
                         @foreach($jabatans as $jabatan)
                             @if($jabatan->id === $karyawan->jabatan_id)
                                 <option selected>
@@ -406,24 +331,40 @@
                             @endif
                         @endforeach
                     </select>
-                    <small class="f-help">
+
+                    <small class="mt-2 block text-[13px] leading-relaxed text-gray-600">
                         Jabatan tidak dapat diubah melalui Edit Karyawan.
                         Gunakan modul Kenaikan Jabatan atau Pemindahan Jabatan.
                     </small>
                 </div>
+
             </div>
 
-            <div class="form-footer-actions">
-                <button type="submit" class="btn-save-primary">
+            {{-- ======================================
+                 TOMBOL AKSI
+            ====================================== --}}
+            <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-gray-200 pt-[22px]">
+
+                <button
+                    type="submit"
+                    class="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#438452] bg-[#438452] px-[26px] py-3 text-[15px] font-bold text-white transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42]"
+                >
                     Simpan Perubahan
                 </button>
 
-                <a href="{{ route('hrd.karyawan.show', $karyawan) }}" class="btn-cancel-light">
+                <a
+                    href="{{ route('hrd.karyawan.show', $karyawan) }}"
+                    class="inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] bg-white px-[22px] py-[11px] text-[15px] font-semibold text-gray-800 no-underline transition-colors duration-200 hover:border-[#438452] hover:bg-[#F5F6EF]"
+                >
                     Batal
                 </a>
+
             </div>
+
         </form>
 
     </div>
+
 </div>
+
 @endsection

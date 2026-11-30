@@ -4,648 +4,6 @@
 @section('title', 'Dashboard HRD')
 @section('page_title', 'Dashboard')
 
-@push('styles')
-<style>
-    /* =========================================
-       DASHBOARD UTAMA
-    ========================================= */
-    #hrdDashboard {
-        --primary: #438452;
-        --primary-hover: #356c42;
-        --dark-green: #214b38;
-        --yellow: #e8c94e;
-        --cream: #f5f6ef;
-        --border: #dde5dc;
-        --text: #26352c;
-        --muted: #6b756d;
-
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        box-sizing: border-box;
-        color: var(--text);
-    }
-
-    #hrdDashboard *,
-    #hrdDashboard *::before,
-    #hrdDashboard *::after {
-        box-sizing: border-box;
-    }
-
-    /* =========================================
-       HEADER
-    ========================================= */
-    #hrdDashboard .db-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin-bottom: 24px;
-        padding: 23px 28px;
-        background: #edf3eb;
-        border: 1px solid #d5e2d4;
-        border-left: 5px solid var(--primary);
-        border-radius: 10px;
-    }
-
-    #hrdDashboard .db-header h1 {
-        margin: 0 0 6px;
-        color: var(--dark-green);
-        font-size: 24px;
-        font-weight: 700;
-        line-height: 1.3;
-    }
-
-    #hrdDashboard .db-header p {
-        margin: 0;
-        color: #526557;
-        font-size: 14px;
-        line-height: 1.5;
-    }
-
-    #hrdDashboard .db-date {
-        padding: 10px 15px;
-        background: #ffffff;
-        border: 1px solid #ceddcc;
-        border-radius: 7px;
-        color: var(--dark-green);
-        font-size: 13px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    /* =========================================
-       SECTION
-    ========================================= */
-    #hrdDashboard .db-section {
-        margin-bottom: 24px;
-    }
-
-    #hrdDashboard .db-section-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 15px;
-        padding-left: 13px;
-        border-left: 4px solid var(--primary);
-    }
-
-    #hrdDashboard .db-section-heading h2 {
-        margin: 0 0 4px;
-        color: var(--dark-green);
-        font-size: 17px;
-        font-weight: 700;
-    }
-
-    #hrdDashboard .db-section-heading p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 13px;
-        line-height: 1.5;
-    }
-
-    /* =========================================
-       KARTU STATISTIK
-    ========================================= */
-    #hrdDashboard .db-stats {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 16px;
-    }
-
-    #hrdDashboard .db-stat {
-        min-width: 0;
-        min-height: 146px;
-        padding: 22px 24px;
-        border: 1px solid;
-        border-radius: 10px;
-        position: relative;
-        overflow: hidden;
-    }
-
-    #hrdDashboard .db-stat::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-    }
-
-    /* TOTAL KARYAWAN */
-    #hrdDashboard .db-stat-karyawan {
-        background: #eaf3e9;
-        border-color: #cce0cb;
-    }
-
-    #hrdDashboard .db-stat-karyawan::before {
-        background: #438452;
-    }
-
-    /* TOTAL JABATAN */
-    #hrdDashboard .db-stat-jabatan {
-        background: #f0f4ed;
-        border-color: #d9e3d4;
-    }
-
-    #hrdDashboard .db-stat-jabatan::before {
-        background: #214b38;
-    }
-
-    /* TOTAL SKILL */
-    #hrdDashboard .db-stat-skill {
-        background: #fdf7df;
-        border-color: #f0e4af;
-    }
-
-    #hrdDashboard .db-stat-skill::before {
-        background: #e8c94e;
-    }
-
-    /* ASSESSMENT AKTIF */
-    #hrdDashboard .db-stat-assessment {
-        background: #f5f6ef;
-        border-color: #dfe4d7;
-    }
-
-    #hrdDashboard .db-stat-assessment::before {
-        background: #438452;
-    }
-
-    #hrdDashboard .db-stat-label {
-        margin: 0 0 15px;
-        color: #455b49;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    #hrdDashboard .db-stat-value {
-        margin: 0 0 9px;
-        color: var(--dark-green);
-        font-size: 34px;
-        font-weight: 800;
-        line-height: 1.1;
-        font-variant-numeric: tabular-nums;
-    }
-
-    #hrdDashboard .db-stat-description {
-        margin: 0;
-        color: #66766a;
-        font-size: 12px;
-        line-height: 1.5;
-    }
-
-    /* =========================================
-       PANEL MONITORING
-    ========================================= */
-    #hrdDashboard .db-panels {
-        display: grid;
-        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-        gap: 16px;
-    }
-
-    #hrdDashboard .db-panel {
-        min-width: 0;
-        background: #ffffff;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    #hrdDashboard .db-panel-header {
-        padding: 17px 22px;
-        background: var(--cream);
-        border-bottom: 1px solid var(--border);
-    }
-
-    #hrdDashboard .db-panel-header h3 {
-        margin: 0 0 5px;
-        color: var(--dark-green);
-        font-size: 15px;
-        font-weight: 700;
-    }
-
-    #hrdDashboard .db-panel-header p {
-        margin: 0;
-        color: #657367;
-        font-size: 12.5px;
-        line-height: 1.5;
-    }
-
-    #hrdDashboard .db-panel-body {
-        padding: 24px;
-    }
-
-    /* =========================================
-       PROGRESS ASSESSMENT
-    ========================================= */
-    #hrdDashboard .db-progress-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        gap: 14px;
-        margin-bottom: 18px;
-    }
-
-    #hrdDashboard .db-progress-label {
-        display: block;
-        margin-bottom: 8px;
-        color: var(--muted);
-        font-size: 13px;
-    }
-
-    #hrdDashboard .db-progress-value {
-        display: block;
-        color: var(--dark-green);
-        font-size: 32px;
-        font-weight: 800;
-        line-height: 1.2;
-    }
-
-    #hrdDashboard .db-progress-meta {
-        color: var(--primary);
-        font-size: 13px;
-        font-weight: 700;
-        text-align: right;
-    }
-
-    #hrdDashboard .db-progress-track {
-        width: 100%;
-        height: 11px;
-        background: #e6ede4;
-        border-radius: 20px;
-        overflow: hidden;
-    }
-
-    #hrdDashboard .db-progress-fill {
-        height: 100%;
-        background: var(--primary);
-        border-radius: 20px;
-    }
-
-    #hrdDashboard .db-progress-note {
-        margin: 11px 0 0;
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.5;
-    }
-
-    /* RINGKASAN TAMBAHAN */
-    #hrdDashboard .db-summary {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-        margin-top: 24px;
-        padding-top: 20px;
-        border-top: 1px solid #e5e9e3;
-    }
-
-    #hrdDashboard .db-summary-item {
-        padding: 17px 18px;
-        border: 1px solid #d5e4d3;
-        border-radius: 8px;
-        background: #edf5ec;
-    }
-
-    #hrdDashboard .db-summary-item:nth-child(2) {
-        background: #f5f6ef;
-        border-color: #e1e4d8;
-    }
-
-    #hrdDashboard .db-summary-item span {
-        display: block;
-        margin-bottom: 8px;
-        color: #607165;
-        font-size: 12px;
-    }
-
-    #hrdDashboard .db-summary-item strong {
-        color: var(--dark-green);
-        font-size: 23px;
-        font-weight: 800;
-    }
-
-    /* =========================================
-       PENGAJUAN MENUNGGU
-    ========================================= */
-    #hrdDashboard .db-pending {
-        border-color: #eadb99;
-        background: #fffdf4;
-    }
-
-    #hrdDashboard .db-pending .db-panel-header {
-        background: #f9efc4;
-        border-bottom-color: #eadb99;
-    }
-
-    #hrdDashboard .db-pending .db-panel-header h3 {
-        color: #635018;
-    }
-
-    #hrdDashboard .db-pending .db-panel-header p {
-        color: #78692e;
-    }
-
-    #hrdDashboard .db-pending-label {
-        display: block;
-        margin-bottom: 10px;
-        color: #7d703b;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    #hrdDashboard .db-pending-value {
-        margin: 0 0 14px;
-        color: #8b7026;
-        font-size: 40px;
-        font-weight: 800;
-        line-height: 1.2;
-    }
-
-    #hrdDashboard .db-pending-value small {
-        color: #857a53;
-        font-size: 13px;
-        font-weight: 400;
-    }
-
-    #hrdDashboard .db-pending-description {
-        margin: 0;
-        color: #76705d;
-        font-size: 13px;
-        line-height: 1.7;
-    }
-
-    #hrdDashboard .db-pending-footer {
-        margin-top: 24px;
-        padding-top: 18px;
-        border-top: 1px solid #e9dfba;
-    }
-
-    /* =========================================
-       TOMBOL
-    ========================================= */
-    #hrdDashboard .db-btn {
-        display: inline-flex;
-        justify-content: center;
-        align-items: center;
-        padding: 10px 17px;
-        background: var(--primary);
-        color: #ffffff;
-        border: 1px solid var(--primary);
-        border-radius: 7px;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none;
-        cursor: pointer;
-        transition: background 0.2s ease,
-                    border-color 0.2s ease;
-    }
-
-    #hrdDashboard .db-btn:hover {
-        background: var(--primary-hover);
-        border-color: var(--primary-hover);
-        color: #ffffff;
-    }
-
-    /* =========================================
-       AKSES CEPAT
-    ========================================= */
-    #hrdDashboard .db-shortcuts {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 16px;
-    }
-
-    #hrdDashboard .db-shortcut {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 14px;
-        padding: 19px 21px;
-        background: #ffffff;
-        border: 1px solid var(--border);
-        border-left: 4px solid var(--primary);
-        border-radius: 9px;
-        text-decoration: none;
-        transition: background 0.2s ease,
-                    border-color 0.2s ease;
-    }
-
-    #hrdDashboard .db-shortcut:nth-child(2) {
-        border-left-color: #214b38;
-    }
-
-    #hrdDashboard .db-shortcut:nth-child(3) {
-        border-left-color: #e8c94e;
-    }
-
-    #hrdDashboard .db-shortcut:hover {
-        background: var(--cream);
-        border-color: #bdd3bd;
-    }
-
-    #hrdDashboard .db-shortcut strong {
-        display: block;
-        margin-bottom: 6px;
-        color: var(--dark-green);
-        font-size: 14px;
-        font-weight: 700;
-    }
-
-    #hrdDashboard .db-shortcut small {
-        display: block;
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.5;
-    }
-
-    #hrdDashboard .db-shortcut-arrow {
-        color: var(--primary);
-        font-size: 20px;
-        font-weight: 700;
-        flex-shrink: 0;
-    }
-
-    /* =========================================
-       TABEL ASSESSMENT
-    ========================================= */
-    #hrdDashboard .db-table-panel {
-        background: #ffffff;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    #hrdDashboard .db-table-panel-header {
-        padding: 18px 22px;
-        background: var(--cream);
-        border-bottom: 1px solid var(--border);
-    }
-
-    #hrdDashboard .db-table-panel-header h3 {
-        margin: 0 0 5px;
-        color: var(--dark-green);
-        font-size: 15px;
-        font-weight: 700;
-    }
-
-    #hrdDashboard .db-table-panel-header p {
-        margin: 0;
-        color: #657367;
-        font-size: 12.5px;
-    }
-
-    #hrdDashboard .db-table-wrap {
-        width: 100%;
-        overflow-x: auto;
-    }
-
-    #hrdDashboard .db-table {
-        width: 100%;
-        min-width: 830px;
-        border-collapse: collapse;
-    }
-
-    #hrdDashboard .db-table th {
-        padding: 14px 18px;
-        background: #f5f8f3;
-        color: var(--dark-green);
-        border-bottom: 1.5px solid var(--border);
-        text-align: left;
-        font-size: 12.5px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        white-space: nowrap;
-    }
-
-    #hrdDashboard .db-table td {
-        padding: 16px 18px;
-        color: #374151;
-        border-bottom: 1px solid #e7ece6;
-        font-size: 13.5px;
-        line-height: 1.5;
-        vertical-align: middle;
-    }
-
-    #hrdDashboard .db-table tbody tr:nth-child(even) {
-        background: #fcfdfb;
-    }
-
-    #hrdDashboard .db-table tbody tr:hover {
-        background: #f0f6ef;
-    }
-
-    #hrdDashboard .db-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    #hrdDashboard .db-table-name {
-        color: var(--dark-green);
-        font-weight: 700;
-    }
-
-    /* =========================================
-       STATUS
-    ========================================= */
-    #hrdDashboard .db-badge {
-        display: inline-block;
-        padding: 5px 12px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    #hrdDashboard .db-badge.aktif {
-        background: #e9f3e7;
-        color: #214b38;
-        border: 1px solid #c7dec9;
-    }
-
-    #hrdDashboard .db-badge.draft {
-        background: #f1f2ed;
-        color: #606a61;
-        border: 1px solid #dfe4db;
-    }
-
-    #hrdDashboard .db-badge.selesai {
-        background: #fbf3cf;
-        color: #82671f;
-        border: 1px solid #e9da94;
-    }
-
-    #hrdDashboard .db-badge.dibatalkan {
-        background: #fef2f2;
-        color: #991b1b;
-        border: 1px solid #fecaca;
-    }
-
-    #hrdDashboard .db-empty {
-        padding: 35px 18px !important;
-        color: var(--muted) !important;
-        text-align: center;
-    }
-
-    /* =========================================
-       RESPONSIVE
-    ========================================= */
-    @media (max-width: 1100px) {
-        #hrdDashboard .db-stats {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        #hrdDashboard .db-panels {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    @media (max-width: 768px) {
-        #hrdDashboard .db-shortcuts {
-            grid-template-columns: 1fr;
-        }
-
-        #hrdDashboard .db-header {
-            padding: 20px;
-        }
-    }
-
-    @media (max-width: 540px) {
-        #hrdDashboard .db-stats {
-            grid-template-columns: 1fr;
-        }
-
-        #hrdDashboard .db-stat {
-            min-height: auto;
-            padding: 19px;
-        }
-
-        #hrdDashboard .db-panel-body {
-            padding: 18px;
-        }
-
-        #hrdDashboard .db-summary {
-            gap: 10px;
-        }
-
-        #hrdDashboard .db-summary-item {
-            padding: 13px;
-        }
-
-        #hrdDashboard .db-progress-heading {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        #hrdDashboard .db-progress-meta {
-            text-align: left;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
 
 @php
@@ -660,126 +18,185 @@
         : 0;
 @endphp
 
-<div id="hrdDashboard">
+<div id="hrdDashboard" class="w-full max-w-none space-y-6 text-[#26352C]">
 
-    {{-- HEADER DASHBOARD --}}
-    <div class="db-header">
+    {{-- ======================================
+         HEADER DASHBOARD
+    ====================================== --}}
+    <div class="flex flex-col gap-4 rounded-xl border border-[#D5E2D4] border-l-[5px] border-l-[#438452] bg-[#EDF3EB] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:py-6">
+
         <div>
-            <h1>Dashboard HRD</h1>
-            <p>
+            <h1 class="mb-1.5 text-2xl font-bold leading-tight text-[#214B38]">
+                Dashboard HRD
+            </h1>
+
+            <p class="text-sm leading-relaxed text-[#526557]">
                 Ringkasan data karyawan, jabatan, skill,
                 dan aktivitas penilaian.
             </p>
         </div>
 
-        <div class="db-date">
+        <div class="self-start whitespace-nowrap rounded-lg border border-[#CEDDCC] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#214B38]">
             {{ now()->translatedFormat('d F Y') }}
         </div>
+
     </div>
 
-    {{-- RINGKASAN DATA --}}
-    <section class="db-section">
+    {{-- ======================================
+         RINGKASAN DATA
+    ====================================== --}}
+    <section>
 
-        <div class="db-section-heading">
-            <div>
-                <h2>Ringkasan Data</h2>
-                <p>Informasi utama yang tercatat dalam sistem HRD.</p>
-            </div>
+        <div class="mb-4 border-l-4 border-[#438452] pl-3.5">
+            <h2 class="text-[17px] font-bold text-[#214B38]">
+                Ringkasan Data
+            </h2>
+
+            <p class="mt-1 text-[13px] text-[#6B756D]">
+                Informasi utama yang tercatat dalam sistem HRD.
+            </p>
         </div>
 
-        <div class="db-stats">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
-            <div class="db-stat db-stat-karyawan">
-                <p class="db-stat-label">Total Karyawan</p>
-                <p class="db-stat-value">
-                    {{ number_format($totalKaryawan, 0, ',', '.') }}
+            {{-- TOTAL KARYAWAN --}}
+            <div class="relative min-w-0 overflow-hidden rounded-xl border border-[#CCE0CB] bg-[#EAF3E9] px-6 py-5">
+
+                <div class="absolute inset-x-0 top-0 h-1 bg-[#438452]"></div>
+
+                <p class="mb-4 text-[13px] font-bold text-[#455B49]">
+                    Total Karyawan
                 </p>
-                <p class="db-stat-description">
+
+                <h3 class="mb-2 text-[34px] font-extrabold leading-tight tracking-tight text-[#214B38]">
+                    {{ number_format($totalKaryawan, 0, ',', '.') }}
+                </h3>
+
+                <p class="text-xs leading-relaxed text-[#66766A]">
                     Karyawan terdaftar dalam sistem
                 </p>
+
             </div>
 
-            <div class="db-stat db-stat-jabatan">
-                <p class="db-stat-label">Total Jabatan</p>
-                <p class="db-stat-value">
-                    {{ number_format($totalJabatan, 0, ',', '.') }}
+            {{-- TOTAL JABATAN --}}
+            <div class="relative min-w-0 overflow-hidden rounded-xl border border-[#D9E3D4] bg-[#F0F4ED] px-6 py-5">
+
+                <div class="absolute inset-x-0 top-0 h-1 bg-[#214B38]"></div>
+
+                <p class="mb-4 text-[13px] font-bold text-[#455B49]">
+                    Total Jabatan
                 </p>
-                <p class="db-stat-description">
+
+                <h3 class="mb-2 text-[34px] font-extrabold leading-tight tracking-tight text-[#214B38]">
+                    {{ number_format($totalJabatan, 0, ',', '.') }}
+                </h3>
+
+                <p class="text-xs leading-relaxed text-[#66766A]">
                     Jabatan yang tersedia
                 </p>
+
             </div>
 
-            <div class="db-stat db-stat-skill">
-                <p class="db-stat-label">Total Skill</p>
-                <p class="db-stat-value">
-                    {{ number_format($totalSkill, 0, ',', '.') }}
+            {{-- TOTAL SKILL --}}
+            <div class="relative min-w-0 overflow-hidden rounded-xl border border-[#F0E4AF] bg-[#FDF7DF] px-6 py-5">
+
+                <div class="absolute inset-x-0 top-0 h-1 bg-[#E8C94E]"></div>
+
+                <p class="mb-4 text-[13px] font-bold text-[#455B49]">
+                    Total Skill
                 </p>
-                <p class="db-stat-description">
+
+                <h3 class="mb-2 text-[34px] font-extrabold leading-tight tracking-tight text-[#214B38]">
+                    {{ number_format($totalSkill, 0, ',', '.') }}
+                </h3>
+
+                <p class="text-xs leading-relaxed text-[#66766A]">
                     Kompetensi yang tercatat
                 </p>
+
             </div>
 
-            <div class="db-stat db-stat-assessment">
-                <p class="db-stat-label">Assessment Aktif</p>
-                <p class="db-stat-value">
-                    {{ number_format($assessmentAktif, 0, ',', '.') }}
+            {{-- ASSESSMENT AKTIF --}}
+            <div class="relative min-w-0 overflow-hidden rounded-xl border border-[#DFE4D7] bg-[#F5F6EF] px-6 py-5">
+
+                <div class="absolute inset-x-0 top-0 h-1 bg-[#438452]"></div>
+
+                <p class="mb-4 text-[13px] font-bold text-[#455B49]">
+                    Assessment Aktif
                 </p>
-                <p class="db-stat-description">
+
+                <h3 class="mb-2 text-[34px] font-extrabold leading-tight tracking-tight text-[#214B38]">
+                    {{ number_format($assessmentAktif, 0, ',', '.') }}
+                </h3>
+
+                <p class="text-xs leading-relaxed text-[#66766A]">
                     Assessment berstatus aktif
                 </p>
+
             </div>
 
         </div>
+
     </section>
 
-    {{-- MONITORING --}}
-    <section class="db-section">
+    {{-- ======================================
+         MONITORING DAN EVALUASI
+    ====================================== --}}
+    <section>
 
-        <div class="db-section-heading">
-            <div>
-                <h2>Monitoring & Evaluasi</h2>
-                <p>
-                    Ringkasan hasil assessment dan pengajuan karyawan.
-                </p>
-            </div>
+        <div class="mb-4 border-l-4 border-[#438452] pl-3.5">
+            <h2 class="text-[17px] font-bold text-[#214B38]">
+                Monitoring & Evaluasi
+            </h2>
+
+            <p class="mt-1 text-[13px] text-[#6B756D]">
+                Ringkasan hasil assessment dan pengajuan karyawan.
+            </p>
         </div>
 
-        <div class="db-panels">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
 
             {{-- HASIL ASSESSMENT --}}
-            <div class="db-panel">
+            <div class="min-w-0 overflow-hidden rounded-xl border border-[#DDE5DC] bg-white">
 
-                <div class="db-panel-header">
-                    <h3>Hasil Assessment Karyawan</h3>
-                    <p>
-                        Perbandingan karyawan lulus
-                        dengan total karyawan terdaftar.
+                <div class="border-b border-[#DDE5DC] bg-[#F5F6EF] px-5 py-4 sm:px-6">
+
+                    <h3 class="text-[15px] font-bold text-[#214B38]">
+                        Hasil Assessment Karyawan
+                    </h3>
+
+                    <p class="mt-1 text-[12.5px] leading-relaxed text-[#657367]">
+                        Perbandingan karyawan lulus dengan total karyawan terdaftar.
                     </p>
+
                 </div>
 
-                <div class="db-panel-body">
+                <div class="p-5 sm:p-6">
 
-                    <div class="db-progress-heading">
+                    <div class="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+
                         <div>
-                            <span class="db-progress-label">
+                            <p class="mb-2 text-[13px] text-[#6B756D]">
                                 Karyawan Lulus Assessment
-                            </span>
+                            </p>
 
-                            <strong class="db-progress-value">
+                            <h4 class="text-[32px] font-extrabold leading-tight text-[#214B38]">
                                 {{ number_format($persentaseLulus, 1, ',', '.') }}%
-                            </strong>
+                            </h4>
                         </div>
 
-                        <div class="db-progress-meta">
+                        <p class="text-[13px] font-bold text-[#438452] sm:text-right">
                             {{ number_format($karyawanLulus, 0, ',', '.') }}
                             dari
                             {{ number_format($totalKaryawan, 0, ',', '.') }}
                             karyawan
-                        </div>
+                        </p>
+
                     </div>
 
+                    {{-- PROGRESS --}}
                     <div
-                        class="db-progress-track"
+                        class="h-[11px] w-full overflow-hidden rounded-full bg-[#E6EDE4]"
                         role="progressbar"
                         aria-label="Persentase karyawan lulus assessment"
                         aria-valuemin="0"
@@ -787,30 +204,40 @@
                         aria-valuenow="{{ $persentaseLulus }}"
                     >
                         <div
-                            class="db-progress-fill"
+                            class="h-full rounded-full bg-[#438452]"
                             style="width: {{ $persentaseLulus }}%;"
                         ></div>
                     </div>
 
-                    <p class="db-progress-note">
-                        Persentase berdasarkan jumlah karyawan
-                        yang tercatat lulus assessment.
+                    <p class="mt-3 text-xs leading-relaxed text-[#6B756D]">
+                        Persentase berdasarkan jumlah karyawan yang tercatat lulus assessment.
                     </p>
 
-                    <div class="db-summary">
+                    {{-- RINGKASAN TAMBAHAN --}}
+                    <div class="mt-6 grid grid-cols-2 gap-3 border-t border-[#E5E9E3] pt-5 sm:gap-4">
 
-                        <div class="db-summary-item">
-                            <span>Karyawan Lulus</span>
-                            <strong>
+                        <div class="rounded-lg border border-[#D5E4D3] bg-[#EDF5EC] p-4">
+
+                            <p class="mb-2 text-xs text-[#607165]">
+                                Karyawan Lulus
+                            </p>
+
+                            <h4 class="text-[23px] font-extrabold text-[#214B38]">
                                 {{ number_format($karyawanLulus, 0, ',', '.') }}
-                            </strong>
+                            </h4>
+
                         </div>
 
-                        <div class="db-summary-item">
-                            <span>Total Departemen</span>
-                            <strong>
+                        <div class="rounded-lg border border-[#E1E4D8] bg-[#F5F6EF] p-4">
+
+                            <p class="mb-2 text-xs text-[#607165]">
+                                Total Departemen
+                            </p>
+
+                            <h4 class="text-[23px] font-extrabold text-[#214B38]">
                                 {{ number_format($totalDepartemen, 0, ',', '.') }}
-                            </strong>
+                            </h4>
+
                         </div>
 
                     </div>
@@ -819,175 +246,276 @@
             </div>
 
             {{-- PENGAJUAN MENUNGGU --}}
-            <div class="db-panel db-pending">
+            <div class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#EADB99] bg-[#FFFDF4]">
 
-                <div class="db-panel-header">
-                    <h3>Pengajuan Menunggu Verifikasi</h3>
-                    <p>Pengajuan yang memerlukan tindak lanjut HRD.</p>
+                <div class="border-b border-[#EADB99] bg-[#F9EFC4] px-5 py-4 sm:px-6">
+
+                    <h3 class="text-[15px] font-bold text-[#635018]">
+                        Pengajuan Menunggu Verifikasi
+                    </h3>
+
+                    <p class="mt-1 text-[12.5px] text-[#78692E]">
+                        Pengajuan yang memerlukan tindak lanjut HRD.
+                    </p>
+
                 </div>
 
-                <div class="db-panel-body">
+                <div class="flex flex-1 flex-col p-5 sm:p-6">
 
-                    <span class="db-pending-label">
-                        Jumlah Pengajuan Menunggu
-                    </span>
+                    <div>
+                        <p class="mb-3 text-[13px] font-semibold text-[#7D703B]">
+                            Jumlah Pengajuan Menunggu
+                        </p>
 
-                    <p class="db-pending-value">
-                        {{ number_format($pengajuanMenunggu, 0, ',', '.') }}
-                        <small>pengajuan</small>
-                    </p>
+                        <div class="flex flex-wrap items-baseline gap-2">
 
-                    <p class="db-pending-description">
-                        Pengajuan yang masih memerlukan
-                        pemeriksaan atau keputusan lebih lanjut
-                        dari tim HRD.
-                    </p>
+                            <h4 class="text-[40px] font-extrabold leading-tight text-[#8B7026]">
+                                {{ number_format($pengajuanMenunggu, 0, ',', '.') }}
+                            </h4>
 
-                    <div class="db-pending-footer">
+                            <span class="text-[13px] text-[#857A53]">
+                                pengajuan
+                            </span>
+
+                        </div>
+
+                        <p class="mt-4 text-[13px] leading-7 text-[#76705D]">
+                            Pengajuan yang masih memerlukan pemeriksaan
+                            atau keputusan lebih lanjut dari tim HRD.
+                        </p>
+                    </div>
+
+                    <div class="mt-auto border-t border-[#E9DFBA] pt-5">
+
                         <a
                             href="{{ route('hrd.peningkatan-skill.index') }}"
-                            class="db-btn"
+                            class="inline-flex items-center justify-center rounded-lg border border-[#438452] bg-[#438452] px-5 py-2.5 text-[13px] font-bold text-white no-underline transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42] hover:text-white"
                         >
                             Lihat Pengajuan
                         </a>
+
                     </div>
 
                 </div>
             </div>
 
         </div>
+
     </section>
 
-    {{-- AKSES CEPAT --}}
-    <section class="db-section">
+    {{-- ======================================
+         AKSES CEPAT
+    ====================================== --}}
+    <section>
 
-        <div class="db-section-heading">
-            <div>
-                <h2>Akses Cepat</h2>
-                <p>Navigasi ke fitur manajemen utama.</p>
-            </div>
+        <div class="mb-4 border-l-4 border-[#438452] pl-3.5">
+
+            <h2 class="text-[17px] font-bold text-[#214B38]">
+                Akses Cepat
+            </h2>
+
+            <p class="mt-1 text-[13px] text-[#6B756D]">
+                Navigasi ke fitur manajemen utama.
+            </p>
+
         </div>
 
-        <div class="db-shortcuts">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
 
+            {{-- JABATAN --}}
             <a
                 href="{{ route('hrd.jabatan.index') }}"
-                class="db-shortcut"
+                class="flex min-w-0 items-center justify-between gap-4 rounded-lg border border-[#DDE5DC] border-l-4 border-l-[#438452] bg-white px-5 py-[19px] no-underline transition-colors duration-200 hover:border-[#BDD3BD] hover:bg-[#F5F6EF]"
             >
-                <div>
-                    <strong>Manajemen Jabatan</strong>
-                    <small>Kelola struktur dan level jabatan.</small>
+
+                <div class="min-w-0">
+                    <h3 class="mb-1.5 text-sm font-bold text-[#214B38]">
+                        Manajemen Jabatan
+                    </h3>
+
+                    <p class="text-xs leading-relaxed text-[#6B756D]">
+                        Kelola struktur dan level jabatan.
+                    </p>
                 </div>
-                <span class="db-shortcut-arrow">&rarr;</span>
+
+                <span class="shrink-0 text-xl font-bold text-[#438452]">
+                    &rarr;
+                </span>
+
             </a>
 
+            {{-- SKILL --}}
             <a
                 href="{{ route('hrd.skill.index') }}"
-                class="db-shortcut"
+                class="flex min-w-0 items-center justify-between gap-4 rounded-lg border border-[#DDE5DC] border-l-4 border-l-[#214B38] bg-white px-5 py-[19px] no-underline transition-colors duration-200 hover:border-[#BDD3BD] hover:bg-[#F5F6EF]"
             >
-                <div>
-                    <strong>Manajemen Skill</strong>
-                    <small>Kelola kompetensi karyawan.</small>
+
+                <div class="min-w-0">
+                    <h3 class="mb-1.5 text-sm font-bold text-[#214B38]">
+                        Manajemen Skill
+                    </h3>
+
+                    <p class="text-xs leading-relaxed text-[#6B756D]">
+                        Kelola kompetensi karyawan.
+                    </p>
                 </div>
-                <span class="db-shortcut-arrow">&rarr;</span>
+
+                <span class="shrink-0 text-xl font-bold text-[#438452]">
+                    &rarr;
+                </span>
+
             </a>
 
+            {{-- PENINGKATAN SKILL --}}
             <a
                 href="{{ route('hrd.peningkatan-skill.index') }}"
-                class="db-shortcut"
+                class="flex min-w-0 items-center justify-between gap-4 rounded-lg border border-[#DDE5DC] border-l-4 border-l-[#E8C94E] bg-white px-5 py-[19px] no-underline transition-colors duration-200 hover:border-[#BDD3BD] hover:bg-[#F5F6EF]"
             >
-                <div>
-                    <strong>Peningkatan Skill</strong>
-                    <small>Kelola pengajuan peningkatan skill.</small>
+
+                <div class="min-w-0">
+                    <h3 class="mb-1.5 text-sm font-bold text-[#214B38]">
+                        Peningkatan Skill
+                    </h3>
+
+                    <p class="text-xs leading-relaxed text-[#6B756D]">
+                        Kelola pengajuan peningkatan skill.
+                    </p>
                 </div>
-                <span class="db-shortcut-arrow">&rarr;</span>
+
+                <span class="shrink-0 text-xl font-bold text-[#438452]">
+                    &rarr;
+                </span>
+
             </a>
 
         </div>
+
     </section>
 
-    {{-- ASSESSMENT TERBARU --}}
-    <section class="db-section">
+    {{-- ======================================
+         ASSESSMENT TERBARU
+    ====================================== --}}
+    <section>
 
-        <div class="db-table-panel">
+        <div class="overflow-hidden rounded-xl border border-[#DDE5DC] bg-white">
 
-            <div class="db-table-panel-header">
-                <h3>Assessment Terbaru</h3>
-                <p>
-                    Daftar assessment terbaru yang tercatat
-                    dalam sistem.
+            <div class="border-b border-[#DDE5DC] bg-[#F5F6EF] px-5 py-4 sm:px-6">
+
+                <h3 class="text-[15px] font-bold text-[#214B38]">
+                    Assessment Terbaru
+                </h3>
+
+                <p class="mt-1 text-[12.5px] text-[#657367]">
+                    Daftar assessment terbaru yang tercatat dalam sistem.
                 </p>
+
             </div>
 
-            <div class="db-table-wrap">
+            <div class="w-full overflow-x-auto">
 
-                <table class="db-table">
+                <table class="w-full min-w-[830px] border-collapse text-left">
 
                     <thead>
-                        <tr>
-                            <th>Nama Assessment</th>
-                            <th>Jabatan</th>
-                            <th>Bank Soal</th>
-                            <th>Standar Nilai</th>
-                            <th>Status</th>
+                        <tr class="border-b border-[#DDE5DC] bg-[#F5F8F3]">
+
+                            <th class="whitespace-nowrap px-[18px] py-3.5 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                                Nama Assessment
+                            </th>
+
+                            <th class="whitespace-nowrap px-[18px] py-3.5 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                                Jabatan
+                            </th>
+
+                            <th class="whitespace-nowrap px-[18px] py-3.5 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                                Bank Soal
+                            </th>
+
+                            <th class="whitespace-nowrap px-[18px] py-3.5 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                                Standar Nilai
+                            </th>
+
+                            <th class="whitespace-nowrap px-[18px] py-3.5 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                                Status
+                            </th>
+
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody class="divide-y divide-[#E7ECE6]">
+
                         @forelse($assessmentTerbaru as $assessment)
-                            <tr>
-                                <td>
-                                    <span class="db-table-name">
+
+                            <tr class="even:bg-[#FCFDFB] transition-colors hover:bg-[#F0F6EF]">
+
+                                <td class="px-[18px] py-4 text-[13.5px] leading-relaxed">
+                                    <span class="font-bold text-[#214B38]">
                                         {{ $assessment->nama_assessment }}
                                     </span>
                                 </td>
 
-                                <td>
+                                <td class="px-[18px] py-4 text-[13.5px] leading-relaxed text-[#374151]">
                                     {{ $assessment->jabatan?->nama_jabatan ?? '-' }}
                                 </td>
 
-                                <td>
+                                <td class="px-[18px] py-4 text-[13.5px] leading-relaxed text-[#374151]">
                                     {{ $assessment->soalUpload?->nama_file_tampilan ?? '-' }}
                                 </td>
 
-                                <td>
-                                    <strong>
-                                        {{ number_format($assessment->standar_nilai, 0) }}
-                                    </strong>
+                                <td class="px-[18px] py-4 text-[13.5px] font-semibold text-[#374151]">
+                                    {{ number_format($assessment->standar_nilai, 0) }}
                                 </td>
 
-                                <td>
+                                <td class="px-[18px] py-4">
+
                                     @if($assessment->status === 'aktif')
-                                        <span class="db-badge aktif">
+
+                                        <span class="inline-flex whitespace-nowrap rounded-md border border-[#C7DEC9] bg-[#E9F3E7] px-3 py-1 text-xs font-bold text-[#214B38]">
                                             Aktif
                                         </span>
+
                                     @elseif($assessment->status === 'draft')
-                                        <span class="db-badge draft">
+
+                                        <span class="inline-flex whitespace-nowrap rounded-md border border-[#DFE4DB] bg-[#F1F2ED] px-3 py-1 text-xs font-bold text-[#606A61]">
                                             Draft
                                         </span>
+
                                     @elseif($assessment->status === 'selesai')
-                                        <span class="db-badge selesai">
+
+                                        <span class="inline-flex whitespace-nowrap rounded-md border border-[#E9DA94] bg-[#FBF3CF] px-3 py-1 text-xs font-bold text-[#82671F]">
                                             Selesai
                                         </span>
+
                                     @else
-                                        <span class="db-badge dibatalkan">
+
+                                        <span class="inline-flex whitespace-nowrap rounded-md border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 text-xs font-bold text-[#991B1B]">
                                             Dibatalkan
                                         </span>
+
                                     @endif
+
                                 </td>
+
                             </tr>
+
                         @empty
+
                             <tr>
-                                <td colspan="5" class="db-empty">
+                                <td
+                                    colspan="5"
+                                    class="px-5 py-10 text-center text-sm text-[#6B756D]"
+                                >
                                     Belum ada data assessment.
                                 </td>
                             </tr>
+
                         @endforelse
+
                     </tbody>
 
                 </table>
 
             </div>
+
         </div>
 
     </section>

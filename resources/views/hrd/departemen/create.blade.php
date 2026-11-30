@@ -1,229 +1,88 @@
+
 @extends('layouts.hrd')
 
 @section('title', 'Tambah Departemen')
 @section('page_title', 'Tambah Departemen')
 
-@push('styles')
-<style>
-    #tdDepartemenPage.td-page {
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        box-sizing: border-box;
-    }
-
-    #tdDepartemenPage .td-card {
-        width: 100% !important;
-        max-width: none !important;
-        background: #ffffff;
-        border: 1px solid #d8e0da;
-        border-radius: 10px;
-        padding: 32px 40px;
-        box-sizing: border-box;
-    }
-
-    #tdDepartemenPage .td-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        padding-bottom: 18px;
-        margin-bottom: 24px;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    #tdDepartemenPage .td-header h1 {
-        margin: 0 0 6px;
-        font-size: 24px;
-        font-weight: 700;
-        color: #2c4a3e;
-        line-height: 1.25;
-    }
-
-    #tdDepartemenPage .td-header p {
-        margin: 0;
-        font-size: 14.5px;
-        color: #4b5563;
-        line-height: 1.45;
-    }
-
-    #tdDepartemenPage .td-btn-back {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 18px;
-        border-radius: 7px;
-        background: #f4f6f4;
-        color: #2c4a3e;
-        border: 1px solid #c6d2c9;
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-        white-space: nowrap;
-        box-sizing: border-box;
-    }
-
-    #tdDepartemenPage .td-btn-back:hover,
-    #tdDepartemenPage .td-btn-back:active {
-        background: #4a7c59;
-        color: #fdfdfc;
-        border-color: #4a7c59;
-    }
-
-    #tdDepartemenPage .td-err {
-        background: #fef2f2;
-        color: #991b1b;
-        border: 1px solid #fecaca;
-        border-left: 4px solid #991b1b;
-        border-radius: 8px;
-        padding: 14px 18px;
-        margin-bottom: 22px;
-        font-size: 14.5px;
-        line-height: 1.55;
-    }
-
-    #tdDepartemenPage .td-err ul {
-        margin: 8px 0 0 20px;
-        padding: 0;
-    }
-
-    #tdDepartemenPage .td-group {
-        margin-bottom: 22px;
-    }
-
-    #tdDepartemenPage .td-group label {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 14.5px;
-        font-weight: 700;
-        color: #111827;
-    }
-
-    #tdDepartemenPage .td-group input[type="text"],
-    #tdDepartemenPage .td-group textarea {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 12px 15px;
-        font-size: 15px;
-        line-height: 1.45;
-        color: #111827;
-        background: #ffffff;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 8px;
-        font-family: inherit;
-    }
-
-    #tdDepartemenPage .td-group input[type="text"]:focus,
-    #tdDepartemenPage .td-group textarea:focus {
-        outline: none;
-        border-color: #4a7c59;
-    }
-
-    #tdDepartemenPage .td-group textarea {
-        min-height: 130px;
-        resize: vertical;
-    }
-
-    #tdDepartemenPage .td-error {
-        display: block;
-        margin-top: 7px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #991b1b;
-    }
-
-    #tdDepartemenPage .td-actions {
-        margin-top: 28px;
-        padding-top: 22px;
-        border-top: 1px solid #e5e7eb;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    #tdDepartemenPage .td-btn-save {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px 24px;
-        border-radius: 8px;
-        border: 1.5px solid #4a7c59;
-        background: #4a7c59;
-        color: #fdfdfc;
-        font-size: 15px;
-        font-weight: 700;
-        cursor: pointer;
-        box-sizing: border-box;
-    }
-
-    #tdDepartemenPage .td-btn-save:hover,
-    #tdDepartemenPage .td-btn-save:active {
-        background: #3b6649;
-        border-color: #3b6649;
-    }
-
-    #tdDepartemenPage .td-btn-cancel {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px 22px;
-        border-radius: 8px;
-        border: 1.5px solid #cbd5e1;
-        background: #ffffff;
-        color: #1f2937;
-        font-size: 15px;
-        font-weight: 600;
-        text-decoration: none;
-        box-sizing: border-box;
-    }
-
-    #tdDepartemenPage .td-btn-cancel:hover,
-    #tdDepartemenPage .td-btn-cancel:active {
-        background: #f4f6f4;
-        border-color: #2c4a3e;
-    }
-
-    @media (max-width: 768px) {
-        #tdDepartemenPage .td-card {
-            padding: 20px;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
-<div id="tdDepartemenPage" class="td-page">
-    <div class="td-card">
 
-        <div class="td-header">
+<div id="tdDepartemenPage" class="w-full max-w-none">
+
+    {{-- ======================================
+         CARD UTAMA
+    ====================================== --}}
+    <div class="w-full rounded-xl border border-[#D8E0DA] bg-white p-5 sm:p-7 lg:px-10 lg:py-8">
+
+        {{-- ======================================
+             HEADER
+        ====================================== --}}
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-[18px]">
+
             <div>
-                <h1>Tambah Departemen</h1>
-                <p>Tambahkan departemen baru ke sistem.</p>
+                <h1 class="mb-1.5 text-2xl font-bold leading-tight text-[#214B38]">
+                    Tambah Departemen
+                </h1>
+
+                <p class="text-[14.5px] leading-relaxed text-gray-600">
+                    Tambahkan departemen baru ke sistem.
+                </p>
             </div>
 
-            <a href="{{ route('hrd.departemen.index') }}" class="td-btn-back">
+            {{-- TOMBOL KEMBALI - HIJAU --}}
+            <a
+                href="{{ route('hrd.departemen.index') }}"
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#438452] bg-[#F5F6EF] px-[18px] py-2.5 text-sm font-semibold text-[#214B38] no-underline transition-colors duration-200 hover:border-[#438452] hover:bg-[#438452] hover:text-white"
+            >
                 Kembali
             </a>
+
         </div>
 
+        {{-- ======================================
+             PESAN ERROR VALIDASI
+        ====================================== --}}
         @if($errors->any())
-            <div class="td-err">
-                <strong>Terjadi kesalahan:</strong>
-                <ul>
+
+            <div
+                role="alert"
+                class="mb-[22px] rounded-lg border border-red-200 border-l-4 border-l-red-700 bg-red-50 px-[18px] py-3.5 text-[14.5px] leading-relaxed text-red-800"
+            >
+
+                <strong class="font-bold">
+                    Terjadi kesalahan:
+                </strong>
+
+                <ul class="mt-2 list-disc space-y-1 pl-5">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
+
             </div>
+
         @endif
 
-        <form method="POST" action="{{ route('hrd.departemen.store') }}">
+        {{-- ======================================
+             FORM TAMBAH DEPARTEMEN
+        ====================================== --}}
+        <form
+            method="POST"
+            action="{{ route('hrd.departemen.store') }}"
+        >
             @csrf
 
-            <div class="td-group">
-                <label for="nama_departemen">Nama Departemen</label>
+            {{-- ======================================
+                 NAMA DEPARTEMEN
+            ====================================== --}}
+            <div class="mb-[22px]">
+
+                <label
+                    for="nama_departemen"
+                    class="mb-2 block text-[14.5px] font-bold text-gray-900"
+                >
+                    Nama Departemen
+                </label>
+
                 <input
                     type="text"
                     id="nama_departemen"
@@ -232,31 +91,72 @@
                     placeholder="Contoh: Produksi"
                     autocomplete="off"
                     required
+                    class="w-full rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-relaxed text-gray-900 outline-none transition-colors duration-200 placeholder:text-gray-400 focus:border-[#438452] focus:ring-2 focus:ring-[#438452]/20"
                 >
+
                 @error('nama_departemen')
-                    <span class="td-error">{{ $message }}</span>
+                    <span class="mt-1.5 block text-[13px] font-semibold text-red-700">
+                        {{ $message }}
+                    </span>
                 @enderror
+
             </div>
 
-            <div class="td-group">
-                <label for="deskripsi">Deskripsi</label>
+            {{-- ======================================
+                 DESKRIPSI
+            ====================================== --}}
+            <div class="mb-[22px]">
+
+                <label
+                    for="deskripsi"
+                    class="mb-2 block text-[14.5px] font-bold text-gray-900"
+                >
+                    Deskripsi
+                </label>
+
                 <textarea
                     id="deskripsi"
                     name="deskripsi"
                     rows="5"
                     placeholder="Deskripsi departemen..."
+                    class="min-h-[130px] w-full resize-y rounded-lg border border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-relaxed text-gray-900 outline-none transition-colors duration-200 placeholder:text-gray-400 focus:border-[#438452] focus:ring-2 focus:ring-[#438452]/20"
                 >{{ old('deskripsi') }}</textarea>
+
                 @error('deskripsi')
-                    <span class="td-error">{{ $message }}</span>
+                    <span class="mt-1.5 block text-[13px] font-semibold text-red-700">
+                        {{ $message }}
+                    </span>
                 @enderror
+
             </div>
 
-            <div class="td-actions">
-                <button type="submit" class="td-btn-save">Simpan Departemen</button>
-                <a href="{{ route('hrd.departemen.index') }}" class="td-btn-cancel">Batal</a>
+            {{-- ======================================
+                 TOMBOL AKSI
+            ====================================== --}}
+            <div class="mt-7 flex flex-wrap items-center gap-3 border-t border-gray-200 pt-[22px]">
+
+                {{-- SIMPAN - HIJAU --}}
+                <button
+                    type="submit"
+                    class="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#438452] bg-[#438452] px-6 py-3 text-[15px] font-bold text-white transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42]"
+                >
+                    Simpan Departemen
+                </button>
+
+                {{-- BATAL - BORDER MERAH --}}
+                <a
+                    href="{{ route('hrd.departemen.index') }}"
+                    class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-[22px] py-3 text-[15px] font-semibold text-gray-700 no-underline transition-colors duration-200 hover: bg-[#F5F6EF]"
+                >
+                    Batal
+                </a>
+
             </div>
+
         </form>
 
     </div>
+
 </div>
+
 @endsection

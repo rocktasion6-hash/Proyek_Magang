@@ -4,246 +4,83 @@
 @section('title', 'Edit Skill')
 @section('page_title', 'Edit Skill')
 
-@push('styles')
-<style>
-    #esSkillPage.es-page {
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        box-sizing: border-box;
-    }
-
-    #esSkillPage .es-card {
-        width: 100% !important;
-        max-width: none !important;
-        background: #ffffff;
-        border: 1px solid #d8e0da;
-        border-radius: 10px;
-        padding: 32px 40px;
-        box-sizing: border-box;
-    }
-
-    #esSkillPage .es-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        padding-bottom: 18px;
-        margin-bottom: 24px;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    #esSkillPage .es-header h1 {
-        margin: 0 0 6px;
-        font-size: 24px;
-        font-weight: 700;
-        color: #2c4a3e;
-        line-height: 1.25;
-    }
-
-    #esSkillPage .es-header p {
-        margin: 0;
-        font-size: 14.5px;
-        color: #4b5563;
-        line-height: 1.45;
-    }
-
-    /* TOMBOL KEMBALI */
-    #esSkillPage .es-btn-back {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 18px;
-        border-radius: 7px;
-        background: #f4f6f4;
-        color: #2c4a3e;
-        border: 1px solid #c6d2c9;
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-        white-space: nowrap;
-        box-sizing: border-box;
-        transition: background 0.2s ease,
-                    border-color 0.2s ease,
-                    color 0.2s ease;
-    }
-
-    #esSkillPage .es-btn-back:hover,
-    #esSkillPage .es-btn-back:active {
-        background: #4a7c59;
-        color: #fdfdfc;
-        border-color: #4a7c59;
-    }
-
-    /* PESAN ERROR */
-    #esSkillPage .es-err {
-        background: #fef2f2;
-        color: #991b1b;
-        border: 1px solid #fecaca;
-        border-left: 4px solid #991b1b;
-        border-radius: 8px;
-        padding: 14px 18px;
-        margin-bottom: 22px;
-        font-size: 14.5px;
-        line-height: 1.55;
-    }
-
-    #esSkillPage .es-err ul {
-        margin: 8px 0 0 20px;
-        padding: 0;
-    }
-
-    /* FORM GROUP */
-    #esSkillPage .es-group {
-        margin-bottom: 22px;
-    }
-
-    #esSkillPage .es-group label {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 14.5px;
-        font-weight: 700;
-        color: #111827;
-    }
-
-    /* INPUT DAN TEXTAREA */
-    #esSkillPage .es-group input[type="text"],
-    #esSkillPage .es-group textarea {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 12px 15px;
-        font-size: 15px;
-        line-height: 1.45;
-        color: #111827;
-        background: #ffffff;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 8px;
-        font-family: inherit;
-        transition: border-color 0.2s ease;
-    }
-
-    /* BORDER INPUT SAAT AKTIF */
-    #esSkillPage .es-group input[type="text"]:focus,
-    #esSkillPage .es-group textarea:focus {
-        outline: none;
-        border-color: #4a7c59;
-    }
-
-    #esSkillPage .es-group textarea {
-        min-height: 130px;
-        resize: vertical;
-    }
-
-    /* PESAN VALIDASI */
-    #esSkillPage .es-error {
-        display: block;
-        margin-top: 7px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #991b1b;
-    }
-
-    /* TOMBOL AKSI */
-    #esSkillPage .es-actions {
-        margin-top: 28px;
-        padding-top: 22px;
-        border-top: 1px solid #e5e7eb;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    /* TOMBOL SIMPAN PERUBAHAN */
-    #esSkillPage .es-btn-save {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px 24px;
-        border-radius: 8px;
-        border: 1.5px solid #4a7c59;
-        background: #4a7c59;
-        color: #fdfdfc;
-        font-size: 15px;
-        font-weight: 700;
-        cursor: pointer;
-        box-sizing: border-box;
-        transition: background 0.2s ease,
-                    border-color 0.2s ease;
-    }
-
-    #esSkillPage .es-btn-save:hover,
-    #esSkillPage .es-btn-save:active {
-        background: #3b6649;
-        border-color: #3b6649;
-    }
-
-    /* TOMBOL BATAL */
-    #esSkillPage .es-btn-cancel {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px 22px;
-        border-radius: 8px;
-        border: 1.5px solid #cbd5e1;
-        background: #ffffff;
-        color: #1f2937;
-        font-size: 15px;
-        font-weight: 600;
-        text-decoration: none;
-        box-sizing: border-box;
-        transition: background 0.2s ease,
-                    border-color 0.2s ease;
-    }
-
-    #esSkillPage .es-btn-cancel:hover,
-    #esSkillPage .es-btn-cancel:active {
-        background: #f4f6f4;
-        border-color: #4a7c59;
-    }
-
-    /* RESPONSIVE */
-    @media (max-width: 768px) {
-        #esSkillPage .es-card {
-            padding: 20px;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
-<div id="esSkillPage" class="es-page">
-    <div class="es-card">
 
-        <div class="es-header">
+<div id="esSkillPage" class="m-0 box-border w-full max-w-none">
+
+    {{-- ======================================
+         CARD UTAMA
+    ====================================== --}}
+    <div class="box-border w-full max-w-none rounded-[10px] border border-[#D8E0DA] bg-white p-5 min-[769px]:px-10 min-[769px]:py-8">
+
+        {{-- ======================================
+             HEADER
+        ====================================== --}}
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] pb-[18px]">
+
             <div>
-                <h1>Edit Skill</h1>
-                <p>Perbarui informasi skill.</p>
+                <h1 class="mb-1.5 text-2xl font-bold leading-[1.25] text-[#2C4A3E]">
+                    Edit Skill
+                </h1>
+
+                <p class="text-[14.5px] leading-[1.45] text-[#4B5563]">
+                    Perbarui informasi skill.
+                </p>
             </div>
 
-            <a href="{{ route('hrd.skill.show', $skill) }}" class="es-btn-back">
+            {{-- TOMBOL KEMBALI --}}
+            <a
+                href="{{ route('hrd.skill.show', $skill) }}"
+                class="inline-flex box-border items-center justify-center whitespace-nowrap rounded-[7px] border border-[#C6D2C9] bg-[#F4F6F4] px-[18px] py-2.5 text-sm font-semibold text-[#2C4A3E] no-underline transition-[background-color,border-color,color] duration-200 ease-in-out hover:border-[#4A7C59] hover:bg-[#4A7C59] hover:text-[#FDFDFC] active:border-[#4A7C59] active:bg-[#4A7C59] active:text-[#FDFDFC]"
+            >
                 Kembali
             </a>
+
         </div>
 
+        {{-- ======================================
+             PESAN ERROR
+        ====================================== --}}
         @if($errors->any())
-            <div class="es-err">
-                <strong>Terjadi kesalahan:</strong>
-                <ul>
+
+            <div class="mb-[22px] rounded-lg border border-[#FECACA] border-l-4 border-l-[#991B1B] bg-[#FEF2F2] px-[18px] py-3.5 text-[14.5px] leading-[1.55] text-[#991B1B]">
+
+                <strong>
+                    Terjadi kesalahan:
+                </strong>
+
+                <ul class="ml-5 mt-2 list-disc pl-0">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
+
             </div>
+
         @endif
 
-        <form method="POST" action="{{ route('hrd.skill.update', $skill) }}">
+        {{-- ======================================
+             FORM EDIT SKILL
+        ====================================== --}}
+        <form
+            method="POST"
+            action="{{ route('hrd.skill.update', $skill) }}"
+        >
             @csrf
             @method('PUT')
 
-            <div class="es-group">
-                <label for="nama_skill">Nama Skill</label>
+            {{-- ======================================
+                 NAMA SKILL
+            ====================================== --}}
+            <div class="mb-[22px]">
+
+                <label
+                    for="nama_skill"
+                    class="mb-2 block text-[14.5px] font-bold text-[#111827]"
+                >
+                    Nama Skill
+                </label>
+
                 <input
                     type="text"
                     id="nama_skill"
@@ -251,38 +88,71 @@
                     value="{{ old('nama_skill', $skill->nama_skill) }}"
                     required
                     autocomplete="off"
+                    class="box-border w-full rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-[1.45] text-[#111827] outline-none transition-colors duration-200 ease-in-out focus:border-[#4A7C59] focus:outline-none focus:ring-0"
                 >
+
                 @error('nama_skill')
-                    <span class="es-error">{{ $message }}</span>
+                    <span class="mt-[7px] block text-[13px] font-semibold text-[#991B1B]">
+                        {{ $message }}
+                    </span>
                 @enderror
+
             </div>
 
-            <div class="es-group">
-                <label for="deskripsi">Deskripsi</label>
+            {{-- ======================================
+                 DESKRIPSI
+            ====================================== --}}
+            <div class="mb-[22px]">
+
+                <label
+                    for="deskripsi"
+                    class="mb-2 block text-[14.5px] font-bold text-[#111827]"
+                >
+                    Deskripsi
+                </label>
+
                 <textarea
                     id="deskripsi"
                     name="deskripsi"
                     rows="5"
+                    class="box-border min-h-[130px] w-full resize-y rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-[1.45] text-[#111827] outline-none transition-colors duration-200 ease-in-out focus:border-[#4A7C59] focus:outline-none focus:ring-0"
                 >{{ old('deskripsi', $skill->deskripsi) }}</textarea>
+
                 @error('deskripsi')
-                    <span class="es-error">{{ $message }}</span>
+                    <span class="mt-[7px] block text-[13px] font-semibold text-[#991B1B]">
+                        {{ $message }}
+                    </span>
                 @enderror
+
             </div>
 
-            <div class="es-actions">
-                <button type="submit" class="es-btn-save">
+            {{-- ======================================
+                 TOMBOL AKSI
+            ====================================== --}}
+            <div class="mt-7 flex flex-wrap items-center gap-3 border-t border-[#E5E7EB] pt-[22px]">
+
+                {{-- SIMPAN PERUBAHAN --}}
+                <button
+                    type="submit"
+                    class="inline-flex box-border cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#4A7C59] bg-[#4A7C59] px-6 py-3 text-[15px] font-bold text-[#FDFDFC] transition-[background-color,border-color] duration-200 ease-in-out hover:border-[#3B6649] hover:bg-[#3B6649] active:border-[#3B6649] active:bg-[#3B6649]"
+                >
                     Simpan Perubahan
                 </button>
 
+                {{-- BATAL --}}
                 <a
                     href="{{ route('hrd.skill.show', $skill) }}"
-                    class="es-btn-cancel"
+                    class="inline-flex box-border items-center justify-center rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-[22px] py-3 text-[15px] font-semibold text-[#1F2937] no-underline transition-[background-color,border-color] duration-200 ease-in-out hover:border-[#4A7C59] hover:bg-[#F4F6F4] active:border-[#4A7C59] active:bg-[#F4F6F4]"
                 >
                     Batal
                 </a>
+
             </div>
+
         </form>
 
     </div>
+
 </div>
+
 @endsection

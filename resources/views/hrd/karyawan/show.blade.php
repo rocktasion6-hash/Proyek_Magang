@@ -4,544 +4,260 @@
 @section('title', 'Detail Karyawan')
 @section('page_title', 'Detail Karyawan')
 
-@push('styles')
-<style>
-    .dk-wrap {
-        width: 100%;
-        max-width: 100%;
-    }
-
-    .dk-bar {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-bottom: 20px;
-    }
-
-    .dk-bar-right {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .dk-panel {
-        background: #ffffff;
-        border: 1px solid #e2e8e4;
-        border-radius: 10px;
-        padding: 24px 28px;
-        margin-bottom: 20px;
-    }
-
-    /* Header mengikuti halaman Edit Karyawan */
-    .dk-panel-head {
-        padding-bottom: 18px;
-        margin-bottom: 24px;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    .dk-panel-head-main {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-
-    .dk-panel-head h1 {
-        margin: 0 0 6px;
-        font-size: 24px;
-        font-weight: 700;
-        color: #2c4a3e;
-        line-height: 1.25;
-    }
-
-    .dk-panel-head h2 {
-        margin: 0 0 4px;
-        font-size: 18px;
-        font-weight: 700;
-        color: #2c4a3e;
-    }
-
-    .dk-panel-head p {
-        margin: 0;
-        font-size: 14.5px;
-        color: #6b7280;
-        line-height: 1.45;
-    }
-
-    .dk-sections-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 24px;
-        align-items: start;
-    }
-
-    .dk-box {
-        background: #fdfdfc;
-        border: 1px solid #e2e8e4;
-        border-radius: 8px;
-        padding: 18px 20px;
-    }
-
-    .dk-box-title {
-        background: #f4f6f4;
-        border-left: 4px solid #4a7c59;
-        border-radius: 6px;
-        padding: 9px 14px;
-        margin: 0 0 14px;
-        font-size: 14px;
-        font-weight: 700;
-        color: #2c4a3e;
-    }
-
-    .dk-kv-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    .dk-kv-table tr {
-        border-bottom: 1px solid #edf0ee;
-    }
-
-    .dk-kv-table tr:last-child {
-        border-bottom: none;
-    }
-
-    .dk-kv-table th {
-        width: 155px;
-        padding: 11px 14px 11px 0;
-        font-size: 13.5px;
-        font-weight: 700;
-        color: #4b5563;
-        text-align: left;
-        vertical-align: top;
-    }
-
-    .dk-kv-table td {
-        padding: 11px 0;
-        font-size: 14px;
-        font-weight: 600;
-        color: #111827;
-        text-align: left;
-        vertical-align: top;
-        word-break: break-word;
-    }
-
-    .dk-jabatan-sub {
-        display: block;
-        margin-top: 3px;
-        font-size: 12.5px;
-        font-weight: 500;
-        color: #6b7280;
-    }
-
-    .dk-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 16px;
-        border-radius: 8px;
-        border: 1.5px solid transparent;
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-        line-height: 1.2;
-        white-space: nowrap;
-        box-sizing: border-box;
-    }
-
-    .dk-btn-sm {
-        padding: 7px 13px;
-        font-size: 13px;
-        border-radius: 7px;
-    }
-
-    /* Tombol Kembali sama dengan Edit Karyawan */
-    .dk-btn-back {
-        padding: 10px 18px;
-        background: #f4f6f4;
-        color: #2c4a3e;
-        border-color: #c6d2c9;
-        border-radius: 7px;
-    }
-
-    .dk-btn-back:hover {
-        background: #4a7c59;
-        color: #fdfdfc;
-        border-color: #4a7c59;
-    }
-
-    .dk-btn-edit {
-        background: #e3b535;
-        color: #111827;
-        border-color: #e3b535;
-    }
-
-    .dk-btn-edit:hover {
-        background: #cca024;
-        border-color: #cca024;
-    }
-
-    .dk-btn-history {
-        background: #4a7c59;
-        color: #fdfdfc;
-        border-color: #4a7c59;
-    }
-
-    .dk-btn-history:hover {
-        background: #3b6649;
-        border-color: #3b6649;
-    }
-
-    .dk-btn-save {
-        height: 42px;
-        padding: 0 18px;
-        background: #4a7c59;
-        color: #fdfdfc;
-        border-color: #4a7c59;
-    }
-
-    .dk-btn-save:hover {
-        background: #3b6649;
-        border-color: #3b6649;
-    }
-
-    .dk-btn-delete {
-        background: #991b1b;
-        color: #ffffff;
-        border-color: #991b1b;
-    }
-
-    .dk-btn-delete:hover {
-        background: #7f1d1d;
-        border-color: #7f1d1d;
-    }
-
-    .dk-badge {
-        display: inline-block;
-        padding: 4px 12px;
-        border-radius: 6px;
-        font-size: 12.5px;
-        font-weight: 700;
-        line-height: 1.2;
-    }
-
-    .dk-badge.aktif {
-        background: #4a7c59;
-        color: #fdfdfc;
-    }
-
-    .dk-badge.nonaktif {
-        background: #991b1b;
-        color: #ffffff;
-    }
-
-    .dk-form-skill {
-        background: #f4f6f4;
-        border: 1px solid #e2e8e4;
-        padding: 18px 20px;
-        border-radius: 8px;
-        margin-bottom: 20px;
-    }
-
-    .dk-form-grid {
-        display: grid;
-        grid-template-columns: 1fr 180px 180px auto;
-        gap: 14px;
-        align-items: end;
-    }
-
-    .dk-input-group label {
-        display: block;
-        margin-bottom: 7px;
-        font-size: 13.5px;
-        font-weight: 700;
-        color: #111827;
-    }
-
-    .dk-input-group select,
-    .dk-input-group input[type="date"] {
-        width: 100%;
-        height: 42px;
-        padding: 0 12px;
-        font-size: 14px;
-        color: #111827;
-        background: #ffffff;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 8px;
-        box-sizing: border-box;
-    }
-
-    .dk-input-group select:focus,
-    .dk-input-group input[type="date"]:focus {
-        outline: none;
-        border-color: #4a7c59;
-    }
-
-    .dk-table-box {
-        width: 100%;
-        overflow-x: auto;
-        border: 1px solid #e2e8e4;
-        border-radius: 8px;
-    }
-
-    .dk-table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 640px;
-    }
-
-    .dk-table th {
-        background: #f4f6f4;
-        color: #2c4a3e;
-        font-size: 12.5px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        padding: 12px 14px;
-        border-bottom: 1.5px solid #d8e0da;
-        text-align: left;
-    }
-
-    .dk-table td {
-        padding: 13px 14px;
-        font-size: 14px;
-        color: #1f2937;
-        border-bottom: 1px solid #e5e7eb;
-        text-align: left;
-        vertical-align: middle;
-    }
-
-    .dk-table tbody tr:hover {
-        background: #fdfdfc;
-    }
-
-    .dk-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .dk-empty {
-        text-align: center;
-        color: #6b7280;
-        padding: 26px 16px;
-        font-size: 14px;
-    }
-
-    @media (max-width: 960px) {
-        .dk-sections-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    @media (max-width: 820px) {
-        .dk-form-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .dk-btn-save {
-            width: 100%;
-        }
-    }
-
-    @media (max-width: 540px) {
-        .dk-kv-table th,
-        .dk-kv-table td {
-            display: block;
-            width: 100%;
-            padding: 4px 0;
-        }
-
-        .dk-kv-table tr {
-            padding: 8px 0;
-            display: block;
-        }
-
-        .dk-panel {
-            padding: 18px;
-        }
-
-        .dk-panel-head-main {
-            align-items: flex-start;
-        }
-
-        .dk-panel-head-main .dk-btn-back {
-            margin-left: auto;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
-<div class="dk-wrap">
 
-    {{-- ====================================== --}}
-    {{-- TOMBOL AKSI ATAS --}}
-    {{-- ====================================== --}}
-    <div class="dk-bar">
-        <div class="dk-bar-right">
-            <a
-                href="{{ route('hrd.karyawan.edit', $karyawan) }}"
-                class="dk-btn dk-btn-edit"
-            >
-                Edit Data
-            </a>
+<div class="w-full max-w-none">
 
-            <a
-                href="{{ route('hrd.riwayat.show', $karyawan) }}"
-                class="dk-btn dk-btn-history"
-            >
-                Lihat Riwayat Lengkap
-            </a>
-        </div>
+    {{-- ======================================
+         TOMBOL AKSI ATAS
+    ====================================== --}}
+    <div class="mb-5 flex flex-wrap items-center justify-end gap-2.5">
+
+        <a
+            href="{{ route('hrd.karyawan.edit', $karyawan) }}"
+            class="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#E8C94E] bg-[#E8C94E] px-4 py-2.5 text-sm font-semibold leading-tight text-gray-900 no-underline transition-colors duration-200 hover:border-[#D4B83B] hover:bg-[#D4B83B]"
+        >
+            Edit Data
+        </a>
+
+        <a
+            href="{{ route('hrd.riwayat.show', $karyawan) }}"
+            class="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#438452] bg-[#438452] px-4 py-2.5 text-sm font-semibold leading-tight text-white no-underline transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42] hover:text-white"
+        >
+            Lihat Riwayat Lengkap
+        </a>
+
     </div>
 
-    {{-- ====================================== --}}
-    {{-- IDENTITAS KARYAWAN --}}
-    {{-- ====================================== --}}
-    <div class="dk-panel">
+    {{-- ======================================
+         IDENTITAS KARYAWAN
+    ====================================== --}}
+    <div class="mb-5 rounded-xl border border-[#E2E8E4] bg-white p-[18px] sm:p-6 lg:px-7">
 
-        {{-- Header mengikuti Edit Karyawan --}}
-        <div class="dk-panel-head dk-panel-head-main">
+        {{-- HEADER --}}
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-[18px]">
+
             <div>
-                <h1>Detail Karyawan</h1>
-                <p>
-                    Informasi profil, akun login dan posisi
-                    kepegawaian karyawan.
+                <h1 class="mb-1.5 text-2xl font-bold leading-tight text-[#214B38]">
+                    Detail Karyawan
+                </h1>
+
+                <p class="text-[14.5px] leading-relaxed text-gray-500">
+                    Informasi profil, akun login, dan posisi kepegawaian karyawan.
                 </p>
             </div>
 
             <a
                 href="{{ route('hrd.karyawan.index') }}"
-                class="dk-btn dk-btn-back"
+                class="ml-auto inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#C6D2C9] bg-[#F5F6EF] px-[18px] py-2.5 text-sm font-semibold text-[#214B38] no-underline transition-colors duration-200 hover:border-[#438452] hover:bg-[#438452] hover:text-white"
             >
                 Kembali
             </a>
+
         </div>
 
-        <div class="dk-sections-grid">
+        {{-- ======================================
+             PROFIL DAN DATA PEKERJAAN
+        ====================================== --}}
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
 
-            {{-- PROFIL DAN AKUN --}}
-            <div class="dk-box">
-                <div class="dk-box-title">
+            {{-- PROFIL & AKUN --}}
+            <div class="min-w-0 rounded-lg border border-[#E2E8E4] bg-[#FDFDFC] p-4 sm:p-5">
+
+                <h2 class="mb-3.5 rounded-md border-l-4 border-[#438452] bg-[#F5F6EF] px-3.5 py-2.5 text-sm font-bold text-[#214B38]">
                     Profil &amp; Akun
-                </div>
+                </h2>
 
-                <table class="dk-kv-table">
-                    <tr>
-                        <th>NIK</th>
-                        <td>{{ $karyawan->nik }}</td>
-                    </tr>
+                <table class="w-full border-collapse text-left">
 
-                    <tr>
-                        <th>Nama Karyawan</th>
-                        <td>{{ $karyawan->nama }}</td>
-                    </tr>
+                    <tbody class="divide-y divide-[#EDF0EE]">
 
-                    <tr>
-                        <th>Username</th>
-                        <td>
-                            {{ $karyawan->user->username ?? '-' }}
-                        </td>
-                    </tr>
+                        <tr class="block py-2 sm:table-row sm:py-0">
+                            <th class="block w-full py-1 text-[13.5px] font-bold text-gray-600 sm:table-cell sm:w-[155px] sm:py-[11px] sm:pr-3.5 sm:align-top">
+                                NIK
+                            </th>
 
-                    <tr>
-                        <th>Email</th>
-                        <td>
-                            {{ $karyawan->user->email ?? '-' }}
-                        </td>
-                    </tr>
+                            <td class="block break-words py-1 text-sm font-semibold text-gray-900 sm:table-cell sm:py-[11px] sm:align-top">
+                                {{ $karyawan->nik }}
+                            </td>
+                        </tr>
+
+                        <tr class="block py-2 sm:table-row sm:py-0">
+                            <th class="block w-full py-1 text-[13.5px] font-bold text-gray-600 sm:table-cell sm:w-[155px] sm:py-[11px] sm:pr-3.5 sm:align-top">
+                                Nama Karyawan
+                            </th>
+
+                            <td class="block break-words py-1 text-sm font-semibold text-gray-900 sm:table-cell sm:py-[11px] sm:align-top">
+                                {{ $karyawan->nama }}
+                            </td>
+                        </tr>
+
+                        <tr class="block py-2 sm:table-row sm:py-0">
+                            <th class="block w-full py-1 text-[13.5px] font-bold text-gray-600 sm:table-cell sm:w-[155px] sm:py-[11px] sm:pr-3.5 sm:align-top">
+                                Username
+                            </th>
+
+                            <td class="block break-words py-1 text-sm font-semibold text-gray-900 sm:table-cell sm:py-[11px] sm:align-top">
+                                {{ $karyawan->user->username ?? '-' }}
+                            </td>
+                        </tr>
+
+                        <tr class="block py-2 sm:table-row sm:py-0">
+                            <th class="block w-full py-1 text-[13.5px] font-bold text-gray-600 sm:table-cell sm:w-[155px] sm:py-[11px] sm:pr-3.5 sm:align-top">
+                                Email
+                            </th>
+
+                            <td class="block break-words py-1 text-sm font-semibold text-gray-900 sm:table-cell sm:py-[11px] sm:align-top">
+                                {{ $karyawan->user->email ?? '-' }}
+                            </td>
+                        </tr>
+
+                    </tbody>
+
                 </table>
+
             </div>
 
             {{-- DATA PEKERJAAN --}}
-            <div class="dk-box">
-                <div class="dk-box-title">
+            <div class="min-w-0 rounded-lg border border-[#E2E8E4] bg-[#FDFDFC] p-4 sm:p-5">
+
+                <h2 class="mb-3.5 rounded-md border-l-4 border-[#438452] bg-[#F5F6EF] px-3.5 py-2.5 text-sm font-bold text-[#214B38]">
                     Data Pekerjaan
-                </div>
+                </h2>
 
-                <table class="dk-kv-table">
-                    <tr>
-                        <th>PT/Perusahaan</th>
-                        <td>{{ $karyawan->pt ?: '-' }}</td>
-                    </tr>
+                <table class="w-full border-collapse text-left">
 
-                    <tr>
-                        <th>Departemen</th>
-                        <td>
-                            {{ $karyawan->departemen->nama_departemen }}
-                        </td>
-                    </tr>
+                    <tbody class="divide-y divide-[#EDF0EE]">
 
-                    <tr>
-                        <th>Jabatan</th>
-                        <td>
-                            {{ $karyawan->jabatan->nama_jabatan }}
+                        <tr class="block py-2 sm:table-row sm:py-0">
+                            <th class="block w-full py-1 text-[13.5px] font-bold text-gray-600 sm:table-cell sm:w-[155px] sm:py-[11px] sm:pr-3.5 sm:align-top">
+                                PT/Perusahaan
+                            </th>
 
-                            <span class="dk-jabatan-sub">
-                                @if(mb_strtolower(trim($karyawan->jabatan->nama_jabatan)) === 'crew')
-                                    Jabatan Awal
+                            <td class="block break-words py-1 text-sm font-semibold text-gray-900 sm:table-cell sm:py-[11px] sm:align-top">
+                                {{ $karyawan->pt ?: '-' }}
+                            </td>
+                        </tr>
+
+                        <tr class="block py-2 sm:table-row sm:py-0">
+                            <th class="block w-full py-1 text-[13.5px] font-bold text-gray-600 sm:table-cell sm:w-[155px] sm:py-[11px] sm:pr-3.5 sm:align-top">
+                                Departemen
+                            </th>
+
+                            <td class="block break-words py-1 text-sm font-semibold text-gray-900 sm:table-cell sm:py-[11px] sm:align-top">
+                                {{ $karyawan->departemen->nama_departemen }}
+                            </td>
+                        </tr>
+
+                        <tr class="block py-2 sm:table-row sm:py-0">
+                            <th class="block w-full py-1 text-[13.5px] font-bold text-gray-600 sm:table-cell sm:w-[155px] sm:py-[11px] sm:pr-3.5 sm:align-top">
+                                Jabatan
+                            </th>
+
+                            <td class="block break-words py-1 text-sm font-semibold text-gray-900 sm:table-cell sm:py-[11px] sm:align-top">
+
+                                {{ $karyawan->jabatan->nama_jabatan }}
+
+                                <span class="mt-1 block text-[12.5px] font-medium text-gray-500">
+
+                                    @if(mb_strtolower(trim($karyawan->jabatan->nama_jabatan)) === 'crew')
+                                        Jabatan Awal
+                                    @else
+                                        Level {{ $karyawan->jabatan->level_jabatan }}
+                                    @endif
+
+                                </span>
+
+                            </td>
+                        </tr>
+
+                        <tr class="block py-2 sm:table-row sm:py-0">
+                            <th class="block w-full py-1 text-[13.5px] font-bold text-gray-600 sm:table-cell sm:w-[155px] sm:py-[11px] sm:pr-3.5 sm:align-top">
+                                Tanggal Masuk
+                            </th>
+
+                            <td class="block break-words py-1 text-sm font-semibold text-gray-900 sm:table-cell sm:py-[11px] sm:align-top">
+                                {{ \Carbon\Carbon::parse($karyawan->tanggal_masuk)->format('d-m-Y') }}
+                            </td>
+                        </tr>
+
+                        <tr class="block py-2 sm:table-row sm:py-0">
+                            <th class="block w-full py-1 text-[13.5px] font-bold text-gray-600 sm:table-cell sm:w-[155px] sm:py-[11px] sm:pr-3.5 sm:align-top">
+                                Status
+                            </th>
+
+                            <td class="block py-1 sm:table-cell sm:py-[11px] sm:align-top">
+
+                                @if($karyawan->status === 'aktif')
+                                    <span class="inline-flex rounded-md bg-[#438452] px-3 py-1 text-[12.5px] font-bold leading-tight text-white">
+                                        Aktif
+                                    </span>
+                                @elseif($karyawan->status === 'nonaktif')
+                                    <span class="inline-flex rounded-md bg-red-800 px-3 py-1 text-[12.5px] font-bold leading-tight text-white">
+                                        Nonaktif
+                                    </span>
                                 @else
-                                    Level {{ $karyawan->jabatan->level_jabatan }}
+                                    <span class="inline-flex rounded-md bg-gray-100 px-3 py-1 text-[12.5px] font-bold leading-tight text-gray-700">
+                                        {{ ucfirst($karyawan->status) }}
+                                    </span>
                                 @endif
-                            </span>
-                        </td>
-                    </tr>
 
-                    <tr>
-                        <th>Tanggal Masuk</th>
-                        <td>
-                            {{ \Carbon\Carbon::parse($karyawan->tanggal_masuk)->format('d-m-Y') }}
-                        </td>
-                    </tr>
+                            </td>
+                        </tr>
 
-                    <tr>
-                        <th>Status</th>
-                        <td>
-                            <span class="dk-badge {{ $karyawan->status }}">
-                                {{ ucfirst($karyawan->status) }}
-                            </span>
-                        </td>
-                    </tr>
+                    </tbody>
+
                 </table>
+
             </div>
 
         </div>
+
     </div>
 
-    {{-- ====================================== --}}
-    {{-- SKILL SAAT INI --}}
-    {{-- ====================================== --}}
+    {{-- ======================================
+         SKILL SAAT INI
+    ====================================== --}}
     @unless($isCrew)
-        <div class="dk-panel">
 
-            <div class="dk-panel-head">
-                <h2>Skill Saat Ini</h2>
-                <p>
-                    Kelola skill yang dimiliki karyawan
-                    beserta level kompetensinya.
+        <div class="mb-5 rounded-xl border border-[#E2E8E4] bg-white p-[18px] sm:p-6 lg:px-7">
+
+            <div class="mb-6 border-b border-gray-200 pb-[18px]">
+
+                <h2 class="mb-1 text-lg font-bold text-[#214B38]">
+                    Skill Saat Ini
+                </h2>
+
+                <p class="text-[14.5px] leading-relaxed text-gray-500">
+                    Kelola skill yang dimiliki karyawan beserta level kompetensinya.
                 </p>
+
             </div>
 
+            {{-- FORM TAMBAH SKILL --}}
             <form
                 method="POST"
                 action="{{ route('hrd.karyawan.skill.store', $karyawan) }}"
-                class="dk-form-skill"
+                class="mb-5 rounded-lg border border-[#E2E8E4] bg-[#F5F6EF] p-4 sm:p-5"
             >
                 @csrf
 
-                <div class="dk-form-grid">
+                <div class="grid grid-cols-1 items-end gap-3.5 lg:grid-cols-[minmax(0,1fr)_180px_180px_auto]">
 
-                    <div class="dk-input-group">
-                        <label for="skill_id">Skill</label>
+                    {{-- PILIH SKILL --}}
+                    <div class="min-w-0">
+                        <label
+                            for="skill_id"
+                            class="mb-2 block text-[13.5px] font-bold text-gray-900"
+                        >
+                            Skill
+                        </label>
 
                         <select
                             id="skill_id"
                             name="skill_id"
                             required
+                            class="h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-gray-900 outline-none transition-colors focus:border-[#438452]"
                         >
                             <option value="">
                                 -- Pilih Skill --
@@ -555,8 +271,12 @@
                         </select>
                     </div>
 
-                    <div class="dk-input-group">
-                        <label for="level_skill">
+                    {{-- LEVEL SKILL --}}
+                    <div class="min-w-0">
+                        <label
+                            for="level_skill"
+                            class="mb-2 block text-[13.5px] font-bold text-gray-900"
+                        >
                             Level Skill
                         </label>
 
@@ -564,6 +284,7 @@
                             id="level_skill"
                             name="level_skill"
                             required
+                            class="h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-gray-900 outline-none transition-colors focus:border-[#438452]"
                         >
                             @for($level = 1; $level <= 5; $level++)
                                 <option value="{{ $level }}">
@@ -573,8 +294,12 @@
                         </select>
                     </div>
 
-                    <div class="dk-input-group">
-                        <label for="tanggal_penilaian">
+                    {{-- TANGGAL PENILAIAN --}}
+                    <div class="min-w-0">
+                        <label
+                            for="tanggal_penilaian"
+                            class="mb-2 block text-[13.5px] font-bold text-gray-900"
+                        >
                             Tanggal Penilaian
                         </label>
 
@@ -584,55 +309,78 @@
                             name="tanggal_penilaian"
                             value="{{ now()->toDateString() }}"
                             required
+                            class="h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-gray-900 outline-none transition-colors focus:border-[#438452]"
                         >
                     </div>
 
+                    {{-- SIMPAN --}}
                     <button
                         type="submit"
-                        class="dk-btn dk-btn-save"
+                        class="inline-flex h-[42px] w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border border-[#438452] bg-[#438452] px-[18px] text-sm font-semibold text-white transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42] lg:w-auto"
                     >
                         + Simpan
                     </button>
 
                 </div>
+
             </form>
 
-            <div class="dk-table-box">
-                <table class="dk-table">
+            {{-- TABEL SKILL --}}
+            <div class="w-full overflow-x-auto rounded-lg border border-[#E2E8E4]">
+
+                <table class="w-full min-w-[640px] border-collapse text-left">
+
                     <thead>
-                        <tr>
-                            <th style="width: 60px;">No</th>
-                            <th>Skill</th>
-                            <th>Level</th>
-                            <th>Tanggal Penilaian</th>
-                            <th style="width: 110px;">Aksi</th>
+                        <tr class="border-b border-[#D8E0DA] bg-[#F5F6EF]">
+
+                            <th class="w-[60px] px-3.5 py-3 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                                No
+                            </th>
+
+                            <th class="px-3.5 py-3 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                                Skill
+                            </th>
+
+                            <th class="px-3.5 py-3 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                                Level
+                            </th>
+
+                            <th class="px-3.5 py-3 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                                Tanggal Penilaian
+                            </th>
+
+                            <th class="w-[110px] px-3.5 py-3 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                                Aksi
+                            </th>
+
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody class="divide-y divide-gray-200">
+
                         @forelse($karyawan->karyawanSkills as $karyawanSkill)
-                            <tr>
-                                <td>
+
+                            <tr class="transition-colors duration-150 hover:bg-[#FDFDFC]">
+
+                                <td class="px-3.5 py-[13px] text-sm text-gray-800">
                                     {{ $loop->iteration }}
                                 </td>
 
-                                <td>
-                                    <strong>
-                                        {{ $karyawanSkill->skill->nama_skill }}
-                                    </strong>
+                                <td class="px-3.5 py-[13px] text-sm font-bold text-gray-800">
+                                    {{ $karyawanSkill->skill->nama_skill }}
                                 </td>
 
-                                <td>
+                                <td class="px-3.5 py-[13px] text-sm text-gray-800">
                                     Level {{ $karyawanSkill->level_skill }}
                                 </td>
 
-                                <td>
+                                <td class="px-3.5 py-[13px] text-sm text-gray-800">
                                     {{ $karyawanSkill->tanggal_penilaian
                                         ? \Carbon\Carbon::parse($karyawanSkill->tanggal_penilaian)->format('d-m-Y')
                                         : '-' }}
                                 </td>
 
-                                <td>
+                                <td class="px-3.5 py-[13px]">
                                     <form
                                         method="POST"
                                         action="{{ route('hrd.karyawan.skill.destroy', [
@@ -646,92 +394,147 @@
 
                                         <button
                                             type="submit"
-                                            class="dk-btn dk-btn-sm dk-btn-delete"
+                                            class="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border border-red-800 bg-red-800 px-[13px] py-[7px] text-[13px] font-semibold leading-tight text-white transition-colors duration-200 hover:border-red-900 hover:bg-red-900"
                                         >
                                             Hapus
                                         </button>
+
                                     </form>
                                 </td>
+
                             </tr>
+
                         @empty
+
                             <tr>
-                                <td colspan="5" class="dk-empty">
+                                <td
+                                    colspan="5"
+                                    class="px-4 py-7 text-center text-sm text-gray-500"
+                                >
                                     Karyawan belum memiliki skill.
                                 </td>
                             </tr>
+
                         @endforelse
+
                     </tbody>
+
                 </table>
+
             </div>
 
         </div>
+
     @endunless
 
-    {{-- ====================================== --}}
-    {{-- RIWAYAT JABATAN SINGKAT --}}
-    {{-- ====================================== --}}
-    <div class="dk-panel">
+    {{-- ======================================
+         RIWAYAT JABATAN
+    ====================================== --}}
+    <div class="mb-5 rounded-xl border border-[#E2E8E4] bg-white p-[18px] sm:p-6 lg:px-7">
 
-        <div class="dk-panel-head">
-            <h2>Riwayat Jabatan</h2>
-            <p>Catatan perubahan jabatan karyawan.</p>
+        <div class="mb-6 border-b border-gray-200 pb-[18px]">
+
+            <h2 class="mb-1 text-lg font-bold text-[#214B38]">
+                Riwayat Jabatan
+            </h2>
+
+            <p class="text-[14.5px] leading-relaxed text-gray-500">
+                Catatan perubahan jabatan karyawan.
+            </p>
+
         </div>
 
-        <div class="dk-table-box">
-            <table class="dk-table">
+        <div class="w-full overflow-x-auto rounded-lg border border-[#E2E8E4]">
+
+            <table class="w-full min-w-[640px] border-collapse text-left">
+
                 <thead>
-                    <tr>
-                        <th style="width: 60px;">No</th>
-                        <th>Jabatan</th>
-                        <th>Jenis</th>
-                        <th>Mulai</th>
-                        <th>Selesai</th>
+                    <tr class="border-b border-[#D8E0DA] bg-[#F5F6EF]">
+
+                        <th class="w-[60px] px-3.5 py-3 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                            No
+                        </th>
+
+                        <th class="px-3.5 py-3 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                            Jabatan
+                        </th>
+
+                        <th class="px-3.5 py-3 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                            Jenis
+                        </th>
+
+                        <th class="px-3.5 py-3 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                            Mulai
+                        </th>
+
+                        <th class="px-3.5 py-3 text-[12.5px] font-bold uppercase tracking-wide text-[#214B38]">
+                            Selesai
+                        </th>
+
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody class="divide-y divide-gray-200">
+
                     @forelse($karyawan->riwayatJabatans as $riwayat)
-                        <tr>
-                            <td>
+
+                        <tr class="transition-colors duration-150 hover:bg-[#FDFDFC]">
+
+                            <td class="px-3.5 py-[13px] text-sm text-gray-800">
                                 {{ $loop->iteration }}
                             </td>
 
-                            <td>
-                                <strong>
-                                    {{ $riwayat->jabatan->nama_jabatan }}
-                                </strong>
+                            <td class="px-3.5 py-[13px] text-sm font-bold text-gray-800">
+                                {{ $riwayat->jabatan->nama_jabatan }}
                             </td>
 
-                            <td>
+                            <td class="px-3.5 py-[13px] text-sm text-gray-800">
                                 {{ ucfirst($riwayat->jenis_perubahan) }}
                             </td>
 
-                            <td>
+                            <td class="px-3.5 py-[13px] text-sm text-gray-800">
                                 {{ \Carbon\Carbon::parse($riwayat->tanggal_mulai)->format('d-m-Y') }}
                             </td>
 
-                            <td>
+                            <td class="px-3.5 py-[13px] text-sm text-gray-800">
+
                                 @if($riwayat->tanggal_selesai)
+
                                     {{ \Carbon\Carbon::parse($riwayat->tanggal_selesai)->format('d-m-Y') }}
+
                                 @else
-                                    <span class="dk-badge aktif">
+
+                                    <span class="inline-flex rounded-md bg-[#438452] px-3 py-1 text-[12.5px] font-bold leading-tight text-white">
                                         Masih aktif
                                     </span>
+
                                 @endif
+
                             </td>
+
                         </tr>
+
                     @empty
+
                         <tr>
-                            <td colspan="5" class="dk-empty">
+                            <td
+                                colspan="5"
+                                class="px-4 py-7 text-center text-sm text-gray-500"
+                            >
                                 Belum ada riwayat jabatan.
                             </td>
                         </tr>
+
                     @endforelse
+
                 </tbody>
+
             </table>
+
         </div>
 
     </div>
 
 </div>
+
 @endsection

@@ -18,17 +18,17 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        // Mendukung ?tahun=2026 maupun ?year=2026
-        $tahun = $request->get('tahun', $request->get('year', now()->year));
+        $tahun = $request->get(
+            'tahun',
+            $request->get('year', now()->year)
+        );
 
-        // Daftar tahun yang tersedia di warehouse
         $years = $dw->table('dim_waktu')
             ->select('tahun')
             ->distinct()
             ->orderByDesc('tahun')
             ->pluck('tahun');
 
-        // Tambahkan tahun sekarang kalau belum ada
         if (! $years->contains((int) now()->year)) {
             $years->push((int) now()->year);
         }
@@ -36,28 +36,32 @@ class LaporanController extends Controller
         $years = $years->sortDesc()->values();
 
         $tahunTersedia = collect(['semua'])->concat($years);
+
         /*
         |--------------------------------------------------------------------------
-        | DATA MASTER
-        |--------------------------------------------------------------------------
-        | Diambil dari dimension table warehouse.
+        | DATA MASTER - SCD TYPE 2 DAN LOGICAL DELETION
         |--------------------------------------------------------------------------
         */
 
         $totalKaryawan = $dw->table('dim_karyawan')
+            ->where('is_current', true)
+            ->where('is_deleted', false)
             ->where('status', 'aktif')
             ->count();
 
         $totalDepartemen = $dw->table('dim_departemen')
+            ->where('is_current', true)
+            ->where('is_deleted', false)
             ->count();
 
         $totalJabatan = $dw->table('dim_jabatan')
+            ->where('is_current', true)
+            ->where('is_deleted', false)
             ->count();
 
-        $totalSkill = $dw->table('dim_jabatan')
-            ->where('tipe_jabatan', 'operasional')
-            ->whereRaw('LOWER(TRIM(nama_jabatan)) != ?', ['crew'])
-            ->whereBetween('level_jabatan', [2, 5])
+        $totalSkill = $dw->table('dim_skill')
+            ->where('is_current', true)
+            ->where('is_deleted', false)
             ->count();
 
         /*
@@ -67,7 +71,13 @@ class LaporanController extends Controller
         */
 
         $assessmentQuery = $dw->table('fact_assessment as fa')
-            ->join('dim_waktu as dwk', 'dwk.id', '=', 'fa.waktu_id');
+            ->where('fa.is_deleted', false)
+            ->join(
+                'dim_waktu as dwk',
+                'dwk.id',
+                '=',
+                'fa.waktu_id'
+            );
 
         if ($tahun !== 'semua') {
             $assessmentQuery->where('dwk.tahun', $tahun);
@@ -84,12 +94,18 @@ class LaporanController extends Controller
             ->count();
 
         $rataRataNilai = round(
-            (float) ((clone $assessmentQuery)->avg('fa.nilai_akhir') ?? 0),
+            (float) (
+                (clone $assessmentQuery)
+                    ->avg('fa.nilai_akhir') ?? 0
+            ),
             2
         );
 
         $persentaseLulus = $totalAssessment > 0
-            ? round(($totalLulus / $totalAssessment) * 100, 2)
+            ? round(
+                ($totalLulus / $totalAssessment) * 100,
+                2
+            )
             : 0;
 
         /*
@@ -98,14 +114,22 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $pengembanganQuery = $dw->table('fact_pengembangan as fp')
-            ->join('dim_waktu as dwk', 'dwk.id', '=', 'fp.waktu_id');
+        $pengembanganQuery = $dw
+            ->table('fact_pengembangan as fp')
+            ->where('fp.is_deleted', false)
+            ->join(
+                'dim_waktu as dwk',
+                'dwk.id',
+                '=',
+                'fp.waktu_id'
+            );
 
         if ($tahun !== 'semua') {
             $pengembanganQuery->where('dwk.tahun', $tahun);
         }
 
-        $totalPengembangan = (clone $pengembanganQuery)->count();
+        $totalPengembangan = (clone $pengembanganQuery)
+            ->count();
 
         $totalDiajukan = (clone $pengembanganQuery)
             ->where('fp.status', 'diajukan')
@@ -123,17 +147,36 @@ class LaporanController extends Controller
             ->where('fp.status', 'ditolak')
             ->count();
 
-        $keputusanBulananQuery = $dw->table('fact_pengembangan as fp')
-            ->join('dim_waktu as dwk', 'dwk.tanggal', '=', 'fp.tanggal_keputusan')
+        /*
+        |--------------------------------------------------------------------------
+        | KEPUTUSAN PENGEMBANGAN PER BULAN
+        |--------------------------------------------------------------------------
+        */
+
+        $keputusanBulananQuery = $dw
+            ->table('fact_pengembangan as fp')
+            ->where('fp.is_deleted', false)
+            ->join(
+                'dim_waktu as dwk',
+                'dwk.tanggal',
+                '=',
+                'fp.tanggal_keputusan'
+            )
             ->select(
                 'dwk.bulan',
                 'fp.status',
                 DB::raw('COUNT(*) as jumlah')
             )
-            ->whereIn('fp.status', ['disetujui', 'ditolak']);
+            ->whereIn(
+                'fp.status',
+                ['disetujui', 'ditolak']
+            );
 
         if ($tahun !== 'semua') {
-            $keputusanBulananQuery->where('dwk.tahun', $tahun);
+            $keputusanBulananQuery->where(
+                'dwk.tahun',
+                $tahun
+            );
         }
 
         $keputusanBulanan = $keputusanBulananQuery
@@ -142,32 +185,80 @@ class LaporanController extends Controller
             ->get();
 
         $dataDisetujuiBulananArray = array_fill(1, 12, 0);
+
         $dataDitolakBulananArray = array_fill(1, 12, 0);
 
         foreach ($keputusanBulanan as $item) {
+
             if ($item->status === 'disetujui') {
-                $dataDisetujuiBulananArray[(int) $item->bulan] = (int) $item->jumlah;
+
+                $dataDisetujuiBulananArray[
+                    (int) $item->bulan
+                ] = (int) $item->jumlah;
+
             } else {
-                $dataDitolakBulananArray[(int) $item->bulan] = (int) $item->jumlah;
+
+                $dataDitolakBulananArray[
+                    (int) $item->bulan
+                ] = (int) $item->jumlah;
             }
         }
 
-        $dataDisetujuiBulanan = array_values($dataDisetujuiBulananArray);
-        $dataDitolakBulanan = array_values($dataDitolakBulananArray);
+        $dataDisetujuiBulanan = array_values(
+            $dataDisetujuiBulananArray
+        );
+
+        $dataDitolakBulanan = array_values(
+            $dataDitolakBulananArray
+        );
 
         /*
         |--------------------------------------------------------------------------
         | JUMLAH KARYAWAN PER JABATAN
         |--------------------------------------------------------------------------
+        |
+        | Menggunakan identitas sumber jabatan agar versi historis
+        | tidak menyebabkan penghitungan ganda.
+        |
         */
 
-        $karyawanPerJabatan = $dw->table('dim_jabatan as dj')
-            ->leftJoin('dim_karyawan as dk', 'dk.jabatan_id', '=', 'dj.id')
+        $karyawanJabatanAktif = $dw
+            ->table('dim_karyawan as dk')
+            ->join(
+                'dim_jabatan as j_ref',
+                'j_ref.id',
+                '=',
+                'dk.jabatan_id'
+            )
+            ->where('dk.is_current', true)
+            ->where('dk.is_deleted', false)
+            ->where('dk.status', 'aktif')
+            ->select(
+                'dk.id',
+                'j_ref.jabatan_asal_id'
+            );
+
+        $karyawanPerJabatan = $dw
+            ->table('dim_jabatan as dj')
+            ->where('dj.is_current', true)
+            ->where('dj.is_deleted', false)
+            ->leftJoinSub(
+                $karyawanJabatanAktif,
+                'dk',
+                function ($join) {
+
+                    $join->on(
+                        'dk.jabatan_asal_id',
+                        '=',
+                        'dj.jabatan_asal_id'
+                    );
+                }
+            )
             ->select(
                 'dj.nama_jabatan',
                 'dj.tipe_jabatan',
                 'dj.urutan_struktural',
-                DB::raw("COUNT(CASE WHEN dk.status = 'aktif' THEN 1 END) as jumlah")
+                DB::raw('COUNT(dk.id) as jumlah')
             )
             ->groupBy(
                 'dj.id',
@@ -179,9 +270,16 @@ class LaporanController extends Controller
             ->get();
 
         $karyawanPerJabatan->each(function ($jabatan) {
-            $jabatan->label_jabatan = $jabatan->tipe_jabatan === 'struktural'
+
+            $jabatan->label_jabatan =
+                $jabatan->tipe_jabatan === 'struktural'
                 && $jabatan->urutan_struktural !== null
-                ? $jabatan->nama_jabatan.' (Urutan '.$jabatan->urutan_struktural.')'
+
+                ? $jabatan->nama_jabatan.
+                    ' (Urutan '.
+                    $jabatan->urutan_struktural.
+                    ')'
+
                 : $jabatan->nama_jabatan;
         });
 
@@ -191,53 +289,155 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $karyawanPerDepartemen = $dw->table('dim_departemen as dd')
-            ->leftJoin(
-                'dim_karyawan as dk',
-                'dk.departemen_id',
+        $karyawanDepartemenAktif = $dw
+            ->table('dim_karyawan as dk')
+            ->join(
+                'dim_departemen as d_ref',
+                'd_ref.id',
                 '=',
-                'dd.id'
+                'dk.departemen_id'
+            )
+            ->where('dk.is_current', true)
+            ->where('dk.is_deleted', false)
+            ->where('dk.status', 'aktif')
+            ->select(
+                'dk.id',
+                'd_ref.departemen_asal_id'
+            );
+
+        $karyawanPerDepartemen = $dw
+            ->table('dim_departemen as dd')
+            ->where('dd.is_current', true)
+            ->where('dd.is_deleted', false)
+            ->leftJoinSub(
+                $karyawanDepartemenAktif,
+                'dk',
+                function ($join) {
+
+                    $join->on(
+                        'dk.departemen_asal_id',
+                        '=',
+                        'dd.departemen_asal_id'
+                    );
+                }
             )
             ->select(
                 'dd.nama_departemen',
-                DB::raw("COUNT(CASE WHEN dk.status = 'aktif' THEN 1 END) as jumlah")
+                DB::raw('COUNT(dk.id) as jumlah')
             )
-            ->groupBy('dd.id', 'dd.nama_departemen')
+            ->groupBy(
+                'dd.id',
+                'dd.nama_departemen'
+            )
             ->orderByDesc('jumlah')
             ->get();
 
-        $riwayatJabatanQuery = $dw->table('fact_riwayat_jabatan as frj')
-            ->join('dim_waktu as dwk', 'dwk.id', '=', 'frj.waktu_id')
-            ->whereIn('frj.jenis_perubahan', ['kenaikan', 'pemindahan']);
+        /*
+        |--------------------------------------------------------------------------
+        | PERUBAHAN JABATAN
+        |--------------------------------------------------------------------------
+        */
+
+        $riwayatJabatanQuery = $dw
+            ->table('fact_riwayat_jabatan as frj')
+            ->where('frj.is_deleted', false)
+            ->join(
+                'dim_waktu as dwk',
+                'dwk.id',
+                '=',
+                'frj.waktu_id'
+            )
+            ->whereIn(
+                'frj.jenis_perubahan',
+                ['kenaikan', 'pemindahan']
+            );
 
         if ($tahun !== 'semua') {
-            $riwayatJabatanQuery->where('dwk.tahun', $tahun);
+            $riwayatJabatanQuery->where(
+                'dwk.tahun',
+                $tahun
+            );
         }
 
-        $totalPerubahanJabatan = (clone $riwayatJabatanQuery)->count();
+        $totalPerubahanJabatan =
+            (clone $riwayatJabatanQuery)->count();
 
-        $peningkatanSkillTerealisasiQuery = $dw->table('fact_pengembangan as fp')
-            ->join('dim_waktu as dwk', 'dwk.tanggal', '=', 'fp.tanggal_keputusan')
-            ->where('fp.jenis_pengajuan', 'peningkatan_skill')
+        /*
+        |--------------------------------------------------------------------------
+        | PENINGKATAN SKILL TEREALISASI
+        |--------------------------------------------------------------------------
+        */
+
+        $peningkatanSkillTerealisasiQuery = $dw
+            ->table('fact_pengembangan as fp')
+            ->where('fp.is_deleted', false)
+            ->join(
+                'dim_waktu as dwk',
+                'dwk.tanggal',
+                '=',
+                'fp.tanggal_keputusan'
+            )
+            ->where(
+                'fp.jenis_pengajuan',
+                'peningkatan_skill'
+            )
             ->where('fp.status', 'disetujui');
 
         if ($tahun !== 'semua') {
-            $peningkatanSkillTerealisasiQuery->where('dwk.tahun', $tahun);
+
+            $peningkatanSkillTerealisasiQuery->where(
+                'dwk.tahun',
+                $tahun
+            );
         }
 
-        $totalPeningkatanSkill = $peningkatanSkillTerealisasiQuery->count();
+        $totalPeningkatanSkill =
+            $peningkatanSkillTerealisasiQuery->count();
 
-        $promosiStrukturalQuery = $dw->table('fact_riwayat_jabatan as frj')
-            ->join('dim_waktu as dwk', 'dwk.id', '=', 'frj.waktu_id')
-            ->join('dim_jabatan as dj', 'dj.id', '=', 'frj.jabatan_id')
-            ->where('frj.jenis_perubahan', 'kenaikan')
-            ->where('dj.tipe_jabatan', 'struktural');
+        /*
+        |--------------------------------------------------------------------------
+        | PROMOSI JABATAN STRUKTURAL
+        |--------------------------------------------------------------------------
+        |
+        | Menggunakan versi jabatan yang terhubung dengan fakta
+        | agar informasi historis tetap dipertahankan.
+        |
+        */
+
+        $promosiStrukturalQuery = $dw
+            ->table('fact_riwayat_jabatan as frj')
+            ->where('frj.is_deleted', false)
+            ->join(
+                'dim_waktu as dwk',
+                'dwk.id',
+                '=',
+                'frj.waktu_id'
+            )
+            ->join(
+                'dim_jabatan as dj',
+                'dj.id',
+                '=',
+                'frj.jabatan_id'
+            )
+            ->where(
+                'frj.jenis_perubahan',
+                'kenaikan'
+            )
+            ->where(
+                'dj.tipe_jabatan',
+                'struktural'
+            );
 
         if ($tahun !== 'semua') {
-            $promosiStrukturalQuery->where('dwk.tahun', $tahun);
+
+            $promosiStrukturalQuery->where(
+                'dwk.tahun',
+                $tahun
+            );
         }
 
-        $totalPromosiStruktural = (clone $promosiStrukturalQuery)->count();
+        $totalPromosiStruktural =
+            (clone $promosiStrukturalQuery)->count();
 
         $promosiPerUrutan = (clone $promosiStrukturalQuery)
             ->select(
@@ -245,21 +445,43 @@ class LaporanController extends Controller
                 'dj.nama_jabatan',
                 DB::raw('COUNT(*) as jumlah')
             )
-            ->groupBy('dj.urutan_struktural', 'dj.nama_jabatan')
+            ->groupBy(
+                'dj.urutan_struktural',
+                'dj.nama_jabatan'
+            )
             ->orderBy('dj.urutan_struktural')
             ->get();
 
         $labelPromosiPerUrutan = $promosiPerUrutan
-            ->map(fn ($item) => 'Urutan '.$item->urutan_struktural.' - '.$item->nama_jabatan)
-            ->values();
-        $dataPromosiPerUrutan = $promosiPerUrutan
-            ->pluck('jumlah')
-            ->map(fn ($jumlah) => (int) $jumlah)
+            ->map(
+                fn ($item) =>
+                    'Urutan '.
+                    $item->urutan_struktural.
+                    ' - '.
+                    $item->nama_jabatan
+            )
             ->values();
 
+        $dataPromosiPerUrutan = $promosiPerUrutan
+            ->pluck('jumlah')
+            ->map(
+                fn ($jumlah) => (int) $jumlah
+            )
+            ->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | PEMINDAHAN JABATAN AKTUAL
+        |--------------------------------------------------------------------------
+        */
+
         $pemindahanAktualQuery = clone $riwayatJabatanQuery;
+
         $totalPemindahanAktual = $pemindahanAktualQuery
-            ->where('frj.jenis_perubahan', 'pemindahan')
+            ->where(
+                'frj.jenis_perubahan',
+                'pemindahan'
+            )
             ->count();
 
         /*
@@ -268,15 +490,26 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $pengembanganPerJenisQuery = $dw->table('fact_pengembangan as fp')
-            ->join('dim_waktu as dwk', 'dwk.id', '=', 'fp.waktu_id')
+        $pengembanganPerJenisQuery = $dw
+            ->table('fact_pengembangan as fp')
+            ->where('fp.is_deleted', false)
+            ->join(
+                'dim_waktu as dwk',
+                'dwk.id',
+                '=',
+                'fp.waktu_id'
+            )
             ->select(
                 'fp.jenis_pengajuan',
                 DB::raw('COUNT(*) as jumlah')
             );
 
         if ($tahun !== 'semua') {
-            $pengembanganPerJenisQuery->where('dwk.tahun', $tahun);
+
+            $pengembanganPerJenisQuery->where(
+                'dwk.tahun',
+                $tahun
+            );
         }
 
         $pengembanganPerJenis = $pengembanganPerJenisQuery
@@ -291,17 +524,30 @@ class LaporanController extends Controller
         */
 
         $labelPengembanganJenis = [];
+
         $dataPengembanganJenis = [];
 
         foreach ($pengembanganPerJenis as $item) {
+
             $label = match ($item->jenis_pengajuan) {
+
                 'kenaikan_jabatan' => 'Kenaikan Jabatan',
+
                 'pemindahan_jabatan' => 'Pemindahan Jabatan',
+
                 'peningkatan_skill' => 'Peningkatan Skill',
-                default => ucwords(str_replace('_', ' ', $item->jenis_pengajuan)),
+
+                default => ucwords(
+                    str_replace(
+                        '_',
+                        ' ',
+                        $item->jenis_pengajuan
+                    )
+                ),
             };
 
             $labelPengembanganJenis[] = $label;
+
             $dataPengembanganJenis[] = (int) $item->jumlah;
         }
 
@@ -311,8 +557,15 @@ class LaporanController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $assessmentBulananQuery = $dw->table('fact_assessment as fa')
-            ->join('dim_waktu as dwk', 'dwk.id', '=', 'fa.waktu_id')
+        $assessmentBulananQuery = $dw
+            ->table('fact_assessment as fa')
+            ->where('fa.is_deleted', false)
+            ->join(
+                'dim_waktu as dwk',
+                'dwk.id',
+                '=',
+                'fa.waktu_id'
+            )
             ->select(
                 'dwk.bulan',
                 'dwk.nama_bulan',
@@ -320,17 +573,24 @@ class LaporanController extends Controller
             );
 
         if ($tahun !== 'semua') {
-            $assessmentBulananQuery->where('dwk.tahun', $tahun);
+
+            $assessmentBulananQuery->where(
+                'dwk.tahun',
+                $tahun
+            );
         }
 
         $assessmentBulanan = $assessmentBulananQuery
-            ->groupBy('dwk.bulan', 'dwk.nama_bulan')
+            ->groupBy(
+                'dwk.bulan',
+                'dwk.nama_bulan'
+            )
             ->orderBy('dwk.bulan')
             ->get();
 
         /*
         |--------------------------------------------------------------------------
-        | Pastikan grafik punya 12 bulan
+        | DATA GRAFIK 12 BULAN
         |--------------------------------------------------------------------------
         */
 
@@ -352,20 +612,33 @@ class LaporanController extends Controller
         $assessmentBulananData = array_fill(1, 12, 0);
 
         foreach ($assessmentBulanan as $item) {
-            $assessmentBulananData[(int) $item->bulan] = (int) $item->jumlah;
+
+            $assessmentBulananData[
+                (int) $item->bulan
+            ] = (int) $item->jumlah;
         }
 
         $labelBulan = array_values($namaBulan);
-        $dataAssessmentBulanan = array_values($assessmentBulananData);
+
+        $dataAssessmentBulanan = array_values(
+            $assessmentBulananData
+        );
 
         /*
         |--------------------------------------------------------------------------
-        | TREND LULUS DAN TIDAK LULUS PER BULAN
+        | TREND LULUS PER BULAN
         |--------------------------------------------------------------------------
         */
 
-        $lulusBulananQuery = $dw->table('fact_assessment as fa')
-            ->join('dim_waktu as dwk', 'dwk.id', '=', 'fa.waktu_id')
+        $lulusBulananQuery = $dw
+            ->table('fact_assessment as fa')
+            ->where('fa.is_deleted', false)
+            ->join(
+                'dim_waktu as dwk',
+                'dwk.id',
+                '=',
+                'fa.waktu_id'
+            )
             ->select(
                 'dwk.bulan',
                 DB::raw('COUNT(*) as jumlah')
@@ -373,7 +646,11 @@ class LaporanController extends Controller
             ->where('fa.status', 'lulus');
 
         if ($tahun !== 'semua') {
-            $lulusBulananQuery->where('dwk.tahun', $tahun);
+
+            $lulusBulananQuery->where(
+                'dwk.tahun',
+                $tahun
+            );
         }
 
         $lulusBulanan = $lulusBulananQuery
@@ -381,8 +658,21 @@ class LaporanController extends Controller
             ->orderBy('dwk.bulan')
             ->get();
 
-        $tidakLulusBulananQuery = $dw->table('fact_assessment as fa')
-            ->join('dim_waktu as dwk', 'dwk.id', '=', 'fa.waktu_id')
+        /*
+        |--------------------------------------------------------------------------
+        | TREND TIDAK LULUS PER BULAN
+        |--------------------------------------------------------------------------
+        */
+
+        $tidakLulusBulananQuery = $dw
+            ->table('fact_assessment as fa')
+            ->where('fa.is_deleted', false)
+            ->join(
+                'dim_waktu as dwk',
+                'dwk.id',
+                '=',
+                'fa.waktu_id'
+            )
             ->select(
                 'dwk.bulan',
                 DB::raw('COUNT(*) as jumlah')
@@ -390,7 +680,11 @@ class LaporanController extends Controller
             ->where('fa.status', 'tidak_lulus');
 
         if ($tahun !== 'semua') {
-            $tidakLulusBulananQuery->where('dwk.tahun', $tahun);
+
+            $tidakLulusBulananQuery->where(
+                'dwk.tahun',
+                $tahun
+            );
         }
 
         $tidakLulusBulanan = $tidakLulusBulananQuery
@@ -400,32 +694,55 @@ class LaporanController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Siapkan 12 bulan untuk grafik
+        | SIAPKAN 12 BULAN UNTUK GRAFIK KELULUSAN
         |--------------------------------------------------------------------------
         */
 
         $dataLulusBulananArray = array_fill(1, 12, 0);
+
         $dataTidakLulusBulananArray = array_fill(1, 12, 0);
 
         foreach ($lulusBulanan as $item) {
-            $dataLulusBulananArray[(int) $item->bulan] = (int) $item->jumlah;
+
+            $dataLulusBulananArray[
+                (int) $item->bulan
+            ] = (int) $item->jumlah;
         }
 
         foreach ($tidakLulusBulanan as $item) {
-            $dataTidakLulusBulananArray[(int) $item->bulan] = (int) $item->jumlah;
+
+            $dataTidakLulusBulananArray[
+                (int) $item->bulan
+            ] = (int) $item->jumlah;
         }
 
-        $dataLulusBulanan = array_values($dataLulusBulananArray);
-        $dataTidakLulusBulanan = array_values($dataTidakLulusBulananArray);
+        $dataLulusBulanan = array_values(
+            $dataLulusBulananArray
+        );
+
+        $dataTidakLulusBulanan = array_values(
+            $dataTidakLulusBulananArray
+        );
 
         /*
         |--------------------------------------------------------------------------
         | DEVELOPMENT TERBARU
         |--------------------------------------------------------------------------
+        |
+        | Referensi dimensi historis tetap digunakan.
+        | Fakta yang ditandai terhapus tidak ditampilkan.
+        |
         */
 
-        $latestPengembanganQuery = $dw->table('fact_pengembangan as fp')
-            ->join('dim_waktu as dwk', 'dwk.id', '=', 'fp.waktu_id')
+        $latestPengembanganQuery = $dw
+            ->table('fact_pengembangan as fp')
+            ->where('fp.is_deleted', false)
+            ->join(
+                'dim_waktu as dwk',
+                'dwk.id',
+                '=',
+                'fp.waktu_id'
+            )
             ->join(
                 'dim_karyawan as dk',
                 'dk.id',
@@ -450,38 +767,62 @@ class LaporanController extends Controller
                 '=',
                 'fp.skill_id'
             )
-            ->select(
-                'fp.id',
-                'fp.jenis_pengajuan',
-                'fp.status',
-                'fp.level_sebelum as level_sebelum',
-                'fp.level_sesudah as level_sesudah',
-                'fp.pengajuan_asal_id',
-                'fp.jabatan_asal_id',
-                'fp.jabatan_tujuan_id',
-                'dk.nama as nama_karyawan',
-                'dk.nik',
-                'ja.nama_jabatan as jabatan_asal',
-                'ja.tipe_jabatan as tipe_jabatan_asal',
-                'ja.urutan_struktural as urutan_asal',
-                'jt.nama_jabatan as jabatan_tujuan',
-                'jt.tipe_jabatan as tipe_jabatan_tujuan',
-                'jt.urutan_struktural as urutan_tujuan',
-                'ds.nama_skill',
-                'dwk.tanggal',
-                'dwk.tahun',
-                'dwk.nama_bulan',
-                'wkeputusan.tanggal as tanggal_keputusan'
-            )
             ->leftJoin(
                 'dim_waktu as wkeputusan',
                 'wkeputusan.tanggal',
                 '=',
                 'fp.tanggal_keputusan'
+            )
+            ->select(
+                'fp.id',
+
+                'fp.jenis_pengajuan',
+
+                'fp.status',
+
+                'fp.level_sebelum as level_sebelum',
+
+                'fp.level_sesudah as level_sesudah',
+
+                'fp.pengajuan_asal_id',
+
+                'fp.jabatan_asal_id',
+
+                'fp.jabatan_tujuan_id',
+
+                'dk.nama as nama_karyawan',
+
+                'dk.nik',
+
+                'ja.nama_jabatan as jabatan_asal',
+
+                'ja.tipe_jabatan as tipe_jabatan_asal',
+
+                'ja.urutan_struktural as urutan_asal',
+
+                'jt.nama_jabatan as jabatan_tujuan',
+
+                'jt.tipe_jabatan as tipe_jabatan_tujuan',
+
+                'jt.urutan_struktural as urutan_tujuan',
+
+                'ds.nama_skill',
+
+                'dwk.tanggal',
+
+                'dwk.tahun',
+
+                'dwk.nama_bulan',
+
+                'wkeputusan.tanggal as tanggal_keputusan'
             );
 
         if ($tahun !== 'semua') {
-            $latestPengembanganQuery->where('dwk.tahun', $tahun);
+
+            $latestPengembanganQuery->where(
+                'dwk.tahun',
+                $tahun
+            );
         }
 
         $latestPengembangan = $latestPengembanganQuery
@@ -490,175 +831,387 @@ class LaporanController extends Controller
             ->limit(10)
             ->get();
 
+        /*
+        |--------------------------------------------------------------------------
+        | PEMETAAN PENINGKATAN SKILL
+        |--------------------------------------------------------------------------
+        */
+
         $skillProgressionJabatanIds = $latestPengembangan
-            ->where('jenis_pengajuan', 'peningkatan_skill')
-            ->flatMap(fn ($pengajuan) => [
-                $pengajuan->jabatan_asal_id,
-                $pengajuan->jabatan_tujuan_id,
-            ])
+            ->where(
+                'jenis_pengajuan',
+                'peningkatan_skill'
+            )
+            ->flatMap(
+                fn ($pengajuan) => [
+
+                    $pengajuan->jabatan_asal_id,
+
+                    $pengajuan->jabatan_tujuan_id,
+                ]
+            )
             ->filter()
             ->unique()
             ->values();
 
-        $skillMappingsByJabatan = $skillProgressionJabatanIds->isEmpty()
+        $skillMappingsByJabatan =
+            $skillProgressionJabatanIds->isEmpty()
+
             ? collect()
-            : $dw->table('bridge_jabatan_skill as bjs')
-                ->join('dim_skill as ds', 'ds.id', '=', 'bjs.skill_id')
-                ->whereIn('bjs.jabatan_id', $skillProgressionJabatanIds)
+
+            : $dw
+                ->table('bridge_jabatan_skill as bjs')
+                ->join(
+                    'dim_skill as ds',
+                    'ds.id',
+                    '=',
+                    'bjs.skill_id'
+                )
+                ->whereIn(
+                    'bjs.jabatan_id',
+                    $skillProgressionJabatanIds
+                )
+                ->where(
+                    'bjs.is_deleted',
+                    false
+                )
                 ->select(
                     'bjs.jabatan_id',
+
                     'bjs.skill_id',
+
+                    'ds.skill_asal_id',
+
                     'bjs.level_dibutuhkan',
+
                     'ds.nama_skill'
                 )
+                ->orderByDesc('ds.id')
                 ->get()
-                ->groupBy('jabatan_id');
-
-        $latestPengembangan->each(function (object $pengajuan) use ($skillMappingsByJabatan): void {
-            if ($pengajuan->jenis_pengajuan !== 'peningkatan_skill') {
-                return;
-            }
-
-            $sourceSkills = $skillMappingsByJabatan
-                ->get((int) $pengajuan->jabatan_asal_id, collect())
-                ->keyBy('skill_id');
-
-            $pengajuan->skill_progressions = $skillMappingsByJabatan
-                ->get((int) $pengajuan->jabatan_tujuan_id, collect())
-                ->map(function (object $targetSkill) use ($sourceSkills): object {
-                    $sourceSkill = $sourceSkills->get($targetSkill->skill_id);
-
-                    return (object) [
-                        'nama_skill' => $targetSkill->nama_skill,
-                        'level_sebelum' => $sourceSkill?->level_dibutuhkan,
-                        'level_sesudah' => $targetSkill->level_dibutuhkan,
-                    ];
-                })
-                ->values();
-        });
-
-        $labelTahun = $tahun === 'semua' ? 'semua tahun' : 'tahun '.$tahun;
+                ->groupBy('jabatan_id')
+                ->map(
+                    fn ($items) => $items
+                        ->unique('skill_asal_id')
+                        ->values()
+                );
 
         /*
         |--------------------------------------------------------------------------
-        | ALIAS VARIABEL
+        | DETAIL PERUBAHAN LEVEL SKILL
         |--------------------------------------------------------------------------
-        | Supaya tetap kompatibel dengan nama variabel yang mungkin sudah
-        | dipakai di view lama.
+        */
+
+        $latestPengembangan->each(
+            function (
+                object $pengajuan
+            ) use (
+                $skillMappingsByJabatan
+            ): void {
+
+                if (
+                    $pengajuan->jenis_pengajuan
+                    !== 'peningkatan_skill'
+                ) {
+
+                    return;
+                }
+
+                $sourceSkills = $skillMappingsByJabatan
+                    ->get(
+                        (int) $pengajuan->jabatan_asal_id,
+                        collect()
+                    )
+                    ->keyBy('skill_asal_id');
+
+                $pengajuan->skill_progressions =
+                    $skillMappingsByJabatan
+
+                    ->get(
+                        (int) $pengajuan->jabatan_tujuan_id,
+                        collect()
+                    )
+
+                    ->map(
+                        function (
+                            object $targetSkill
+                        ) use (
+                            $sourceSkills
+                        ): object {
+
+                            $sourceSkill = $sourceSkills
+                                ->get(
+                                    $targetSkill->skill_asal_id
+                                );
+
+                            return (object) [
+
+                                'nama_skill' =>
+                                    $targetSkill->nama_skill,
+
+                                'level_sebelum' =>
+                                    $sourceSkill?->level_dibutuhkan,
+
+                                'level_sesudah' =>
+                                    $targetSkill->level_dibutuhkan,
+                            ];
+                        }
+                    )
+                    ->values();
+            }
+        );
+
+        /*
         |--------------------------------------------------------------------------
+        | LABEL TAHUN
+        |--------------------------------------------------------------------------
+        */
+
+        $labelTahun = $tahun === 'semua'
+            ? 'semua tahun'
+            : 'tahun '.$tahun;
+
+        /*
+        |--------------------------------------------------------------------------
+        | ALIAS VARIABEL DATA MASTER
+        |--------------------------------------------------------------------------
+        |
+        | Mempertahankan kompatibilitas dengan Blade sebelumnya.
+        |
         */
 
         $jumlahKaryawan = $totalKaryawan;
-        $jumlahDepartemen = $totalDepartemen;
-        $jumlahJabatan = $totalJabatan;
-        $jumlahSkill = $totalSkill;
 
-        $jumlahAssessment = $totalAssessment;
-        $jumlahLulus = $totalLulus;
-        $jumlahTidakLulus = $totalTidakLulus;
+        $jumlahDepartemen = $totalDepartemen;
+
+        $jumlahJabatan = $totalJabatan;
+
+        $jumlahSkill = $totalSkill;
 
         /*
         |--------------------------------------------------------------------------
-        | Alias untuk kompatibilitas dengan view lama
+        | ALIAS VARIABEL ASSESSMENT
         |--------------------------------------------------------------------------
         */
 
+        $jumlahAssessment = $totalAssessment;
+
+        $jumlahLulus = $totalLulus;
+
+        $jumlahTidakLulus = $totalTidakLulus;
+
         $totalHasilAssessment = $totalAssessment;
+
         $totalAssessmentLulus = $totalLulus;
+
         $totalAssessmentTidakLulus = $totalTidakLulus;
 
-        $totalPengajuanPengembangan = $totalPengembangan;
-        $totalPengembanganDiajukan = $totalDiajukan;
-        $totalPengembanganDiproses = $totalDiproses;
-        $totalPengembanganDisetujui = $totalDisetujui;
-        $totalPengembanganDitolak = $totalDitolak;
+        /*
+        |--------------------------------------------------------------------------
+        | ALIAS VARIABEL PENGEMBANGAN
+        |--------------------------------------------------------------------------
+        */
 
-        $pengembanganDiajukan = $totalDiajukan;
-        $pengembanganDiproses = $totalDiproses;
-        $pengembanganDisetujui = $totalDisetujui;
-        $pengembanganDitolak = $totalDitolak;
+        $totalPengajuanPengembangan =
+            $totalPengembangan;
 
-        $tingkatKelulusan = $persentaseLulus;
+        $totalPengembanganDiajukan =
+            $totalDiajukan;
 
-        $pengembanganTerbaru = $latestPengembangan;
+        $totalPengembanganDiproses =
+            $totalDiproses;
 
-        return view('hrd.laporan.index', compact(
-            // filter
-            'tahun',
-            'years',
-            'tahunTersedia',
+        $totalPengembanganDisetujui =
+            $totalDisetujui;
 
-            // master
-            'totalKaryawan',
-            'totalDepartemen',
-            'totalJabatan',
-            'totalSkill',
+        $totalPengembanganDitolak =
+            $totalDitolak;
 
-            // assessment
-            'totalAssessment',
-            'totalLulus',
-            'totalTidakLulus',
-            'rataRataNilai',
-            'persentaseLulus',
+        $pengembanganDiajukan =
+            $totalDiajukan;
 
-            // development
-            'totalPengembangan',
-            'totalDiajukan',
-            'totalDiproses',
-            'totalDisetujui',
-            'totalDitolak',
-            'totalPerubahanJabatan',
-            'totalPeningkatanSkill',
-            'totalPromosiStruktural',
-            'totalPemindahanAktual',
-            'labelPromosiPerUrutan',
-            'dataPromosiPerUrutan',
-            'dataDisetujuiBulanan',
-            'dataDitolakBulanan',
-            'labelTahun',
+        $pengembanganDiproses =
+            $totalDiproses;
 
-            // grafik
-            'karyawanPerJabatan',
-            'karyawanPerDepartemen',
-            'pengembanganPerJenis',
-            'labelPengembanganJenis',
-            'dataPengembanganJenis',
-            'assessmentBulanan',
-            'labelBulan',
-            'dataAssessmentBulanan',
-            'dataLulusBulanan',
-            'dataTidakLulusBulanan',
+        $pengembanganDisetujui =
+            $totalDisetujui;
 
-            // tabel
-            'latestPengembangan',
-            'pengembanganTerbaru',
+        $pengembanganDitolak =
+            $totalDitolak;
 
-            // alias kompatibilitas
-            'jumlahKaryawan',
-            'jumlahDepartemen',
-            'jumlahJabatan',
-            'jumlahSkill',
+        $tingkatKelulusan =
+            $persentaseLulus;
 
-            'jumlahAssessment',
-            'jumlahLulus',
-            'jumlahTidakLulus',
+        $pengembanganTerbaru =
+            $latestPengembangan;
 
-            'totalHasilAssessment',
-            'totalAssessmentLulus',
-            'totalAssessmentTidakLulus',
+        /*
+        |--------------------------------------------------------------------------
+        | RETURN VIEW
+        |--------------------------------------------------------------------------
+        */
 
-            'totalPengajuanPengembangan',
-            'totalPengembanganDiajukan',
-            'totalPengembanganDiproses',
-            'totalPengembanganDisetujui',
-            'totalPengembanganDitolak',
+        return view(
+            'hrd.laporan.index',
+            compact(
 
-            'pengembanganDiajukan',
-            'pengembanganDiproses',
-            'pengembanganDisetujui',
-            'pengembanganDitolak',
+                /*
+                |--------------------------------------------------------------------------
+                | FILTER
+                |--------------------------------------------------------------------------
+                */
 
-            'tingkatKelulusan',
-        ));
+                'tahun',
+
+                'years',
+
+                'tahunTersedia',
+
+                /*
+                |--------------------------------------------------------------------------
+                | DATA MASTER
+                |--------------------------------------------------------------------------
+                */
+
+                'totalKaryawan',
+
+                'totalDepartemen',
+
+                'totalJabatan',
+
+                'totalSkill',
+
+                /*
+                |--------------------------------------------------------------------------
+                | ASSESSMENT
+                |--------------------------------------------------------------------------
+                */
+
+                'totalAssessment',
+
+                'totalLulus',
+
+                'totalTidakLulus',
+
+                'rataRataNilai',
+
+                'persentaseLulus',
+
+                /*
+                |--------------------------------------------------------------------------
+                | DEVELOPMENT
+                |--------------------------------------------------------------------------
+                */
+
+                'totalPengembangan',
+
+                'totalDiajukan',
+
+                'totalDiproses',
+
+                'totalDisetujui',
+
+                'totalDitolak',
+
+                'totalPerubahanJabatan',
+
+                'totalPeningkatanSkill',
+
+                'totalPromosiStruktural',
+
+                'totalPemindahanAktual',
+
+                'labelPromosiPerUrutan',
+
+                'dataPromosiPerUrutan',
+
+                'dataDisetujuiBulanan',
+
+                'dataDitolakBulanan',
+
+                'labelTahun',
+
+                /*
+                |--------------------------------------------------------------------------
+                | GRAFIK
+                |--------------------------------------------------------------------------
+                */
+
+                'karyawanPerJabatan',
+
+                'karyawanPerDepartemen',
+
+                'pengembanganPerJenis',
+
+                'labelPengembanganJenis',
+
+                'dataPengembanganJenis',
+
+                'assessmentBulanan',
+
+                'labelBulan',
+
+                'dataAssessmentBulanan',
+
+                'dataLulusBulanan',
+
+                'dataTidakLulusBulanan',
+
+                /*
+                |--------------------------------------------------------------------------
+                | TABEL
+                |--------------------------------------------------------------------------
+                */
+
+                'latestPengembangan',
+
+                'pengembanganTerbaru',
+
+                /*
+                |--------------------------------------------------------------------------
+                | ALIAS KOMPATIBILITAS
+                |--------------------------------------------------------------------------
+                */
+
+                'jumlahKaryawan',
+
+                'jumlahDepartemen',
+
+                'jumlahJabatan',
+
+                'jumlahSkill',
+
+                'jumlahAssessment',
+
+                'jumlahLulus',
+
+                'jumlahTidakLulus',
+
+                'totalHasilAssessment',
+
+                'totalAssessmentLulus',
+
+                'totalAssessmentTidakLulus',
+
+                'totalPengajuanPengembangan',
+
+                'totalPengembanganDiajukan',
+
+                'totalPengembanganDiproses',
+
+                'totalPengembanganDisetujui',
+
+                'totalPengembanganDitolak',
+
+                'pengembanganDiajukan',
+
+                'pengembanganDiproses',
+
+                'pengembanganDisetujui',
+
+                'pengembanganDitolak',
+
+                'tingkatKelulusan'
+            )
+        );
     }
 }

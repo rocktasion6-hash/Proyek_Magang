@@ -1,294 +1,189 @@
+
 @extends('layouts.hrd')
 
 @section('title', 'Detail Departemen')
 @section('page_title', 'Detail Departemen')
 
-@push('styles')
-<style>
-    #ddDepartemenPage.dd-wrap {
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        box-sizing: border-box;
-    }
-
-    #ddDepartemenPage .dd-panel {
-        width: 100% !important;
-        max-width: none !important;
-        background: #ffffff;
-        border: 1px solid #d8e0da;
-        border-radius: 10px;
-        padding: 28px 36px;
-        margin-bottom: 20px;
-        box-sizing: border-box;
-    }
-
-    #ddDepartemenPage .dd-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-        padding-bottom: 16px;
-        margin-bottom: 20px;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    #ddDepartemenPage .dd-head h1 {
-        margin: 0 0 4px;
-        font-size: 24px;
-        font-weight: 700;
-        color: #2c4a3e;
-        line-height: 1.25;
-    }
-
-    #ddDepartemenPage .dd-head h2 {
-        margin: 0 0 4px;
-        font-size: 18px;
-        font-weight: 700;
-        color: #2c4a3e;
-        line-height: 1.3;
-    }
-
-    #ddDepartemenPage .dd-head p {
-        margin: 0;
-        font-size: 14px;
-        color: #4b5563;
-        line-height: 1.45;
-    }
-
-    #ddDepartemenPage .dd-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    #ddDepartemenPage .dd-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 18px;
-        border-radius: 8px;
-        border: 1.5px solid transparent;
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-        line-height: 1.2;
-        white-space: nowrap;
-        box-sizing: border-box;
-    }
-
-    #ddDepartemenPage .dd-btn-back {
-        background: #f4f6f4;
-        color: #2c4a3e;
-        border-color: #c6d2c9;
-    }
-
-    #ddDepartemenPage .dd-btn-back:hover,
-    #ddDepartemenPage .dd-btn-back:active {
-        background: #3b6649;
-        color: #fdfdfc;
-        border-color: #3b6649;
-    }
-
-    #ddDepartemenPage .dd-btn-edit {
-        background: #e3b535;
-        color: #111827;
-        border-color: #e3b535;
-        font-weight: 700;
-    }
-
-    #ddDepartemenPage .dd-btn-edit:hover,
-    #ddDepartemenPage .dd-btn-edit:active {
-        background: #cca024;
-        border-color: #cca024;
-        color: #111827;
-    }
-
-    #ddDepartemenPage .dd-info-grid {
-        display: grid;
-        grid-template-columns: 220px 1fr;
-        border-top: 1px solid #edf0ee;
-    }
-
-    #ddDepartemenPage .dd-info-key {
-        padding: 13px 16px 13px 0;
-        font-size: 14px;
-        font-weight: 700;
-        color: #4b5563;
-        border-bottom: 1px solid #edf0ee;
-        vertical-align: top;
-    }
-
-    #ddDepartemenPage .dd-info-val {
-        padding: 13px 0;
-        font-size: 14.5px;
-        font-weight: 600;
-        color: #111827;
-        border-bottom: 1px solid #edf0ee;
-        vertical-align: top;
-        word-break: break-word;
-    }
-
-    #ddDepartemenPage .dd-count-badge {
-        display: inline-block;
-        padding: 4px 12px;
-        border-radius: 6px;
-        background: #f4f6f4;
-        color: #2c4a3e;
-        border: 1px solid #d1dbd4;
-        font-size: 13px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    #ddDepartemenPage .dd-table-wrap {
-        width: 100%;
-        overflow-x: auto;
-        border: 1px solid #e2e8e4;
-        border-radius: 8px;
-    }
-
-    #ddDepartemenPage .dd-table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 640px;
-    }
-
-    #ddDepartemenPage .dd-table th {
-        background: #f4f6f4;
-        color: #2c4a3e;
-        font-size: 13px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        padding: 13px 16px;
-        border-bottom: 1.5px solid #d8e0da;
-        text-align: left;
-        white-space: nowrap;
-    }
-
-    #ddDepartemenPage .dd-table td {
-        padding: 13px 16px;
-        font-size: 14.5px;
-        color: #1f2937;
-        border-bottom: 1px solid #e5e7eb;
-        vertical-align: middle;
-    }
-
-    #ddDepartemenPage .dd-table tbody tr:hover {
-        background: #fdfdfc;
-    }
-
-    #ddDepartemenPage .dd-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    #ddDepartemenPage .dd-empty {
-        text-align: center;
-        padding: 28px 16px;
-        color: #6b7280;
-        font-size: 14.5px;
-    }
-
-    @media (max-width: 768px) {
-        #ddDepartemenPage .dd-panel {
-            padding: 20px;
-        }
-
-        #ddDepartemenPage .dd-info-grid {
-            grid-template-columns: 1fr;
-            border-top: none;
-        }
-
-        #ddDepartemenPage .dd-info-key {
-            padding: 12px 0 4px;
-            border-bottom: none;
-        }
-
-        #ddDepartemenPage .dd-info-val {
-            padding: 0 0 12px;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
-<div id="ddDepartemenPage" class="dd-wrap">
 
-    <div class="dd-panel">
-        <div class="dd-head">
+<div id="ddDepartemenPage" class="w-full max-w-none">
+
+    {{-- ======================================
+         INFORMASI DEPARTEMEN
+    ====================================== --}}
+    <div class="mb-5 w-full rounded-xl border border-[#D8E0DA] bg-white p-5 sm:p-7 lg:px-9 lg:py-7">
+
+        {{-- HEADER --}}
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
+
             <div>
-                <h1>Detail Departemen</h1>
-                <p>Informasi lengkap departemen dan jumlah karyawan aktif di dalamnya.</p>
+                <h1 class="mb-1 text-2xl font-bold leading-tight text-[#214B38]">
+                    Detail Departemen
+                </h1>
+
+                <p class="text-sm leading-relaxed text-gray-600">
+                    Informasi lengkap departemen dan jumlah karyawan aktif di dalamnya.
+                </p>
             </div>
 
-            <div class="dd-actions">
-                <a href="{{ route('hrd.departemen.index') }}" class="dd-btn dd-btn-back">
+            {{-- TOMBOL AKSI --}}
+            <div class="flex flex-wrap items-center gap-2.5">
+
+                {{-- KEMBALI - AKSEN HIJAU --}}
+                <a
+                    href="{{ route('hrd.departemen.index') }}"
+                    class="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#438452] bg-[#F5F6EF] px-[18px] py-2.5 text-sm font-semibold leading-tight text-[#214B38] no-underline transition-colors duration-200 hover:border-[#438452] hover:bg-[#438452] hover:text-white"
+                >
                     Kembali
                 </a>
 
-                <a href="{{ route('hrd.departemen.edit', $departemen) }}" class="dd-btn dd-btn-edit">
+                {{-- EDIT - KUNING --}}
+                <a
+                    href="{{ route('hrd.departemen.edit', $departemen) }}"
+                    class="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#E8C94E] bg-[#E8C94E] px-[18px] py-2.5 text-sm font-bold leading-tight text-[#214B38] no-underline transition-colors duration-200 hover:border-[#D4B83B] hover:bg-[#D4B83B] hover:text-[#214B38]"
+                >
                     Edit
                 </a>
+
             </div>
+
         </div>
 
-        <div class="dd-info-grid">
-            <div class="dd-info-key">Nama Departemen</div>
-            <div class="dd-info-val">{{ $departemen->nama_departemen }}</div>
+        {{-- ======================================
+             DATA INFORMASI DEPARTEMEN
+        ====================================== --}}
+        <div class="grid grid-cols-1 border-t border-[#EDF0EE] md:grid-cols-[220px_minmax(0,1fr)]">
 
-            <div class="dd-info-key">Jumlah Karyawan</div>
-            <div class="dd-info-val">
-                <span class="dd-count-badge">
+            {{-- NAMA DEPARTEMEN --}}
+            <div class="pt-3 text-sm font-bold text-gray-600 md:border-b md:border-[#EDF0EE] md:py-[13px] md:pr-4">
+                Nama Departemen
+            </div>
+
+            <div class="break-words border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-gray-900 md:py-[13px]">
+                {{ $departemen->nama_departemen }}
+            </div>
+
+            {{-- JUMLAH KARYAWAN --}}
+            <div class="pt-3 text-sm font-bold text-gray-600 md:border-b md:border-[#EDF0EE] md:py-[13px] md:pr-4">
+                Jumlah Karyawan
+            </div>
+
+            <div class="border-b border-[#EDF0EE] pb-3 md:py-[13px]">
+
+                {{-- BADGE - HIJAU --}}
+                <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-[#438452] bg-[#438452] px-3 py-1 text-[13px] font-bold text-white">
                     {{ $departemen->karyawans->count() }} orang
                 </span>
+
             </div>
 
-            <div class="dd-info-key">Deskripsi</div>
-            <div class="dd-info-val">{{ $departemen->deskripsi ?: '-' }}</div>
+            {{-- DESKRIPSI --}}
+            <div class="pt-3 text-sm font-bold text-gray-600 md:border-b md:border-[#EDF0EE] md:py-[13px] md:pr-4">
+                Deskripsi
+            </div>
+
+            <div class="break-words border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold leading-relaxed text-gray-900 md:py-[13px]">
+                {{ $departemen->deskripsi ?: '-' }}
+            </div>
+
         </div>
+
     </div>
 
-    <div class="dd-panel">
-        <div class="dd-head">
-            <div>
-                <h2>Karyawan dalam Departemen</h2>
-                <p>Daftar karyawan yang terdaftar pada departemen ini.</p>
-            </div>
+    {{-- ======================================
+         KARYAWAN DALAM DEPARTEMEN
+    ====================================== --}}
+    <div class="mb-5 w-full rounded-xl border border-[#D8E0DA] bg-white p-5 sm:p-7 lg:px-9 lg:py-7">
+
+        {{-- HEADER DAFTAR KARYAWAN --}}
+        <div class="mb-5 border-b border-gray-200 pb-4">
+
+            <h2 class="mb-1 text-lg font-bold leading-snug text-[#214B38]">
+                Karyawan dalam Departemen
+            </h2>
+
+            <p class="text-sm leading-relaxed text-gray-600">
+                Daftar karyawan yang terdaftar pada departemen ini.
+            </p>
+
         </div>
 
-        <div class="dd-table-wrap">
-            <table class="dd-table">
+        {{-- TABEL KARYAWAN --}}
+        <div class="w-full overflow-x-auto rounded-lg border border-[#E2E8E4]">
+
+            <table class="w-full min-w-[640px] border-collapse text-left">
+
                 <thead>
-                    <tr>
-                        <th style="width: 64px;">No</th>
-                        <th style="width: 160px;">NIK</th>
-                        <th>Nama</th>
-                        <th>Jabatan</th>
+                    <tr class="border-b border-[#D8E0DA] bg-[#F5F6EF]">
+
+                        <th class="w-16 whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
+                            No
+                        </th>
+
+                        <th class="w-[160px] whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
+                            NIK
+                        </th>
+
+                        <th class="whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
+                            Nama
+                        </th>
+
+                        <th class="whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
+                            Jabatan
+                        </th>
+
                     </tr>
                 </thead>
-                <tbody>
+
+                <tbody class="divide-y divide-gray-200">
+
                     @forelse($departemen->karyawans as $karyawan)
-                        <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td>{{ $karyawan->nik }}</td>
-                            <td><strong>{{ $karyawan->nama }}</strong></td>
-                            <td>{{ $karyawan->jabatan->nama_jabatan }}</td>
+
+                        <tr class="transition-colors duration-150 hover:bg-[#F5F6EF]">
+
+                            {{-- NOMOR --}}
+                            <td class="px-4 py-[13px] text-[14.5px] text-gray-800">
+                                {{ $loop->iteration }}
+                            </td>
+
+                            {{-- NIK --}}
+                            <td class="px-4 py-[13px] text-[14.5px] text-gray-800">
+                                {{ $karyawan->nik }}
+                            </td>
+
+                            {{-- NAMA --}}
+                            <td class="px-4 py-[13px] text-[14.5px] font-bold text-gray-800">
+                                {{ $karyawan->nama }}
+                            </td>
+
+                            {{-- JABATAN --}}
+                            <td class="px-4 py-[13px] text-[14.5px] text-gray-800">
+                                {{ $karyawan->jabatan->nama_jabatan }}
+                            </td>
+
                         </tr>
+
                     @empty
+
                         <tr>
-                            <td colspan="4" class="dd-empty">
+                            <td
+                                colspan="4"
+                                class="px-4 py-7 text-center text-[14.5px] text-gray-500"
+                            >
                                 Belum ada karyawan di departemen ini.
                             </td>
                         </tr>
+
                     @endforelse
+
                 </tbody>
+
             </table>
+
         </div>
+
     </div>
 
 </div>
+
 @endsection

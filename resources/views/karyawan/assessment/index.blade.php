@@ -1,565 +1,339 @@
+
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>Assessment Karyawan</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            min-height: 100vh;
-            background: #f4f6f4;
-            color: #1f2937;
-            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-
-        #dkAssessmentIndexPage.dk-page {
-            min-height: 100vh;
-            width: 100%;
-            background: #f4f6f4;
-        }
-
-        /* Navbar */
-        #dkAssessmentIndexPage .dk-topbar {
-            width: 100%;
-            background: #ffffff;
-            border-bottom: 2px solid #2c4a3e;
-            padding: 14px 36px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        #dkAssessmentIndexPage .dk-brand {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-        }
-
-        #dkAssessmentIndexPage .dk-brand-bar {
-            width: 6px;
-            height: 34px;
-            background: #e3b535;
-            border-radius: 3px;
-            flex-shrink: 0;
-        }
-
-        #dkAssessmentIndexPage .dk-brand-title {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 700;
-            color: #2c4a3e;
-            line-height: 1.2;
-        }
-
-        #dkAssessmentIndexPage .dk-brand-sub {
-            margin: 2px 0 0;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #4a7c59;
-        }
-
-        /* Account Dropdown */
-        #dkAssessmentIndexPage .dk-account-wrap {
-            position: relative;
-        }
-
-        #dkAssessmentIndexPage .dk-account-trigger {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 7px 14px;
-            border-radius: 8px;
-            border: 1px solid #c6d2c9;
-            background: #fdfdfc;
-            color: #111827;
-            cursor: pointer;
-            text-align: right;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        #dkAssessmentIndexPage .dk-account-trigger:hover,
-        #dkAssessmentIndexPage .dk-account-trigger[aria-expanded="true"] {
-            background: #f4f6f4;
-            border-color: #2c4a3e;
-        }
-
-        #dkAssessmentIndexPage .dk-account-info {
-            text-align: right;
-        }
-
-        #dkAssessmentIndexPage .dk-account-name {
-            display: block;
-            font-size: 13.5px;
-            font-weight: 700;
-            color: #111827;
-            line-height: 1.2;
-        }
-
-        #dkAssessmentIndexPage .dk-account-jabatan {
-            display: block;
-            margin-top: 2px;
-            font-size: 12px;
-            color: #4b5563;
-            line-height: 1.2;
-        }
-
-        #dkAssessmentIndexPage .dk-caret {
-            font-size: 11px;
-            color: #2c4a3e;
-            font-weight: 700;
-            margin-left: 2px;
-        }
-
-        #dkAssessmentIndexPage .dk-dropdown-menu {
-            display: none;
-            position: absolute;
-            top: calc(100% + 6px);
-            right: 0;
-            min-width: 150px;
-            background: #ffffff;
-            border: 1px solid #c6d2c9;
-            border-radius: 8px;
-            padding: 6px;
-            z-index: 50;
-            box-shadow: 0 6px 16px rgba(44, 74, 62, 0.08);
-        }
-
-        #dkAssessmentIndexPage .dk-dropdown-menu.is-open {
-            display: block;
-        }
-
-        #dkAssessmentIndexPage .dk-btn-logout {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            padding: 8px 14px;
-            border-radius: 6px;
-            border: 1.5px solid #991b1b;
-            background: #ffffff;
-            color: #991b1b;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            line-height: 1.2;
-            white-space: nowrap;
-            transition: background-color 0.15s ease, color 0.15s ease;
-        }
-
-        #dkAssessmentIndexPage .dk-btn-logout:hover,
-        #dkAssessmentIndexPage .dk-btn-logout:active {
-            background: #991b1b;
-            color: #ffffff;
-            border-color: #991b1b;
-        }
-
-        /* Content */
-        #dkAssessmentIndexPage .dk-content {
-            width: 100%;
-            max-width: none;
-            padding: 24px 36px 48px;
-        }
-
-#dkAssessmentIndexPage .dk-header-box {
-    width: 100%;
-    height: 116px;
-    background: #2c4a3e;
-    color: #fdfdfc;
-    border: 1px solid #2c4a3e;
-    border-bottom: 3px solid #e3b535;
-    border-radius: 10px 10px 0 0;
-    padding: 18px 30px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-        #dkAssessmentIndexPage .dk-title {
-            margin: 0 0 5px;
-            font-size: 22px;
-            font-weight: 700;
-            color: #fdfdfc;
-            line-height: 1.25;
-        }
-
-        #dkAssessmentIndexPage .dk-subtitle {
-            margin: 0;
-            font-size: 13.5px;
-            color: #dce5df;
-        }
-
-        #dkAssessmentIndexPage .dk-error {
-            width: 100%;
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-            border-left: 4px solid #991b1b;
-            padding: 13px 20px;
-            font-size: 13.5px;
-            font-weight: 600;
-        }
-
-        /* Connected Full-Width Cards Stack */
-        #dkAssessmentIndexPage .dk-stack {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 0;
-        }
-
-        #dkAssessmentIndexPage .dk-item-card {
-            width: 100%;
-            background: #ffffff;
-            border: 1px solid #d8e0da;
-            border-top: none;
-            border-left: 5px solid #4a7c59;
-            padding: 28px 34px;
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-
-        #dkAssessmentIndexPage .dk-item-card:nth-child(even) {
-            background: #fdfdfc;
-        }
-
-        #dkAssessmentIndexPage .dk-item-card:last-child {
-            border-radius: 0 0 10px 10px;
-        }
-
-        #dkAssessmentIndexPage .dk-card-top {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        #dkAssessmentIndexPage .dk-item-title {
-            margin: 0 0 8px;
-            font-size: 19px;
-            font-weight: 700;
-            color: #111827;
-            line-height: 1.3;
-        }
-
-        #dkAssessmentIndexPage .dk-meta-line {
-            margin: 6px 0 0;
-            font-size: 14px;
-            color: #4b5563;
-            line-height: 1.45;
-        }
-
-        #dkAssessmentIndexPage .dk-badges {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            flex-shrink: 0;
-        }
-
-        #dkAssessmentIndexPage .dk-badge {
-            display: inline-block;
-            padding: 5px 13px;
-            border-radius: 6px;
-            font-size: 12.5px;
-            font-weight: 700;
-            line-height: 1.2;
-            white-space: nowrap;
-        }
-
-        #dkAssessmentIndexPage .dk-badge.ditugaskan {
-            background: #fdf6df;
-            color: #2c4a3e;
-            border: 1px solid #e3b535;
-        }
-
-        #dkAssessmentIndexPage .dk-badge.sedang_mengerjakan {
-            background: #f4f6f4;
-            color: #2c4a3e;
-            border: 1px solid #4a7c59;
-        }
-
-        #dkAssessmentIndexPage .dk-badge.selesai {
-            background: #2c4a3e;
-            color: #fdfdfc;
-            border: 1px solid #2c4a3e;
-        }
-
-        #dkAssessmentIndexPage .dk-badge.neutral {
-            background: #f4f6f4;
-            color: #374151;
-            border: 1px solid #d1dbd4;
-        }
-
-        /* Stats Strip */
-        #dkAssessmentIndexPage .dk-stats {
-            width: 100%;
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-        }
-
-        #dkAssessmentIndexPage .dk-stat-box {
-            background: #ffffff;
-            border: 1px solid #dfe6e1;
-            border-top: 3px solid #2c4a3e;
-            border-radius: 8px;
-            padding: 16px 20px;
-        }
-
-        #dkAssessmentIndexPage .dk-stat-box.mustard {
-            border-top-color: #e3b535;
-        }
-
-        #dkAssessmentIndexPage .dk-stat-box.sage {
-            border-top-color: #4a7c59;
-        }
-
-        #dkAssessmentIndexPage .dk-stat-label {
-            margin: 0;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #6b7280;
-        }
-
-        #dkAssessmentIndexPage .dk-stat-value {
-            margin: 6px 0 0;
-            font-size: 16.5px;
-            font-weight: 700;
-            color: #111827;
-        }
-
-        /* Action & Back Footer */
-        #dkAssessmentIndexPage .dk-card-actions {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        #dkAssessmentIndexPage .dk-btn-view {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            padding: 13px 20px;
-            border-radius: 8px;
-            border: 1.5px solid #2c4a3e;
-            background: #2c4a3e;
-            color: #fdfdfc;
-            font-size: 14.5px;
-            font-weight: 700;
-            text-decoration: none;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        #dkAssessmentIndexPage .dk-btn-view:hover,
-        #dkAssessmentIndexPage .dk-btn-view:active {
-            background: #1b3027;
-            border-color: #1b3027;
-            color: #fdfdfc;
-        }
-
-        #dkAssessmentIndexPage .dk-back-link {
-            display: inline-block;
-            align-self: center;
-            padding: 5px 10px;
-            color: #4b5563;
-            font-size: 13.5px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: color 0.15s ease;
-        }
-
-        #dkAssessmentIndexPage .dk-back-link:hover,
-        #dkAssessmentIndexPage .dk-back-link:active {
-            color: #2c4a3e;
-            text-decoration: underline;
-        }
-
-        /* Empty State */
-        #dkAssessmentIndexPage .dk-empty-card {
-            width: 100%;
-            background: #ffffff;
-            border: 1px solid #d8e0da;
-            border-top: none;
-            border-radius: 0 0 10px 10px;
-            padding: 36px 28px;
-            text-align: center;
-            color: #4b5563;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        @media (max-width: 640px) {
-            #dkAssessmentIndexPage .dk-topbar,
-            #dkAssessmentIndexPage .dk-content {
-                padding-left: 16px;
-                padding-right: 16px;
-            }
-
-            #dkAssessmentIndexPage .dk-header-box,
-            #dkAssessmentIndexPage .dk-item-card {
-                padding-left: 20px;
-                padding-right: 20px;
-            }
-
-            #dkAssessmentIndexPage .dk-card-top {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            #dkAssessmentIndexPage .dk-stats {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
 </head>
 
-<body id="dkAssessmentIndexPage" class="dk-page">
+<body
+    id="dkAssessmentIndexPage"
+    class="m-0 box-border min-h-screen w-full bg-[#F4F6F4] p-0 font-sans text-[#1F2937]"
+>
 
     @php
         $user = auth()->user();
-        $namaAkun = $user?->karyawan?->nama ?? ($user?->name ?? 'Karyawan');
-        $jabatanAkun = $user?->karyawan?->jabatan?->nama_jabatan ?? ($user?->role ?? 'Karyawan');
+
+        $namaAkun = $user?->karyawan?->nama
+            ?? ($user?->name ?? 'Karyawan');
+
+        $jabatanAkun = $user?->karyawan?->jabatan?->nama_jabatan
+            ?? ($user?->role ?? 'Karyawan');
     @endphp
 
-    <header class="dk-topbar">
-        <div class="dk-brand">
-            <span class="dk-brand-bar" aria-hidden="true"></span>
+    {{-- ======================================
+         NAVBAR
+    ====================================== --}}
+    <header class="flex w-full flex-wrap items-center justify-between gap-4 border-b-2 border-[#2C4A3E] bg-white px-4 py-3.5 min-[641px]:px-9">
+
+        {{-- BRAND --}}
+        <div class="flex items-center gap-[11px]">
+
+            <span
+                class="h-[34px] w-[6px] shrink-0 rounded-[3px] bg-[#E3B535]"
+                aria-hidden="true"
+            ></span>
+
             <div>
-                <h1 class="dk-brand-title">Sistem Penilaian Jabatan</h1>
-                <p class="dk-brand-sub">Assessment Karyawan</p>
+
+                <h1 class="m-0 text-lg font-bold leading-[1.2] text-[#2C4A3E]">
+                    Sistem Penilaian Jabatan
+                </h1>
+
+                <p class="mt-0.5 text-[12.5px] font-semibold text-[#4A7C59]">
+                    Assessment Karyawan
+                </p>
+
             </div>
+
         </div>
 
-        <div class="dk-account-wrap" id="dkAccountDropdown">
+        {{-- ======================================
+             DROPDOWN AKUN
+        ====================================== --}}
+        <div
+            class="relative"
+            id="dkAccountDropdown"
+        >
+
             <button
                 type="button"
-                class="dk-account-trigger"
                 id="dkAccountTrigger"
                 aria-expanded="false"
                 aria-controls="dkAccountMenu"
+                class="inline-flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#C6D2C9] bg-[#FDFDFC] px-3.5 py-[7px] text-right text-[#111827] transition-colors duration-150 hover:border-[#2C4A3E] hover:bg-[#F4F6F4] aria-expanded:border-[#2C4A3E] aria-expanded:bg-[#F4F6F4]"
             >
-                <span class="dk-account-info">
-                    <span class="dk-account-name">{{ $namaAkun }}</span>
-                    <span class="dk-account-jabatan">{{ $jabatanAkun }}</span>
+
+                <span class="text-right">
+
+                    <span class="block text-[13.5px] font-bold leading-[1.2] text-[#111827]">
+                        {{ $namaAkun }}
+                    </span>
+
+                    <span class="mt-0.5 block text-xs leading-[1.2] text-[#4B5563]">
+                        {{ $jabatanAkun }}
+                    </span>
+
                 </span>
-                <span class="dk-caret" aria-hidden="true">&#9662;</span>
+
+                <span
+                    class="ml-0.5 text-[11px] font-bold text-[#2C4A3E]"
+                    aria-hidden="true"
+                >
+                    &#9662;
+                </span>
+
             </button>
 
-            <div class="dk-dropdown-menu" id="dkAccountMenu" role="menu">
-                <form method="POST" action="{{ route('logout') }}">
+            {{-- MENU DROPDOWN --}}
+            <div
+                id="dkAccountMenu"
+                role="menu"
+                class="absolute right-0 top-[calc(100%+6px)] z-50 hidden min-w-[150px] rounded-lg border border-[#C6D2C9] bg-white p-1.5 shadow-[0_6px_16px_rgba(44,74,62,0.08)]"
+            >
+
+                <form
+                    method="POST"
+                    action="{{ route('logout') }}"
+                >
                     @csrf
-                    <button type="submit" class="dk-btn-logout">
+
+                    <button
+                        type="submit"
+                        class="flex w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-md border-[1.5px] border-[#991B1B] bg-white px-3.5 py-2 text-[13px] font-bold leading-[1.2] text-[#991B1B] transition-colors duration-150 hover:border-[#991B1B] hover:bg-[#991B1B] hover:text-white active:border-[#991B1B] active:bg-[#991B1B] active:text-white"
+                    >
                         Logout
                     </button>
+
                 </form>
+
             </div>
+
         </div>
+
     </header>
 
-    <main class="dk-content">
+    {{-- ======================================
+         KONTEN UTAMA
+    ====================================== --}}
+    <main class="w-full max-w-none px-4 pb-12 pt-6 min-[641px]:px-9">
 
-        <section class="dk-header-box">
-            <h2 class="dk-title">Assessment Saya</h2>
-            <p class="dk-subtitle">Daftar assessment yang diberikan oleh HRD.</p>
+        {{-- ======================================
+             HEADER ASSESSMENT
+        ====================================== --}}
+        <section class="flex h-[116px] w-full flex-col justify-center rounded-t-[10px] border border-[#2C4A3E] border-b-[3px] border-b-[#E3B535] bg-[#2C4A3E] px-5 py-[18px] text-[#FDFDFC] min-[641px]:px-[30px]">
+
+            <h2 class="mb-[5px] text-[22px] font-bold leading-[1.25] text-[#FDFDFC]">
+                Assessment Saya
+            </h2>
+
+            <p class="m-0 text-[13.5px] text-[#DCE5DF]">
+                Daftar assessment yang diberikan oleh HRD.
+            </p>
+
         </section>
 
+        {{-- ======================================
+             PESAN ERROR
+        ====================================== --}}
         @if (session('error'))
-            <div class="dk-error">
+
+            <div class="w-full border border-[#FECACA] border-l-4 border-l-[#991B1B] bg-[#FEF2F2] px-5 py-[13px] text-[13.5px] font-semibold text-[#991B1B]">
+
                 {{ session('error') }}
+
             </div>
+
         @endif
 
-        <section class="dk-stack">
+        {{-- ======================================
+             DAFTAR ASSESSMENT
+        ====================================== --}}
+        <section class="flex w-full flex-col gap-0">
 
             @forelse ($assessmentPeserta as $peserta)
 
-                <article class="dk-item-card">
+                {{-- ======================================
+                     KARTU ASSESSMENT
+                ====================================== --}}
+                <article class="flex w-full flex-col gap-6 border border-t-0 border-l-[5px] border-[#D8E0DA] border-l-[#4A7C59] bg-white px-5 py-7 even:bg-[#FDFDFC] last:rounded-b-[10px] min-[641px]:px-[34px]">
 
-                    <div class="dk-card-top">
-                        <div>
-                            <h3 class="dk-item-title">
+                    {{-- ======================================
+                         INFORMASI DAN STATUS
+                    ====================================== --}}
+                    <div class="flex flex-col items-start justify-between gap-5 min-[641px]:flex-row">
+
+                        {{-- INFORMASI ASSESSMENT --}}
+                        <div class="min-w-0 flex-1">
+
+                            <h3 class="mb-2 text-[19px] font-bold leading-[1.3] text-[#111827]">
                                 {{ $peserta->assessment->nama_assessment }}
                             </h3>
 
-                            <p class="dk-meta-line">
-                                Jabatan: <strong>{{ $peserta->assessment->jabatan?->nama_jabatan ?? '-' }}</strong>
+                            <p class="mt-1.5 text-sm leading-[1.45] text-[#4B5563]">
+
+                                Jabatan:
+
+                                <strong>
+                                    {{ $peserta->assessment->jabatan?->nama_jabatan ?? '-' }}
+                                </strong>
+
                             </p>
 
-                            <p class="dk-meta-line">
-                                Bank Soal: <strong>{{ $peserta->assessment->soalUpload?->nama_file_tampilan ?? '-' }}</strong>
+                            <p class="mt-1.5 text-sm leading-[1.45] text-[#4B5563]">
+
+                                Bank Soal:
+
+                                <strong>
+                                    {{ $peserta->assessment->soalUpload?->nama_file_tampilan ?? '-' }}
+                                </strong>
+
                             </p>
+
                         </div>
 
-                        <div class="dk-badges">
+                        {{-- ======================================
+                             BADGE STATUS
+                        ====================================== --}}
+                        <div class="flex shrink-0 flex-wrap items-center gap-2">
+
                             @if ($peserta->status === 'ditugaskan')
-                                <span class="dk-badge ditugaskan">Ditugaskan</span>
+
+                                <span class="inline-block whitespace-nowrap rounded-md border border-[#E3B535] bg-[#FDF6DF] px-[13px] py-[5px] text-[12.5px] font-bold leading-[1.2] text-[#2C4A3E]">
+                                    Ditugaskan
+                                </span>
+
                             @elseif ($peserta->status === 'sedang_mengerjakan')
-                                <span class="dk-badge sedang_mengerjakan">Sedang Mengerjakan</span>
+
+                                <span class="inline-block whitespace-nowrap rounded-md border border-[#4A7C59] bg-[#F4F6F4] px-[13px] py-[5px] text-[12.5px] font-bold leading-[1.2] text-[#2C4A3E]">
+                                    Sedang Mengerjakan
+                                </span>
+
                             @elseif ($peserta->status === 'selesai')
-                                <span class="dk-badge selesai">Selesai</span>
+
+                                <span class="inline-block whitespace-nowrap rounded-md border border-[#2C4A3E] bg-[#2C4A3E] px-[13px] py-[5px] text-[12.5px] font-bold leading-[1.2] text-[#FDFDFC]">
+                                    Selesai
+                                </span>
+
                             @else
-                                <span class="dk-badge neutral">{{ ucfirst($peserta->status) }}</span>
+
+                                <span class="inline-block whitespace-nowrap rounded-md border border-[#D1DBD4] bg-[#F4F6F4] px-[13px] py-[5px] text-[12.5px] font-bold leading-[1.2] text-[#374151]">
+                                    {{ ucfirst($peserta->status) }}
+                                </span>
+
                             @endif
 
+                            {{-- STATUS ASSESSMENT --}}
                             @if ($peserta->assessment->status !== 'aktif')
-                                <span class="dk-badge neutral">Assessment Tidak Aktif</span>
+
+                                <span class="inline-block whitespace-nowrap rounded-md border border-[#D1DBD4] bg-[#F4F6F4] px-[13px] py-[5px] text-[12.5px] font-bold leading-[1.2] text-[#374151]">
+                                    Assessment Tidak Aktif
+                                </span>
+
                             @endif
+
                         </div>
+
                     </div>
 
-                    <div class="dk-stats">
-                        <div class="dk-stat-box mustard">
-                            <p class="dk-stat-label">Durasi</p>
-                            <p class="dk-stat-value">{{ $peserta->assessment->durasi }} menit</p>
+                    {{-- ======================================
+                         STATISTIK ASSESSMENT
+                    ====================================== --}}
+                    <div class="grid w-full grid-cols-1 gap-[18px] min-[641px]:grid-cols-3">
+
+                        {{-- DURASI --}}
+                        <div class="rounded-lg border border-[#DFE6E1] border-t-[3px] border-t-[#E3B535] bg-white px-5 py-4">
+
+                            <p class="m-0 text-[12.5px] font-semibold text-[#6B7280]">
+                                Durasi
+                            </p>
+
+                            <p class="mt-1.5 text-[16.5px] font-bold text-[#111827]">
+                                {{ $peserta->assessment->durasi }} menit
+                            </p>
+
                         </div>
 
-                        <div class="dk-stat-box">
-                            <p class="dk-stat-label">Standar</p>
-                            <p class="dk-stat-value">{{ number_format($peserta->assessment->standar_nilai, 0) }}</p>
+                        {{-- STANDAR NILAI --}}
+                        <div class="rounded-lg border border-[#DFE6E1] border-t-[3px] border-t-[#2C4A3E] bg-white px-5 py-4">
+
+                            <p class="m-0 text-[12.5px] font-semibold text-[#6B7280]">
+                                Standar
+                            </p>
+
+                            <p class="mt-1.5 text-[16.5px] font-bold text-[#111827]">
+                                {{ number_format($peserta->assessment->standar_nilai, 0) }}
+                            </p>
+
                         </div>
 
-                        <div class="dk-stat-box sage">
-                            <p class="dk-stat-label">Soal</p>
-                            <p class="dk-stat-value">{{ $peserta->assessment->soals->count() }}</p>
+                        {{-- JUMLAH SOAL --}}
+                        <div class="rounded-lg border border-[#DFE6E1] border-t-[3px] border-t-[#4A7C59] bg-white px-5 py-4">
+
+                            <p class="m-0 text-[12.5px] font-semibold text-[#6B7280]">
+                                Soal
+                            </p>
+
+                            <p class="mt-1.5 text-[16.5px] font-bold text-[#111827]">
+                                {{ $peserta->assessment->soals->count() }}
+                            </p>
+
                         </div>
+
                     </div>
 
-                    <div class="dk-card-actions">
-                        <a href="{{ route('karyawan.assessment.show', $peserta) }}" class="dk-btn-view">
+                    {{-- ======================================
+                         TOMBOL AKSI
+                    ====================================== --}}
+                    <div class="flex w-full flex-col gap-3">
+
+                        {{-- LIHAT ASSESSMENT --}}
+                        <a
+                            href="{{ route('karyawan.assessment.show', $peserta) }}"
+                            class="inline-flex w-full items-center justify-center rounded-lg border-[1.5px] border-[#2C4A3E] bg-[#2C4A3E] px-5 py-[13px] text-[14.5px] font-bold text-[#FDFDFC] no-underline transition-colors duration-150 hover:border-[#1B3027] hover:bg-[#1B3027] hover:text-[#FDFDFC] active:border-[#1B3027] active:bg-[#1B3027] active:text-[#FDFDFC]"
+                        >
                             Lihat Assessment
                         </a>
 
-                        <a href="{{ route('karyawan.dashboard') }}" class="dk-back-link">
+                        {{-- KEMBALI KE DASHBOARD --}}
+                        <a
+                            href="{{ route('karyawan.dashboard') }}"
+                            class="inline-block self-center px-2.5 py-[5px] text-[13.5px] font-semibold text-[#4B5563] no-underline transition-colors duration-150 hover:text-[#2C4A3E] hover:underline active:text-[#2C4A3E] active:underline"
+                        >
                             &larr; Kembali ke dashboard
                         </a>
+
                     </div>
 
                 </article>
 
             @empty
 
-                <div class="dk-empty-card">
-                    <p style="margin: 0 0 12px;">Belum ada assessment yang diberikan kepada Anda.</p>
-                    <a href="{{ route('karyawan.dashboard') }}" class="dk-back-link">
+                {{-- ======================================
+                     JIKA BELUM ADA ASSESSMENT
+                ====================================== --}}
+                <div class="w-full rounded-b-[10px] border border-t-0 border-[#D8E0DA] bg-white px-7 py-9 text-center text-sm font-medium text-[#4B5563]">
+
+                    <p class="mb-3">
+                        Belum ada assessment yang diberikan kepada Anda.
+                    </p>
+
+                    <a
+                        href="{{ route('karyawan.dashboard') }}"
+                        class="inline-block px-2.5 py-[5px] text-[13.5px] font-semibold text-[#4B5563] no-underline transition-colors duration-150 hover:text-[#2C4A3E] hover:underline active:text-[#2C4A3E] active:underline"
+                    >
                         &larr; Kembali ke dashboard
                     </a>
+
                 </div>
 
             @endforelse
@@ -568,6 +342,9 @@
 
     </main>
 
+    {{-- ======================================
+         JAVASCRIPT DROPDOWN AKUN
+    ====================================== --}}
     <script>
         (function () {
             const wrap = document.getElementById('dkAccountDropdown');
@@ -577,17 +354,19 @@
             if (!wrap || !trigger || !menu) return;
 
             function closeMenu() {
-                menu.classList.remove('is-open');
+                menu.classList.add('hidden');
                 trigger.setAttribute('aria-expanded', 'false');
             }
 
             trigger.addEventListener('click', function (e) {
                 e.stopPropagation();
-                const isOpen = menu.classList.contains('is-open');
+
+                const isOpen = !menu.classList.contains('hidden');
+
                 if (isOpen) {
                     closeMenu();
                 } else {
-                    menu.classList.add('is-open');
+                    menu.classList.remove('hidden');
                     trigger.setAttribute('aria-expanded', 'true');
                 }
             });
