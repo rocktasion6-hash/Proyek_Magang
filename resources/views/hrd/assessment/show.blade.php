@@ -1,43 +1,197 @@
+
 @extends('layouts.hrd')
+
 @section('title', 'Detail Assessment')
 @section('page_title', 'Detail Assessment')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6">
-    {{-- Navigasi dan hero --}}
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <a href="{{ route('hrd.assessment.index') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-[#2c4a3e] transition-colors">
-            <span aria-hidden="true">←</span> Kembali ke Daftar Assessment
-        </a>
-        <a href="{{ route('hrd.assessment.edit', $assessment) }}" class="inline-flex items-center gap-2 rounded-xl bg-[#2c4a3e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4a7c59] transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4 10.5-10.5Z"/></svg>
-            Edit Assessment
-        </a>
-    </div>
 
-    <section class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-7">
-        <div class="flex items-start gap-4">
-            <div class="w-14 h-14 bg-[#e8f1ea] rounded-2xl flex items-center justify-center shrink-0">
-                <svg class="w-7 h-7 text-[#2c4a3e]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6M9 10h6M9 14h6M9 18h4"/></svg>
-            </div>
+@php
+    $labelProsedur = [
+        'pengoperasian_jabatan' => 'Prosedur Pengoperasian Jabatan',
+        'keselamatan_kerja' => 'Prosedur Pengoperasian Keselamatan',
+        'peraturan_perusahaan' => 'Peraturan Perusahaan',
+    ];
+
+    $labelTipeSoal = [
+        'pilihan_ganda' => 'Pilihan Ganda / Pilihan Tunggal',
+        'pilihan_tunggal' => 'Pilihan Ganda / Pilihan Tunggal',
+        'multi_jawaban' => 'Multi Jawaban',
+        'benar_salah' => 'Benar / Salah',
+    ];
+
+    $statusAssessment = match ($assessment->status) {
+        'aktif' => 'Aktif',
+        'draft' => 'Tidak Aktif',
+        'selesai' => 'Selesai',
+        'dibatalkan' => 'Dibatalkan',
+        default => ucwords(str_replace('_', ' ', $assessment->status ?? '-')),
+    };
+@endphp
+
+<div class="w-full min-w-0 space-y-5">
+
+    {{-- ============================================= --}}
+    {{-- HEADER DETAIL ASSESSMENT --}}
+    {{-- ============================================= --}}
+
+    <section class="w-full min-w-0 rounded-2xl
+                    border border-[#d9e2db] bg-white
+                    p-6 sm:p-8">
+
+        <div class="flex flex-col gap-4
+                    sm:flex-row sm:items-start
+                    sm:justify-between">
+
             <div class="min-w-0">
-                <p class="text-xs font-bold tracking-widest uppercase text-[#4a7c59]">Manajemen Assessment / Detail</p>
-                <h1 class="text-xl sm:text-2xl font-bold text-[#2c4a3e] mt-1 break-words">{{ $assessment->nama_assessment }}</h1>
-                <p class="text-sm text-gray-500 mt-2">Lihat informasi, komposisi soal, dan peserta assessment.</p>
-                <span class="inline-flex mt-3 px-3 py-1 rounded-full text-xs font-semibold {{ $assessment->status === 'aktif' ? 'bg-green-100 text-green-700' : ($assessment->status === 'draft' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-700') }}">
-                    {{ $assessment->status === 'draft' ? 'Tidak Aktif' : ucfirst(str_replace('_', ' ', $assessment->status)) }}
-                </span>
+
+                <h1 class="text-2xl font-bold text-[#304c3f]">
+                    Detail Assessment
+                </h1>
+
+                <p class="mt-2 text-sm text-gray-500">
+                    Informasi assessment, konfigurasi soal,
+                    dan peserta ujian karyawan.
+                </p>
+
             </div>
+
+            {{-- TOMBOL KEMBALI --}}
+            <a
+                href="{{ route('hrd.assessment.index') }}"
+                class="inline-flex h-12 shrink-0
+                       items-center justify-center
+                       self-start rounded-lg
+                       border border-[#bfcbbf]
+                       bg-[#f4f6f3] px-7
+                       text-sm font-semibold text-[#304c3f]
+                       transition-colors duration-200
+                       hover:border-[#4c7b58]
+                       hover:bg-[#4c7b58]
+                       hover:text-white"
+            >
+                Kembali
+            </a>
+
         </div>
+
+        <div class="mt-6 border-t border-[#e3e8e3]"></div>
+
+
+        {{-- NAMA ASSESSMENT --}}
+        <div class="mt-6 flex flex-col gap-4
+                    sm:flex-row sm:items-center
+                    sm:justify-between">
+
+            <div class="min-w-0">
+
+                <p class="text-xs font-bold uppercase
+                          tracking-wide text-[#4c7b58]">
+                    Manajemen Assessment / Detail
+                </p>
+
+                <h2 class="mt-2 break-words text-xl
+                           font-bold text-[#304c3f]">
+                    {{ $assessment->nama_assessment }}
+                </h2>
+
+                <div class="mt-3">
+
+                    @if ($assessment->status === 'aktif')
+
+                        <span class="inline-flex items-center
+                                     justify-center rounded-lg
+                                     bg-[#4c7b58] px-4 py-2
+                                     text-xs font-semibold text-white">
+                            Aktif
+                        </span>
+
+                    @elseif ($assessment->status === 'draft')
+
+                        <span class="inline-flex items-center
+                                     justify-center rounded-lg
+                                     border border-[#dfe5df]
+                                     bg-[#f4f6f3] px-4 py-2
+                                     text-xs font-semibold
+                                     text-[#304c3f]">
+                            Tidak Aktif
+                        </span>
+
+                    @elseif ($assessment->status === 'selesai')
+
+                        <span class="inline-flex items-center
+                                     justify-center rounded-lg
+                                     bg-[#e8eee9] px-4 py-2
+                                     text-xs font-semibold
+                                     text-[#304c3f]">
+                            Selesai
+                        </span>
+
+                    @else
+
+                        <span class="inline-flex items-center
+                                     justify-center rounded-lg
+                                     border border-red-200
+                                     bg-red-50 px-4 py-2
+                                     text-xs font-semibold
+                                     text-red-700">
+                            {{ $statusAssessment }}
+                        </span>
+
+                    @endif
+
+                </div>
+
+            </div>
+
+
+            {{-- TOMBOL EDIT --}}
+            <a
+                href="{{ route('hrd.assessment.edit', $assessment) }}"
+                class="inline-flex h-11 items-center
+                       justify-center self-start
+                       rounded-lg border border-[#e3b535]
+                       bg-[#e3b535] px-5
+                       text-sm font-semibold text-gray-900
+                       transition-colors duration-200
+                       hover:border-[#c99b25]
+                       hover:bg-[#c99b25]"
+            >
+                Edit Assessment
+            </a>
+
+        </div>
+
     </section>
 
-    {{-- Informasi utama --}}
-    <section class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-        <div class="px-6 py-5 border-b border-gray-100 flex items-center gap-3">
-            <span class="w-1 h-7 bg-[#4a7c59] rounded-full"></span>
-            <div><h2 class="text-lg font-bold text-[#2c4a3e]">Informasi Assessment</h2><p class="text-xs text-gray-500 mt-0.5">Ringkasan pengaturan ujian</p></div>
+
+    {{-- ============================================= --}}
+    {{-- INFORMASI ASSESSMENT --}}
+    {{-- ============================================= --}}
+
+    <section class="w-full min-w-0 rounded-xl
+                    border border-[#e0e5df] bg-white p-5">
+
+        {{-- JUDUL SECTION --}}
+        <div class="mb-5 overflow-hidden rounded-lg
+                    bg-[#f4f6f3]">
+
+            <div class="rounded-l-md border-l-[5px]
+                        border-[#4c7b58] px-5 py-3">
+
+                <h2 class="text-base font-bold text-[#304c3f]">
+                    Informasi Assessment
+                </h2>
+
+            </div>
+
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5 p-6">
+
+
+        {{-- DATA ASSESSMENT --}}
+        <div class="grid grid-cols-1 gap-x-8
+                    lg:grid-cols-2">
+
             @foreach ([
                 ['Departemen', $assessment->departemen?->nama_departemen ?? '-'],
                 ['Jabatan', $assessment->jabatan?->nama_jabatan ?? '-'],
@@ -46,110 +200,629 @@
                 ['Tanggal Mulai', $assessment->tanggal_mulai?->format('d M Y H:i') ?? '-'],
                 ['Tanggal Selesai', $assessment->tanggal_selesai?->format('d M Y H:i') ?? '-'],
             ] as [$label, $value])
-                <div class="bg-[#f8faf8] border border-[#edf1ed] rounded-xl p-4">
-                    <p class="text-xs font-semibold text-gray-500">{{ $label }}</p>
-                    <p class="font-bold text-gray-800 mt-2 break-words">{{ $value }}</p>
+
+                <div class="flex flex-col gap-1
+                            border-b border-[#e8ece8]
+                            py-4 sm:flex-row sm:items-start">
+
+                    <p class="w-full shrink-0 text-sm
+                              font-medium text-gray-500
+                              sm:w-40">
+                        {{ $label }}
+                    </p>
+
+                    <p class="min-w-0 flex-1 break-words
+                              text-sm font-semibold text-gray-800">
+                        {{ $value }}
+                    </p>
+
                 </div>
+
             @endforeach
-            <div class="sm:col-span-2 lg:col-span-3 bg-[#f8faf8] border border-[#edf1ed] rounded-xl p-4">
-                <p class="text-xs font-semibold text-gray-500">File Bank Soal</p>
-                <p class="font-bold text-gray-800 mt-2 break-words">{{ $assessment->soalUpload?->nama_file_tampilan ?? '-' }}</p>
-                <p class="text-xs text-gray-500 mt-1">Kumpulan soal: Level 1 sampai Level {{ $assessment->jabatan?->level_jabatan ?? '-' }}</p>
-            </div>
-        </div>
-    </section>
 
-    {{-- Konfigurasi soal --}}
-    @php
-        $labelProsedur = [
-            'pengoperasian_jabatan' => 'Prosedur Pengoperasian Jabatan',
-            'keselamatan_kerja' => 'Prosedur Pengoperasian Keselamatan',
-            'peraturan_perusahaan' => 'Peraturan Perusahaan',
-        ];
-        $labelTipeSoal = [
-            'pilihan_ganda' => 'Pilihan Ganda / Pilihan Tunggal',
-            'multi_jawaban' => 'Multi Jawaban',
-            'benar_salah' => 'Benar / Salah',
-        ];
-    @endphp
-    <section class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-        <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between gap-3 flex-wrap">
-            <div class="flex items-center gap-3"><span class="w-1 h-7 bg-[#4a7c59] rounded-full"></span><div><h2 class="text-lg font-bold text-[#2c4a3e]">Konfigurasi Jumlah Soal</h2><p class="text-xs text-gray-500 mt-0.5">Pembagian berdasarkan level, prosedur, dan tipe soal</p></div></div>
-            <span class="text-xs font-semibold text-[#2c4a3e] bg-[#e8f1ea] rounded-full px-3 py-1.5">{{ $assessment->konfigurasiSoals->sum('jumlah_soal') }} soal dikonfigurasi</span>
         </div>
-        <div class="p-5 sm:p-6"><div class="border border-gray-200 rounded-xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full min-w-[650px] text-sm">
-            <thead class="bg-[#e8f1ea] text-[#2c4a3e]"><tr><th class="px-4 py-3.5 text-left font-bold">Level / SOP</th><th class="px-4 py-3.5 text-left font-bold">Prosedur</th><th class="px-4 py-3.5 text-left font-bold">Tipe Soal</th><th class="px-4 py-3.5 text-right font-bold">Jumlah</th></tr></thead>
-            <tbody class="divide-y divide-gray-100">
-                @forelse ($assessment->konfigurasiSoals as $konfigurasi)
-                    <tr class="hover:bg-[#f7faf8]"><td class="px-4 py-4 text-gray-700">{{ $konfigurasi->level_soal ? 'Level '.$konfigurasi->level_soal : 'Gabungan (data lama)' }}</td><td class="px-4 py-4 text-gray-700">{{ $labelProsedur[$konfigurasi->tipe_prosedur] ?? $konfigurasi->tipe_prosedur }}</td><td class="px-4 py-4 text-gray-700">{{ $labelTipeSoal[$konfigurasi->tipe_soal] ?? $konfigurasi->tipe_soal }}</td><td class="px-4 py-4 text-right font-bold text-[#2c4a3e]">{{ $konfigurasi->jumlah_soal }}</td></tr>
-                @empty
-                    <tr><td colspan="4" class="px-4 py-10 text-center text-gray-500">Tidak ada konfigurasi soal.</td></tr>
-                @endforelse
-            </tbody>
-        </table></div></div></div>
-    </section>
 
-    {{-- Daftar soal --}}
-    <section class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-        <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between gap-3 flex-wrap">
-            <div class="flex items-center gap-3"><span class="w-1 h-7 bg-[#4a7c59] rounded-full"></span><div><h2 class="text-lg font-bold text-[#2c4a3e]">Soal Assessment</h2><p class="text-xs text-gray-500 mt-0.5">Daftar pertanyaan yang terhubung ke assessment</p></div></div>
-            <span class="text-xs font-semibold bg-[#e8f1ea] text-[#2c4a3e] px-3 py-1.5 rounded-full">{{ $assessment->soals->count() }} soal</span>
-        </div>
-        <div class="p-5 sm:p-6 space-y-3">
-            @forelse ($assessment->soals as $index => $soal)
-                <div class="flex items-start gap-4 rounded-xl border border-gray-200 bg-white p-4 hover:border-[#b7cdbb] transition-colors">
-                    <span class="w-9 h-9 flex items-center justify-center shrink-0 rounded-lg bg-[#e8f1ea] text-[#2c4a3e] text-sm font-bold">{{ $index + 1 }}</span>
-                    <div class="min-w-0"><p class="font-semibold text-sm text-gray-800 break-words">{{ $soal->pertanyaan }}</p><div class="flex flex-wrap items-center gap-2 mt-2"><span class="text-xs font-medium text-[#4a7c59] bg-[#f1f6f2] px-2.5 py-1 rounded-md">{{ $labelTipeSoal[$soal->tipe_soal] ?? ucwords(str_replace('_', ' ', $soal->tipe_soal)) }}</span>@if ($soal->nama_prosedur)<span class="text-xs text-gray-500">{{ $soal->nama_prosedur }}</span>@endif</div></div>
+
+        {{-- FILE BANK SOAL --}}
+        <div class="mt-2 border-b border-[#e8ece8]
+                    py-4">
+
+            <div class="flex flex-col gap-1
+                        sm:flex-row sm:items-start">
+
+                <p class="w-full shrink-0 text-sm
+                          font-medium text-gray-500
+                          sm:w-40">
+                    File Bank Soal
+                </p>
+
+                <div class="min-w-0 flex-1">
+
+                    <p class="break-words text-sm
+                              font-semibold text-gray-800">
+                        {{ $assessment->soalUpload?->nama_file_tampilan ?? '-' }}
+                    </p>
+
+                    <p class="mt-1 text-xs text-gray-500">
+                        Kumpulan soal:
+                        Level 1 sampai Level
+                        {{ $assessment->jabatan?->level_jabatan ?? '-' }}
+                    </p>
+
                 </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    {{-- ============================================= --}}
+    {{-- KONFIGURASI JUMLAH SOAL --}}
+    {{-- ============================================= --}}
+
+    <section class="w-full min-w-0 overflow-hidden
+                    rounded-xl border border-[#e0e5df]
+                    bg-white">
+
+        <div class="p-5 pb-4">
+
+            <div class="mb-3 overflow-hidden rounded-lg
+                        bg-[#f4f6f3]">
+
+                <div class="rounded-l-md border-l-[5px]
+                            border-[#4c7b58] px-5 py-3">
+
+                    <h2 class="text-base font-bold text-[#304c3f]">
+                        Konfigurasi Jumlah Soal
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="flex flex-col gap-3
+                        sm:flex-row sm:items-center
+                        sm:justify-between">
+
+                <p class="text-sm text-gray-500">
+                    Pembagian soal berdasarkan level,
+                    prosedur, dan tipe soal.
+                </p>
+
+                <span class="self-start rounded-md
+                             bg-[#e8eee9] px-3 py-1.5
+                             text-xs font-semibold text-[#304c3f]">
+                    {{ $assessment->konfigurasiSoals->sum('jumlah_soal') }}
+                    Soal
+                </span>
+
+            </div>
+
+        </div>
+
+
+        {{-- TABEL KONFIGURASI --}}
+        <div class="w-full min-w-0 overflow-x-auto">
+
+            <table class="w-full min-w-[650px]
+                          border-collapse text-sm">
+
+                <thead class="bg-[#f4f6f3]">
+
+                    <tr class="text-xs uppercase
+                               tracking-wide text-[#304c3f]">
+
+                        <th class="px-4 py-4 text-left font-bold">
+                            Level / SOP
+                        </th>
+
+                        <th class="px-4 py-4 text-left font-bold">
+                            Prosedur
+                        </th>
+
+                        <th class="px-4 py-4 text-left font-bold">
+                            Tipe Soal
+                        </th>
+
+                        <th class="px-4 py-4 text-center font-bold">
+                            Jumlah
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody class="divide-y divide-[#e8ece8]">
+
+                    @forelse ($assessment->konfigurasiSoals as $konfigurasi)
+
+                        <tr class="transition-colors
+                                   hover:bg-[#fafbf9]">
+
+                            <td class="px-4 py-4 text-gray-700">
+
+                                {{ $konfigurasi->level_soal
+                                    ? 'Level ' . $konfigurasi->level_soal
+                                    : 'Gabungan (data lama)' }}
+
+                            </td>
+
+                            <td class="px-4 py-4 text-gray-700">
+
+                                {{ $labelProsedur[$konfigurasi->tipe_prosedur]
+                                    ?? $konfigurasi->tipe_prosedur }}
+
+                            </td>
+
+                            <td class="px-4 py-4 text-gray-700">
+
+                                {{ $labelTipeSoal[$konfigurasi->tipe_soal]
+                                    ?? $konfigurasi->tipe_soal }}
+
+                            </td>
+
+                            <td class="px-4 py-4 text-center
+                                       font-bold text-[#304c3f]">
+
+                                {{ $konfigurasi->jumlah_soal }}
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="4"
+                                class="px-6 py-12 text-center
+                                       text-sm text-gray-500">
+
+                                Tidak ada konfigurasi soal.
+
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    {{-- ============================================= --}}
+    {{-- SOAL ASSESSMENT --}}
+    {{-- ============================================= --}}
+
+    <section class="w-full min-w-0 overflow-hidden
+                    rounded-xl border border-[#e0e5df]
+                    bg-white">
+
+        <div class="p-5 pb-4">
+
+            <div class="mb-3 overflow-hidden rounded-lg
+                        bg-[#f4f6f3]">
+
+                <div class="rounded-l-md border-l-[5px]
+                            border-[#4c7b58] px-5 py-3">
+
+                    <h2 class="text-base font-bold text-[#304c3f]">
+                        Soal Assessment
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="flex flex-col gap-3
+                        sm:flex-row sm:items-center
+                        sm:justify-between">
+
+                <p class="text-sm text-gray-500">
+                    Daftar pertanyaan yang terhubung
+                    ke assessment ini.
+                </p>
+
+                <span class="self-start rounded-md
+                             bg-[#e8eee9] px-3 py-1.5
+                             text-xs font-semibold text-[#304c3f]">
+
+                    {{ $assessment->soals->count() }} Soal
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="divide-y divide-[#e8ece8]">
+
+            @forelse ($assessment->soals as $index => $soal)
+
+                <div class="px-5 py-4 transition-colors
+                            hover:bg-[#fafbf9]">
+
+                    <div class="flex items-start gap-3">
+
+                        {{-- NOMOR TANPA IKON DAN KOTAK --}}
+                        <span class="min-w-[28px] pt-0.5
+                                     text-sm font-bold text-[#304c3f]">
+                            {{ $index + 1 }}.
+                        </span>
+
+                        <div class="min-w-0 flex-1">
+
+                            <p class="break-words text-sm
+                                      font-semibold leading-6
+                                      text-gray-800">
+                                {{ $soal->pertanyaan }}
+                            </p>
+
+                            <div class="mt-3 flex flex-wrap
+                                        items-center gap-2">
+
+                                <span class="rounded-md
+                                             bg-[#edf3ee] px-3 py-1
+                                             text-xs font-semibold
+                                             text-[#304c3f]">
+
+                                    {{ $labelTipeSoal[$soal->tipe_soal]
+                                        ?? ucwords(str_replace(
+                                            '_',
+                                            ' ',
+                                            $soal->tipe_soal
+                                        )) }}
+
+                                </span>
+
+                                @if ($soal->nama_prosedur)
+
+                                    <span class="text-xs text-gray-500">
+                                        {{ $soal->nama_prosedur }}
+                                    </span>
+
+                                @endif
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
             @empty
-                <div class="text-center py-10 text-sm text-gray-500">Belum ada soal assessment.</div>
+
+                <div class="px-6 py-12 text-center">
+
+                    <p class="text-sm font-semibold text-gray-600">
+                        Belum ada soal assessment.
+                    </p>
+
+                </div>
+
             @endforelse
+
         </div>
+
     </section>
 
-    {{-- Peserta --}}
-    <section class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-        <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between gap-3 flex-wrap">
-            <div class="flex items-center gap-3"><span class="w-1 h-7 bg-[#4a7c59] rounded-full"></span><div><h2 class="text-lg font-bold text-[#2c4a3e]">Peserta Assessment</h2><p class="text-xs text-gray-500 mt-0.5">Karyawan yang ditugaskan mengikuti ujian</p></div></div>
-            <span class="text-xs font-semibold bg-[#e8f1ea] text-[#2c4a3e] px-3 py-1.5 rounded-full">{{ $assessment->peserta->count() }} peserta</span>
+
+    {{-- ============================================= --}}
+    {{-- PESERTA ASSESSMENT --}}
+    {{-- ============================================= --}}
+
+    <section class="w-full min-w-0 overflow-hidden
+                    rounded-xl border border-[#e0e5df]
+                    bg-white">
+
+        <div class="p-5 pb-4">
+
+            <div class="mb-3 overflow-hidden rounded-lg
+                        bg-[#f4f6f3]">
+
+                <div class="rounded-l-md border-l-[5px]
+                            border-[#4c7b58] px-5 py-3">
+
+                    <h2 class="text-base font-bold text-[#304c3f]">
+                        Peserta Assessment
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="flex flex-col gap-3
+                        sm:flex-row sm:items-center
+                        sm:justify-between">
+
+                <p class="text-sm text-gray-500">
+                    Karyawan yang ditugaskan mengikuti ujian.
+                </p>
+
+                <span class="self-start rounded-md
+                             bg-[#e8eee9] px-3 py-1.5
+                             text-xs font-semibold text-[#304c3f]">
+
+                    {{ $assessment->peserta->count() }} Peserta
+
+                </span>
+
+            </div>
+
         </div>
-        <div class="p-5 sm:p-6"><div class="border border-gray-200 rounded-xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full min-w-[620px] text-sm">
-            <thead class="bg-[#e8f1ea] text-[#2c4a3e]"><tr><th class="px-4 py-3.5 text-left font-bold">No</th><th class="px-4 py-3.5 text-left font-bold">NIK</th><th class="px-4 py-3.5 text-left font-bold">Nama Karyawan</th><th class="px-4 py-3.5 text-left font-bold">Jabatan</th><th class="px-4 py-3.5 text-left font-bold">Status</th></tr></thead>
-            <tbody class="divide-y divide-gray-100">
-                @forelse ($assessment->peserta as $index => $peserta)
-                    <tr class="hover:bg-[#f7faf8]"><td class="px-4 py-4 text-gray-500">{{ $index + 1 }}</td><td class="px-4 py-4 text-gray-600">{{ $peserta->karyawan->nik }}</td><td class="px-4 py-4 font-semibold text-gray-800">{{ $peserta->karyawan->nama }}</td><td class="px-4 py-4 text-gray-600">{{ $peserta->karyawan->jabatan?->nama_jabatan ?? '-' }}</td><td class="px-4 py-4">
-                    @if ($peserta->status === 'ditugaskan')<span class="inline-flex rounded-lg bg-yellow-100 text-yellow-700 text-xs font-semibold px-3 py-1.5">Ditugaskan</span>
-                    @elseif ($peserta->status === 'sedang_mengerjakan')<span class="inline-flex rounded-lg bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1.5">Sedang Mengerjakan</span>
-                    @elseif ($peserta->status === 'selesai')<span class="inline-flex rounded-lg bg-green-100 text-green-700 text-xs font-semibold px-3 py-1.5">Selesai</span>
-                    @else <span class="inline-flex rounded-lg bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1.5">{{ ucwords(str_replace('_', ' ', $peserta->status)) }}</span>
-                    @endif
-                    </td></tr>
-                @empty
-                    <tr><td colspan="5" class="px-4 py-10 text-center text-gray-500">Belum ada peserta.</td></tr>
-                @endforelse
-            </tbody>
-        </table></div></div></div>
+
+
+        {{-- TABEL PESERTA --}}
+        <div class="w-full min-w-0 overflow-x-auto">
+
+            <table class="w-full min-w-[650px]
+                          border-collapse text-sm">
+
+                <thead class="bg-[#f4f6f3]">
+
+                    <tr class="text-xs uppercase
+                               tracking-wide text-[#304c3f]">
+
+                        <th class="px-4 py-4 text-left font-bold">
+                            No
+                        </th>
+
+                        <th class="px-4 py-4 text-left font-bold">
+                            NIK
+                        </th>
+
+                        <th class="px-4 py-4 text-left font-bold">
+                            Nama Karyawan
+                        </th>
+
+                        <th class="px-4 py-4 text-left font-bold">
+                            Jabatan
+                        </th>
+
+                        <th class="px-4 py-4 text-center font-bold">
+                            Status
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody class="divide-y divide-[#e8ece8]">
+
+                    @forelse ($assessment->peserta as $index => $peserta)
+
+                        <tr class="transition-colors
+                                   hover:bg-[#fafbf9]">
+
+                            <td class="px-4 py-4 text-gray-600">
+                                {{ $index + 1 }}
+                            </td>
+
+                            <td class="px-4 py-4 text-gray-700">
+                                {{ $peserta->karyawan?->nik ?? '-' }}
+                            </td>
+
+                            <td class="px-4 py-4
+                                       font-semibold text-gray-800">
+                                {{ $peserta->karyawan?->nama ?? '-' }}
+                            </td>
+
+                            <td class="px-4 py-4 text-gray-700">
+                                {{ $peserta->karyawan?->jabatan?->nama_jabatan ?? '-' }}
+                            </td>
+
+                            <td class="px-4 py-4 text-center">
+
+                                @if ($peserta->status === 'ditugaskan')
+
+                                    <span class="inline-flex items-center
+                                                 justify-center rounded-md
+                                                 border border-[#f2e3ab]
+                                                 bg-[#fff8e6] px-3 py-1.5
+                                                 text-xs font-semibold
+                                                 text-[#927018]">
+
+                                        Ditugaskan
+
+                                    </span>
+
+                                @elseif ($peserta->status === 'sedang_mengerjakan')
+
+                                    <span class="inline-flex items-center
+                                                 justify-center rounded-md
+                                                 border border-blue-200
+                                                 bg-blue-50 px-3 py-1.5
+                                                 text-xs font-semibold
+                                                 text-blue-700">
+
+                                        Sedang Mengerjakan
+
+                                    </span>
+
+                                @elseif ($peserta->status === 'selesai')
+
+                                    <span class="inline-flex items-center
+                                                 justify-center rounded-md
+                                                 bg-[#4c7b58]
+                                                 px-3 py-1.5
+                                                 text-xs font-semibold
+                                                 text-white">
+
+                                        Selesai
+
+                                    </span>
+
+                                @else
+
+                                    <span class="inline-flex items-center
+                                                 justify-center rounded-md
+                                                 bg-gray-100 px-3 py-1.5
+                                                 text-xs font-semibold
+                                                 text-gray-600">
+
+                                        {{ ucwords(str_replace(
+                                            '_',
+                                            ' ',
+                                            $peserta->status ?? '-'
+                                        )) }}
+
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="5"
+                                class="px-6 py-12 text-center
+                                       text-sm text-gray-500">
+
+                                Belum ada peserta.
+
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
     </section>
 
-    {{-- Penugasan ulang --}}
-    <section class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-        <div class="px-6 py-5 border-b border-gray-100 flex items-center gap-3"><span class="w-1 h-7 bg-[#4a7c59] rounded-full"></span><div><h2 class="text-lg font-bold text-[#2c4a3e]">Tugaskan Ulang Assessment</h2><p class="text-xs text-gray-500 mt-0.5">Berikan kesempatan ujian baru tanpa mengubah hasil sebelumnya</p></div></div>
-        <form action="{{ route('hrd.assessment.tugaskan-ulang', $assessment) }}" method="POST" class="p-6">
+
+    {{-- ============================================= --}}
+    {{-- TUGASKAN ULANG ASSESSMENT --}}
+    {{-- ============================================= --}}
+
+    <section class="w-full min-w-0 rounded-xl
+                    border border-[#e0e5df] bg-white p-5">
+
+        <div class="mb-3 overflow-hidden rounded-lg
+                    bg-[#f4f6f3]">
+
+            <div class="rounded-l-md border-l-[5px]
+                        border-[#4c7b58] px-5 py-3">
+
+                <h2 class="text-base font-bold text-[#304c3f]">
+                    Tugaskan Ulang Assessment
+                </h2>
+
+            </div>
+
+        </div>
+
+        <p class="mb-5 text-sm text-gray-500">
+            Berikan kesempatan ujian baru kepada karyawan
+            tanpa mengubah hasil assessment sebelumnya.
+        </p>
+
+
+        <form
+            action="{{ route('hrd.assessment.tugaskan-ulang', $assessment) }}"
+            method="POST"
+        >
+
             @csrf
-            <label for="karyawan_ids" class="block text-sm font-semibold text-gray-700 mb-2">Pilih Karyawan</label>
-            <select id="karyawan_ids" name="karyawan_ids[]" multiple required class="w-full min-h-[145px] rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-700 outline-none focus:border-[#4a7c59] focus:ring-2 focus:ring-green-100">
-                @foreach ($karyawans as $karyawan)
-                    <option value="{{ $karyawan->id }}" @selected(in_array($karyawan->id, old('karyawan_ids', [])))>{{ $karyawan->nama }} - {{ $karyawan->nik }}</option>
-                @endforeach
-            </select>
-            <p class="text-xs text-gray-500 mt-2">Tahan Ctrl (Windows) atau Command (Mac) untuk memilih beberapa karyawan.</p>
-            @error('karyawan_ids')<p class="text-xs text-red-600 mt-2">{{ $message }}</p>@enderror
-            @error('karyawan_ids.*')<p class="text-xs text-red-600 mt-2">{{ $message }}</p>@enderror
-            <button type="submit" onclick="return confirm('Yakin ingin menugaskan kembali assessment ini?')" class="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2c4a3e] hover:bg-[#4a7c59] px-5 py-3 text-white text-sm font-semibold transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-                Tugaskan Ulang
-            </button>
+
+            <div>
+
+                <label for="karyawan_ids"
+                       class="mb-2 block text-sm
+                              font-semibold text-[#304c3f]">
+                    Pilih Karyawan
+                </label>
+
+                <select
+                    id="karyawan_ids"
+                    name="karyawan_ids[]"
+                    multiple
+                    required
+                    class="block min-h-[145px] w-full
+                           rounded-lg border border-[#dfe5df]
+                           bg-white px-3 py-3 text-sm
+                           text-gray-700 outline-none
+                           transition-colors
+                           focus:border-[#4c7b58]
+                           focus:ring-2 focus:ring-[#dce8df]"
+                >
+
+                    @foreach ($karyawans as $karyawan)
+
+                        <option
+                            value="{{ $karyawan->id }}"
+                            @selected(in_array(
+                                $karyawan->id,
+                                old('karyawan_ids', [])
+                            ))
+                        >
+
+                            {{ $karyawan->nama }} -
+                            {{ $karyawan->nik }}
+
+                        </option>
+
+                    @endforeach
+
+                </select>
+
+                <p class="mt-2 text-xs text-gray-500">
+                    Tahan Ctrl (Windows) atau Command (Mac)
+                    untuk memilih beberapa karyawan.
+                </p>
+
+                @error('karyawan_ids')
+                    <p class="mt-2 text-xs text-red-600">
+                        {{ $message }}
+                    </p>
+                @enderror
+
+                @error('karyawan_ids.*')
+                    <p class="mt-2 text-xs text-red-600">
+                        {{ $message }}
+                    </p>
+                @enderror
+
+            </div>
+
+
+            <div class="mt-6 flex justify-end
+                        border-t border-[#e0e5df] pt-5">
+
+                <button
+                    type="submit"
+                    onclick="return confirm('Yakin ingin menugaskan kembali assessment ini?')"
+                    class="inline-flex h-11 items-center
+                           justify-center rounded-lg
+                           bg-[#4c7b58] px-6
+                           text-sm font-semibold text-white
+                           transition-colors duration-200
+                           hover:bg-[#3e6749]"
+                >
+                    Tugaskan Ulang
+                </button>
+
+            </div>
+
         </form>
+
     </section>
+
 </div>
+
 @endsection

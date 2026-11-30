@@ -6,631 +6,485 @@
 
 @section('content')
 
-<div class="w-full max-w-7xl mx-auto">
+<div class="w-full min-w-0 space-y-5">
 
-    {{-- HEADER HALAMAN --}}
-    <div class="flex flex-col sm:flex-row sm:items-center
-                sm:justify-between gap-4 mb-5">
-
+    {{-- HEADER --}}
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 class="text-2xl font-bold text-[#304c3f]">
                 Upload Bank Soal
             </h1>
 
-            <p class="text-sm text-gray-500 mt-1">
+            <p class="mt-1 text-sm text-gray-500">
                 Unggah file Excel bank soal berdasarkan departemen dan jabatan.
             </p>
         </div>
 
         <a href="{{ route('hrd.soal.index') }}"
-           class="inline-flex items-center justify-center gap-2
-                  px-4 py-2.5 rounded-lg bg-white
-                  border border-[#dfe5df] text-[#304c3f]
-                  hover:bg-[#f4f6f3] text-sm font-semibold
-                  transition-colors">
-
-            <svg class="w-4 h-4" fill="none"
-                 stroke="currentColor" stroke-width="2"
-                 viewBox="0 0 24 24">
-                <path d="M15 18l-6-6 6-6"/>
-            </svg>
-
+           class="inline-flex h-10 items-center justify-center
+                  rounded-lg border border-[#c9d4df] bg-white
+                  px-5 text-sm font-semibold text-[#304c3f]
+                  transition-colors duration-200
+                  hover:border-[#4c7b58] hover:bg-[#4c7b58]
+                  hover:text-white">
             Kembali ke Bank Soal
         </a>
-
     </div>
 
+
+    {{-- ======================================== --}}
     {{-- PILIH DEPARTEMEN --}}
+    {{-- ======================================== --}}
+
     @if (!$departemen)
 
-        <div class="bg-white border border-[#e0e5df]
-                    rounded-xl overflow-hidden">
+        <section class="overflow-hidden rounded-xl border
+                        border-[#e0e5df] bg-white p-5">
 
-            <div class="px-5 py-4 bg-[#f4f6f3]
-                        border-b border-[#e0e5df]">
+            <div class="mb-5 rounded-l-md rounded-r-lg
+                        border-l-[5px] border-[#4c7b58]
+                        bg-[#f4f6f3] px-5 py-3">
 
-                <h2 class="text-sm font-bold text-[#304c3f]">
+                <h2 class="text-base font-bold text-[#304c3f]">
                     Pilih Departemen
                 </h2>
-
-                <p class="text-xs text-gray-500 mt-1">
-                    Pilih departemen yang akan digunakan untuk mengunggah bank soal.
-                </p>
-
             </div>
 
-            <div class="p-5">
+            <p class="mb-5 text-sm text-gray-500">
+                Pilih departemen yang akan digunakan untuk mengunggah bank soal.
+            </p>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2
-                            xl:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 gap-4
+                        sm:grid-cols-2 xl:grid-cols-3">
 
-                    @forelse ($departemens as $folderDepartemen)
+                @forelse ($departemens as $folderDepartemen)
 
-                        <a href="{{ route('hrd.soal.upload', [
-                                'departemen_id' => $folderDepartemen->id
-                            ]) }}"
-                           class="group flex items-center gap-4
-                                  p-4 bg-white border border-[#e0e5df]
-                                  rounded-xl hover:border-[#4c7b58]
-                                  hover:bg-[#f8faf7]
-                                  transition-colors">
+                    <a href="{{ route('hrd.soal.upload', [
+                            'departemen_id' => $folderDepartemen->id
+                        ]) }}"
+                       class="group flex min-w-0 items-center
+                              justify-between gap-4 rounded-xl
+                              border border-[#e0e5df] bg-white
+                              p-5 transition-colors duration-200
+                              hover:border-[#4c7b58]
+                              hover:bg-[#f4f6f3]">
 
-                            <div class="w-12 h-12 flex-shrink-0
-                                        bg-[#edf3ee] rounded-lg
-                                        flex items-center justify-center
-                                        group-hover:bg-[#e2ebe4]">
+                        <div class="min-w-0">
+                            <h3 class="break-words text-sm
+                                       font-bold text-[#304c3f]">
+                                {{ $folderDepartemen->nama_departemen }}
+                            </h3>
 
-                                <svg class="w-6 h-6 text-[#4c7b58]"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     viewBox="0 0 24 24">
-
-                                    <path stroke-linecap="round"
-                                          stroke-linejoin="round"
-                                          d="M3 7a2 2 0 012-2h5l2 2h7
-                                             a2 2 0 012 2v10
-                                             a2 2 0 01-2 2H5
-                                             a2 2 0 01-2-2V7z"/>
-
-                                </svg>
-
-                            </div>
-
-                            <div class="flex-1 min-w-0">
-
-                                <h3 class="text-sm font-bold
-                                           text-[#304c3f] truncate">
-                                    {{ $folderDepartemen->nama_departemen }}
-                                </h3>
-
-                                <p class="text-xs text-gray-500 mt-1">
-                                    Buka folder departemen
-                                </p>
-
-                            </div>
-
-                            <svg class="w-4 h-4 text-gray-400
-                                        group-hover:text-[#4c7b58]"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="2"
-                                 viewBox="0 0 24 24">
-                                <path d="M9 18l6-6-6-6"/>
-                            </svg>
-
-                        </a>
-
-                    @empty
-
-                        <div class="sm:col-span-2 xl:col-span-3
-                                    text-center py-12">
-
-                            <div class="w-14 h-14 mx-auto
-                                        bg-[#f4f6f3] rounded-xl
-                                        flex items-center justify-center mb-3">
-
-                                <svg class="w-7 h-7 text-gray-400"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.5"
-                                     viewBox="0 0 24 24">
-                                    <path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
-                                </svg>
-
-                            </div>
-
-                            <p class="text-sm font-semibold text-gray-600">
-                                Belum ada departemen
+                            <p class="mt-2 text-xs text-gray-500">
+                                Pilih departemen
                             </p>
-
-                            <p class="text-xs text-gray-500 mt-1">
-                                Tambahkan departemen terlebih dahulu.
-                            </p>
-
                         </div>
 
-                    @endforelse
+                        <span class="shrink-0 rounded-lg border
+                                     border-[#dfe5df] bg-white
+                                     px-3 py-2 text-xs font-semibold
+                                     text-[#304c3f]
+                                     group-hover:border-[#4c7b58]
+                                     group-hover:bg-[#4c7b58]
+                                     group-hover:text-white">
+                            Pilih
+                        </span>
+                    </a>
 
-                </div>
+                @empty
+
+                    <div class="col-span-full rounded-lg border
+                                border-[#e0e5df] bg-[#fafbf9]
+                                px-5 py-10 text-center">
+
+                        <p class="text-sm font-semibold text-gray-700">
+                            Belum ada departemen.
+                        </p>
+
+                        <p class="mt-1 text-xs text-gray-500">
+                            Tambahkan departemen terlebih dahulu.
+                        </p>
+                    </div>
+
+                @endforelse
 
             </div>
 
-        </div>
+        </section>
 
     @else
 
+        {{-- ======================================== --}}
         {{-- DEPARTEMEN TERPILIH --}}
-        <div class="bg-white border border-[#e0e5df]
-                    rounded-xl mb-5 overflow-hidden">
+        {{-- ======================================== --}}
 
-            <div class="flex flex-col sm:flex-row
-                        sm:items-center sm:justify-between
-                        gap-3 px-5 py-4">
+        <section class="rounded-xl border border-[#e0e5df]
+                        bg-white p-5">
 
-                <div class="flex items-center gap-3">
+            <div class="flex flex-col gap-3
+                        sm:flex-row sm:items-center sm:justify-between">
 
-                    <div class="w-10 h-10 bg-[#edf3ee]
-                                rounded-lg flex items-center
-                                justify-center flex-shrink-0">
+                <div>
+                    <p class="text-xs font-semibold text-gray-500">
+                        Departemen Terpilih
+                    </p>
 
-                        <svg class="w-5 h-5 text-[#4c7b58]"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="1.8"
-                             viewBox="0 0 24 24">
-                            <path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
-                        </svg>
-
-                    </div>
-
-                    <div>
-                        <p class="text-xs text-gray-500">
-                            Departemen Terpilih
-                        </p>
-
-                        <h2 class="text-base font-bold text-[#304c3f]">
-                            {{ $departemen->nama_departemen }}
-                        </h2>
-                    </div>
-
+                    <h2 class="mt-1 text-lg font-bold text-[#304c3f]">
+                        {{ $departemen->nama_departemen }}
+                    </h2>
                 </div>
 
                 <a href="{{ route('hrd.soal.upload') }}"
-                   class="inline-flex items-center justify-center
-                          px-4 py-2 rounded-lg border
-                          border-[#dfe5df] text-[#304c3f]
-                          hover:bg-[#f4f6f3]
-                          text-xs font-semibold transition">
-
+                   class="inline-flex h-10 items-center
+                          justify-center rounded-lg border
+                          border-[#c9d4df] bg-white px-4
+                          text-sm font-semibold text-[#304c3f]
+                          transition-colors duration-200
+                          hover:border-[#4c7b58]
+                          hover:bg-[#4c7b58]
+                          hover:text-white">
                     Ganti Departemen
-
                 </a>
 
             </div>
+        </section>
 
-        </div>
 
+        {{-- ======================================== --}}
+        {{-- PESAN VALIDASI --}}
+        {{-- ======================================== --}}
 
-        {{-- VALIDASI --}}
         @if ($errors->any())
+            <div class="rounded-lg border border-red-200
+                        bg-red-50 p-4 text-sm text-red-700">
 
-            <div class="bg-red-50 border border-red-200
-                        rounded-lg px-5 py-4 mb-4">
-
-                <p class="text-sm font-bold text-red-700 mb-2">
-                    Terjadi kesalahan:
+                <p class="mb-2 font-bold">
+                    Periksa kembali data upload:
                 </p>
 
-                <ul class="list-disc list-inside space-y-1
-                           text-sm text-red-700">
-
+                <ul class="list-disc space-y-1 pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
-
                 </ul>
 
             </div>
-
         @endif
 
-
-        {{-- ERROR PER BARIS --}}
         @if (session('upload_errors'))
+            <div class="rounded-lg border border-red-200
+                        bg-red-50 p-4 text-sm text-red-700">
 
-            <div class="bg-amber-50 border border-amber-200
-                        rounded-lg px-5 py-4 mb-4">
-
-                <p class="text-sm font-bold text-amber-800 mb-2">
-                    Detail kesalahan pada file Excel:
+                <p class="mb-2 font-bold">
+                    Beberapa data Excel tidak berhasil diproses:
                 </p>
 
-                <ul class="list-disc list-inside space-y-1
-                           text-sm text-amber-800">
-
-                    @foreach (session('upload_errors') as $err)
-                        <li>{{ $err }}</li>
+                <ul class="list-disc space-y-1 pl-5">
+                    @foreach (session('upload_errors') as $error)
+                        <li>{{ is_array($error) ? implode(' - ', $error) : $error }}</li>
                     @endforeach
-
                 </ul>
-
             </div>
-
         @endif
 
 
-        {{-- FORM UPLOAD --}}
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        {{-- ======================================== --}}
+        {{-- FORM DAN PANDUAN --}}
+        {{-- ======================================== --}}
 
-            {{-- PANEL KIRI --}}
-            <div class="xl:col-span-2">
+        <div class="grid grid-cols-1 items-start gap-5
+                    xl:grid-cols-3">
 
-                <div class="bg-white border border-[#e0e5df]
-                            rounded-xl overflow-hidden">
+            {{-- FORM UPLOAD --}}
+            <section class="min-w-0 rounded-xl border
+                            border-[#e0e5df] bg-white p-5
+                            xl:col-span-2">
 
-                    <div class="px-5 py-4 bg-[#f4f6f3]
-                                border-b border-[#e0e5df]">
+                <div class="mb-5 rounded-l-md rounded-r-lg
+                            border-l-[5px] border-[#4c7b58]
+                            bg-[#f4f6f3] px-5 py-3">
 
-                        <h2 class="text-sm font-bold text-[#304c3f]">
-                            Form Upload Bank Soal
-                        </h2>
+                    <h2 class="text-base font-bold text-[#304c3f]">
+                        Form Upload Bank Soal
+                    </h2>
+                </div>
 
-                        <p class="text-xs text-gray-500 mt-1">
-                            Pilih jabatan tujuan dan unggah file Excel sesuai level.
-                        </p>
+                <p class="mb-5 text-sm text-gray-500">
+                    Pilih jabatan tujuan, lalu masukkan file Excel
+                    berdasarkan level yang diperlukan.
+                </p>
 
+                @if ($jabatans->isEmpty())
+
+                    <div class="rounded-lg border border-amber-200
+                                bg-amber-50 p-4 text-sm text-amber-800">
+                        Belum ada jabatan operasional level 1–5
+                        atau jabatan struktural yang valid.
                     </div>
 
-                    <div class="p-5">
+                @else
 
-                        @if ($jabatans->isEmpty())
+                    <form method="POST"
+                          action="{{ route('hrd.soal.upload.store') }}"
+                          enctype="multipart/form-data">
 
-                            <div class="bg-amber-50 border
-                                        border-amber-200 rounded-lg p-4
-                                        text-sm text-amber-800">
+                        @csrf
 
-                                Belum ada jabatan operasional level 1–5
-                                atau jabatan struktural yang valid
-                                untuk pilihan bank soal.
+                        <input type="hidden"
+                               name="departemen_id"
+                               value="{{ $departemen->id }}">
+
+                        {{-- PILIH JABATAN --}}
+                        <div class="mb-5">
+
+                            <label for="jabatan_id"
+                                   class="mb-2 block text-sm
+                                          font-semibold text-[#304c3f]">
+                                Jabatan Tujuan
+                                <span class="text-red-600">*</span>
+                            </label>
+
+                            <select id="jabatan_id"
+                                    name="jabatan_id"
+                                    required
+                                    class="block h-11 w-full rounded-lg
+                                           border border-[#dfe5df]
+                                           bg-white px-3 text-sm
+                                           text-gray-800 outline-none
+                                           focus:border-[#4c7b58]
+                                           focus:ring-2 focus:ring-[#dce8df]">
+
+                                <option value="">
+                                    -- Pilih Jabatan --
+                                </option>
+
+                                @foreach ($jabatans as $jabatan)
+
+                                    <option value="{{ $jabatan->id }}"
+                                        @selected(old('jabatan_id') == $jabatan->id)>
+
+                                        {{ $jabatan->nama_jabatan }}
+                                        {{ $jabatan->tipe_jabatan === 'struktural'
+                                            ? '(Jabatan Struktural)'
+                                            : '(Level '.$jabatan->level_jabatan.')' }}
+
+                                    </option>
+
+                                @endforeach
+
+                            </select>
+                        </div>
+
+
+                        {{-- FILE EXCEL --}}
+                        <div class="border-t border-[#e0e5df] pt-5">
+
+                            <h3 class="text-sm font-bold text-[#304c3f]">
+                                File Excel Bank Soal
+                            </h3>
+
+                            <p class="mb-4 mt-1 text-xs text-gray-500">
+                                Kolom upload akan muncul otomatis
+                                sesuai jabatan dan level yang dipilih.
+                            </p>
+
+                            <div id="file-level-container"
+                                 aria-live="polite"
+                                 class="space-y-3">
+                            </div>
+
+                            <div id="file-level-help"
+                                 class="mt-3 rounded-lg border
+                                        border-[#e0e5df] bg-[#f4f6f3]
+                                        px-4 py-3 text-xs leading-5
+                                        text-gray-600">
+
+                                Pilih jabatan tujuan untuk menampilkan
+                                file Excel yang harus diunggah.
 
                             </div>
 
-                        @else
-
-                            <form method="POST"
-                                  action="{{ route('hrd.soal.upload.store') }}"
-                                  enctype="multipart/form-data">
-
-                                @csrf
-
-                                <input type="hidden"
-                                       name="departemen_id"
-                                       value="{{ $departemen->id }}">
-
-                                {{-- JABATAN --}}
-                                <div class="mb-5">
-
-                                    <label for="jabatan_id"
-                                           class="block text-sm font-semibold
-                                                  text-[#304c3f] mb-2">
-
-                                        Jabatan Tujuan
-                                        <span class="text-red-600">*</span>
-
-                                    </label>
-
-                                    <select id="jabatan_id"
-                                            name="jabatan_id"
-                                            required
-                                            class="w-full rounded-lg
-                                                   border border-[#d4ddd5]
-                                                   bg-white px-3 py-3
-                                                   text-sm text-gray-700
-                                                   outline-none
-                                                   focus:border-[#4c7b58]
-                                                   focus:ring-2
-                                                   focus:ring-[#e0ebe2]">
-
-                                        <option value="">
-                                            -- Pilih Jabatan --
-                                        </option>
-
-                                        @foreach ($jabatans as $jabatan)
-
-                                            <option value="{{ $jabatan->id }}"
-                                                {{ old('jabatan_id') == $jabatan->id
-                                                    ? 'selected'
-                                                    : '' }}>
-
-                                                {{ $jabatan->nama_jabatan }}
-                                                {{ $jabatan->tipe_jabatan === 'struktural'
-                                                    ? '(Jabatan Struktural)'
-                                                    : '(Level '.$jabatan->level_jabatan.')' }}
-
-                                            </option>
-
-                                        @endforeach
-
-                                    </select>
-
-                                </div>
+                        </div>
 
 
-                                {{-- AREA FILE DINAMIS --}}
-                                <div class="border-t border-[#e0e5df] pt-5">
+                        {{-- TOMBOL AKSI --}}
+                        <div class="mt-6 flex flex-wrap
+                                    items-center justify-end gap-3
+                                    border-t border-[#e0e5df] pt-5">
 
-                                    <h3 class="text-sm font-bold text-[#304c3f] mb-1">
-                                        File Excel Bank Soal
-                                    </h3>
+                            <a href="{{ route('hrd.soal.index') }}"
+                               class="inline-flex h-11 min-w-[110px]
+                                      items-center justify-center
+                                      rounded-lg border border-red-300
+                                      bg-white px-5 text-sm font-semibold
+                                      text-red-700 transition-colors
+                                      duration-200 hover:border-red-700
+                                      hover:bg-red-700 hover:text-white">
+                                Batal
+                            </a>
 
-                                    <p class="text-xs text-gray-500 mb-4">
-                                        File yang diperlukan akan muncul setelah
-                                        memilih jabatan tujuan.
-                                    </p>
+                            <button id="submit-upload"
+                                    type="submit"
+                                    class="inline-flex h-11 min-w-[130px]
+                                           items-center justify-center
+                                           rounded-lg bg-[#4c7b58]
+                                           px-5 text-sm font-semibold
+                                           text-white transition-colors
+                                           duration-200 hover:bg-[#3e6749]
+                                           disabled:cursor-not-allowed
+                                           disabled:bg-gray-300">
+                                Upload Soal
+                            </button>
 
-                                    <div id="file-level-container"
-                                         aria-live="polite"
-                                         class="space-y-3"></div>
+                        </div>
 
-                                    <div id="file-level-help"
-                                         class="rounded-lg bg-[#f4f6f3]
-                                                border border-[#e0e5df]
-                                                px-4 py-3 text-xs
-                                                text-gray-600 mt-3">
+                    </form>
 
-                                        Pilih jabatan tujuan untuk
-                                        menampilkan file yang harus diupload.
+                @endif
 
-                                    </div>
-
-                                </div>
+            </section>
 
 
-                                {{-- ACTION --}}
-                                <div class="flex flex-wrap items-center
-                                            justify-end gap-3
-                                            border-t border-[#e0e5df]
-                                            pt-5 mt-5">
+            {{-- ======================================== --}}
+            {{-- PANDUAN FORMAT EXCEL --}}
+            {{-- ======================================== --}}
 
-                                    <a href="{{ route('hrd.soal.index') }}"
-                                        class="inline-flex items-center justify-center
-                                                px-5 py-2.5 rounded-lg
-                                                bg-white border border-red-300
-                                                text-red-600 hover:bg-red-50
-                                                hover:border-red-400
-                                                text-sm font-semibold transition-colors">
-                                            Batal
-                                    </a>
+            <aside class="min-w-0 rounded-xl border
+                          border-[#e0e5df] bg-white p-5">
 
-                                    <button id="submit-upload"
-                                            type="submit"
-                                            class="inline-flex items-center
-                                                   justify-center gap-2
-                                                   px-5 py-2.5
-                                                   bg-[#4c7b58]
-                                                   hover:bg-[#3e6749]
-                                                   disabled:bg-gray-300
-                                                   disabled:cursor-not-allowed
-                                                   text-white rounded-lg
-                                                   text-sm font-semibold
-                                                   transition-colors">
+                <div class="mb-5 rounded-l-md rounded-r-lg
+                            border-l-[5px] border-[#4c7b58]
+                            bg-[#f4f6f3] px-5 py-3">
 
-                                        <svg class="w-4 h-4"
-                                             fill="none"
-                                             stroke="currentColor"
-                                             stroke-width="2"
-                                             viewBox="0 0 24 24">
-                                            <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v4h16v-4"/>
-                                        </svg>
+                    <h2 class="text-base font-bold text-[#304c3f]">
+                        Panduan Format Excel
+                    </h2>
+                </div>
 
-                                        Upload Soal
+                <p class="mb-5 text-xs leading-5 text-gray-500">
+                    Pastikan struktur dan isi Excel sudah sesuai
+                    sebelum melakukan upload.
+                </p>
 
-                                    </button>
+                {{-- KOLOM --}}
+                <div class="mb-5">
+                    <h3 class="mb-2 text-xs font-bold
+                               uppercase tracking-wide text-[#304c3f]">
+                        Kolom Excel
+                    </h3>
 
-                                </div>
+                    <div class="rounded-lg border border-[#e0e5df]
+                                bg-[#fafbf9] p-3">
 
-                            </form>
+                        <p class="break-words text-xs
+                                  leading-6 text-gray-700">
+                            nomor · prosedur pengoperasian ·
+                            nilai point · pertanyaan ·
+                            a · b · c · d · e · jawaban benar
+                        </p>
+                    </div>
+                </div>
 
-                        @endif
+                {{-- KETENTUAN --}}
+                <div class="mb-5">
+                    <h3 class="mb-3 text-xs font-bold
+                               uppercase tracking-wide text-[#304c3f]">
+                        Ketentuan Jawaban
+                    </h3>
+
+                    <ul class="list-disc space-y-2 pl-5
+                               text-xs leading-5 text-gray-600">
+                        <li>
+                            <strong>Pilihan Ganda:</strong>
+                            satu huruf, contoh A.
+                        </li>
+                        <li>
+                            <strong>Multi Jawaban:</strong>
+                            beberapa huruf, contoh AB, ACD, ABDE.
+                        </li>
+                        <li>
+                            <strong>Benar/Salah:</strong>
+                            1 untuk benar, 0 untuk salah.
+                        </li>
+                        <li>
+                            Kolom <strong>e</strong> bersifat opsional.
+                            Pilihan boleh A–D atau A–E.
+                        </li>
+                        <li>
+                            Kolom a–e tidak perlu diisi
+                            pada soal Benar/Salah.
+                        </li>
+                        <li>
+                            Nilai point berupa angka, misalnya 1 atau 0.5.
+                        </li>
+                        <li>
+                            Prosedur pengoperasian berupa teks nama prosedur.
+                        </li>
+                    </ul>
+                </div>
+
+                {{-- JUMLAH SOAL --}}
+                <div class="border-t border-[#e0e5df] pt-5">
+
+                    <h3 class="mb-3 text-xs font-bold
+                               uppercase tracking-wide text-[#304c3f]">
+                        SOP Jumlah Soal
+                    </h3>
+
+                    <div class="space-y-2">
+
+                        <div class="flex items-center justify-between
+                                    gap-3 rounded-lg bg-[#f4f6f3]
+                                    px-3 py-3">
+
+                            <span class="text-xs text-gray-600">
+                                Level 1
+                            </span>
+
+                            <span class="text-xs font-bold text-[#304c3f]">
+                                150 Soal
+                            </span>
+                        </div>
+
+                        <div class="flex items-center justify-between
+                                    gap-3 rounded-lg bg-[#f4f6f3]
+                                    px-3 py-3">
+
+                            <span class="text-xs text-gray-600">
+                                Level 2–5
+                            </span>
+
+                            <span class="text-xs font-bold text-[#304c3f]">
+                                50 Soal / Level
+                            </span>
+                        </div>
 
                     </div>
+                </div>
+
+                {{-- INFORMASI TAMBAHAN --}}
+                <div class="mt-5 border-t border-[#e0e5df] pt-5
+                            text-xs leading-6 text-gray-600">
+
+                    <p>
+                        Untuk jabatan operasional, unggah satu file
+                        Excel setiap level dari Level 1 sampai
+                        level jabatan tujuan.
+                    </p>
+
+                    <p class="mt-3">
+                        Untuk jabatan struktural, unggah satu file
+                        Excel khusus jabatan tersebut.
+                    </p>
+
+                    <p class="mt-3 font-semibold text-[#4c7b58]">
+                        Bank soal yang sudah diunggah sebelumnya
+                        tetap ditambahkan.
+                    </p>
 
                 </div>
 
-            </div>
-
-
-            {{-- PANEL KANAN: PANDUAN --}}
-            <div class="xl:col-span-1">
-
-                <div class="bg-white border border-[#e0e5df]
-                            rounded-xl overflow-hidden">
-
-                    <div class="px-5 py-4 bg-[#f4f6f3]
-                                border-b border-[#e0e5df]">
-
-                        <h2 class="text-sm font-bold text-[#304c3f]">
-                            Panduan Format Excel
-                        </h2>
-
-                        <p class="text-xs text-gray-500 mt-1">
-                            Ketentuan file sebelum diunggah.
-                        </p>
-
-                    </div>
-
-                    <div class="p-5 space-y-5">
-
-                        {{-- FORMAT KOLOM --}}
-                        <div>
-
-                            <h3 class="text-xs font-bold
-                                       uppercase tracking-wide
-                                       text-[#304c3f] mb-2">
-
-                                Kolom Excel
-
-                            </h3>
-
-                            <div class="bg-[#f8faf7]
-                                        border border-[#e0e5df]
-                                        rounded-lg p-3">
-
-                                <p class="text-xs text-gray-700 leading-6
-                                          break-words">
-
-                                    nomor · prosedur pengoperasian ·
-                                    nilai point · pertanyaan ·
-                                    a · b · c · d · e · jawaban benar
-
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        {{-- KETERANGAN --}}
-                        <div>
-
-                            <h3 class="text-xs font-bold
-                                       uppercase tracking-wide
-                                       text-[#304c3f] mb-3">
-
-                                Ketentuan Jawaban
-
-                            </h3>
-
-                            <ul class="space-y-3 text-xs
-                                       text-gray-600 leading-5">
-
-                                <li>
-                                    <strong class="text-gray-700">
-                                        Pilihan Ganda:
-                                    </strong>
-                                    satu huruf, misalnya A.
-                                </li>
-
-                                <li>
-                                    <strong class="text-gray-700">
-                                        Multi Jawaban:
-                                    </strong>
-                                    beberapa huruf, misalnya AB,
-                                    ACD, atau ABDE.
-                                </li>
-
-                                <li>
-                                    <strong class="text-gray-700">
-                                        Benar/Salah:
-                                    </strong>
-                                    gunakan 1 untuk benar,
-                                    0 untuk salah.
-                                </li>
-
-                                <li>
-                                    Kolom <strong>e</strong> opsional.
-                                    Pilihan dapat A–D atau A–E.
-                                </li>
-
-                                <li>
-                                    Kolom <strong>a–e</strong> tidak perlu
-                                    diisi untuk soal Benar/Salah.
-                                </li>
-
-                                <li>
-                                    <strong>Nilai point</strong>
-                                    berupa angka, misalnya
-                                    1 atau 0.5.
-                                </li>
-
-                                <li>
-                                    <strong>Prosedur pengoperasian</strong>
-                                    berupa teks nama prosedur.
-                                </li>
-
-                            </ul>
-
-                        </div>
-
-
-                        {{-- SOP --}}
-                        <div class="border-t border-[#e0e5df] pt-4">
-
-                            <h3 class="text-xs font-bold
-                                       uppercase tracking-wide
-                                       text-[#304c3f] mb-3">
-
-                                SOP Jumlah Soal
-
-                            </h3>
-
-                            <div class="space-y-2">
-
-                                <div class="flex items-center
-                                            justify-between gap-2
-                                            bg-[#f4f6f3] rounded-lg
-                                            px-3 py-2">
-
-                                    <span class="text-xs text-gray-600">
-                                        Level 1
-                                    </span>
-
-                                    <span class="text-xs font-bold
-                                                 text-[#304c3f]">
-                                        150 Soal
-                                    </span>
-
-                                </div>
-
-                                <div class="flex items-center
-                                            justify-between gap-2
-                                            bg-[#f4f6f3] rounded-lg
-                                            px-3 py-2">
-
-                                    <span class="text-xs text-gray-600">
-                                        Level 2–5
-                                    </span>
-
-                                    <span class="text-xs font-bold
-                                                 text-[#304c3f]">
-                                        50 Soal / Level
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        {{-- INFORMASI --}}
-                        <div class="border-t border-[#e0e5df] pt-4">
-
-                            <p class="text-xs text-gray-600 leading-5">
-                                Untuk jabatan operasional, unggah
-                                satu file Excel setiap level dari
-                                Level 1 hingga level tujuan.
-                            </p>
-
-                            <p class="text-xs text-gray-600 leading-5 mt-3">
-                                Untuk jabatan struktural, unggah
-                                satu file Excel khusus jabatan tersebut.
-                            </p>
-
-                            <p class="text-xs font-medium
-                                      text-[#4c7b58] mt-3">
-                                Bank soal yang telah diunggah
-                                sebelumnya tetap ditambahkan.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
+            </aside>
 
         </div>
 
@@ -639,10 +493,15 @@
 </div>
 
 
-{{-- JAVASCRIPT PEMILIHAN FILE --}}
+{{-- ======================================== --}}
+{{-- JAVASCRIPT UPLOAD FILE DINAMIS --}}
+{{-- ======================================== --}}
+
 @if ($departemen && $jabatans->isNotEmpty())
 
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+
     const bankJabatans = {{ \Illuminate\Support\Js::from($bankJabatans) }};
 
     const jabatanSelect = document.getElementById('jabatan_id');
@@ -651,29 +510,32 @@
     const submitUpload = document.getElementById('submit-upload');
 
     function renderFileLevels() {
+
         fileLevelContainer.replaceChildren();
         submitUpload.disabled = false;
 
         const jabatanTujuan = bankJabatans.find(
-            (jabatan) => String(jabatan.id) === jabatanSelect.value
+            jabatan => String(jabatan.id) === jabatanSelect.value
         );
 
         if (!jabatanTujuan) {
             fileLevelHelp.textContent =
-                'Pilih jabatan tujuan untuk menampilkan file yang harus diupload.';
+                'Pilih jabatan tujuan untuk menampilkan file yang harus diunggah.';
+
+            submitUpload.disabled = true;
             return;
         }
 
         const isStruktural = jabatanTujuan.tipe === 'struktural';
 
         fileLevelHelp.textContent = isStruktural
-            ? 'Upload satu file Excel khusus untuk jabatan struktural ini. File maksimal 5MB.'
-            : `Upload satu file Excel untuk setiap level 1 sampai ${jabatanTujuan.level}. Setiap file maksimal 5MB.`;
+            ? 'Unggah satu file Excel khusus jabatan struktural ini. Maksimal 5 MB.'
+            : `Unggah satu file Excel untuk setiap level 1 sampai ${jabatanTujuan.level}. Maksimal 5 MB per file.`;
 
         for (let level = 1; level <= jabatanTujuan.level; level++) {
 
             const jabatanLevelMatches = bankJabatans.filter(
-                (jabatan) =>
+                jabatan =>
                     jabatan.nama_dasar === jabatanTujuan.nama_dasar &&
                     jabatan.level === level
             );
@@ -681,11 +543,13 @@
             if (jabatanLevelMatches.length !== 1) {
 
                 const error = document.createElement('p');
+
                 error.className =
-                    'text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3';
+                    'rounded-lg border border-red-200 bg-red-50 ' +
+                    'p-3 text-sm text-red-700';
 
                 error.textContent =
-                    `Data jabatan untuk level ${level} tidak ditemukan atau tidak unik. Periksa data jabatan terlebih dahulu.`;
+                    `Data jabatan Level ${level} tidak ditemukan atau tidak unik. Periksa data jabatan.`;
 
                 fileLevelContainer.append(error);
                 submitUpload.disabled = true;
@@ -696,13 +560,14 @@
 
             const wrapper = document.createElement('div');
             wrapper.className =
-                'bg-[#fafbf9] border border-[#e0e5df] rounded-lg p-4';
+                'rounded-lg border border-[#e0e5df] ' +
+                'bg-[#fafbf9] p-4';
 
             const label = document.createElement('label');
-
             label.htmlFor = `file_excel_${level}`;
+
             label.className =
-                'block text-sm font-semibold text-[#304c3f] mb-2';
+                'mb-2 block text-sm font-semibold text-[#304c3f]';
 
             label.textContent = isStruktural
                 ? `File Excel Jabatan — ${jabatanLevel.nama}`
@@ -717,13 +582,12 @@
             input.required = true;
 
             input.className =
-                'block w-full text-sm text-gray-600 ' +
-                'file:mr-4 file:rounded-md file:border-0 ' +
+                'block w-full rounded-lg border border-[#dfe5df] ' +
+                'bg-white p-2 text-sm text-gray-700 ' +
+                'file:mr-3 file:rounded-md file:border-0 ' +
                 'file:bg-[#e8eee9] file:px-4 file:py-2 ' +
-                'file:text-xs file:font-semibold ' +
-                'file:text-[#304c3f] ' +
-                'hover:file:bg-[#dce8df] ' +
-                'cursor-pointer';
+                'file:text-xs file:font-semibold file:text-[#304c3f] ' +
+                'hover:file:bg-[#dce8df]';
 
             wrapper.append(label, input);
             fileLevelContainer.append(wrapper);
@@ -731,7 +595,9 @@
     }
 
     jabatanSelect.addEventListener('change', renderFileLevels);
+
     renderFileLevels();
+});
 </script>
 
 @endif

@@ -57,7 +57,12 @@
         'keselamatan_kerja' => 3,
     ];
 
-    // Urutkan soal berdasarkan tipe dan nomor.
+    /*
+    |--------------------------------------------------------------------------
+    | URUTAN SOAL
+    |--------------------------------------------------------------------------
+    */
+
     $soalTerurut = $soals
         ->sortBy(function ($soal) use ($normalisasiTipe, $urutanTipe) {
             $tipe = $normalisasiTipe($soal->tipe_soal);
@@ -70,7 +75,12 @@
         })
         ->values();
 
-    // Rekap kesalahan berdasarkan kategori dan tipe.
+    /*
+    |--------------------------------------------------------------------------
+    | REKAP KESALAHAN
+    |--------------------------------------------------------------------------
+    */
+
     $rekapKesalahan = [];
 
     foreach ($kategoriLabels as $kategori => $label) {
@@ -82,16 +92,23 @@
         }
     }
 
-    // Analisis poin pengetahuan.
+    /*
+    |--------------------------------------------------------------------------
+    | ANALISIS POIN PENGETAHUAN
+    |--------------------------------------------------------------------------
+    */
+
     $analisisPengetahuan = [];
 
     foreach ($kategoriNama as $kategori => $nama) {
+
         $soalKategori = $soals->where('tipe_prosedur', $kategori);
 
         $poinMaksimal = 0;
         $poinPeserta = 0;
 
         foreach ($soalKategori as $soal) {
+
             $bobot = $assessment->nilaiPointUntukSoal($soal);
 
             $poinMaksimal += $bobot;
@@ -125,6 +142,7 @@
 
             if (isset($rekapKesalahan[$kategori][$tipe])) {
                 $status = $benar ? 'benar' : 'salah';
+
                 $rekapKesalahan[$kategori][$tipe][$status]++;
             }
         }
@@ -139,10 +157,16 @@
         ];
     }
 
-    // Detail kesalahan jawaban.
+    /*
+    |--------------------------------------------------------------------------
+    | DETAIL KESALAHAN JAWABAN
+    |--------------------------------------------------------------------------
+    */
+
     $detailKesalahan = [];
 
     foreach ($soalTerurut as $soal) {
+
         $kategori = $soal->tipe_prosedur;
         $tipe = $normalisasiTipe($soal->tipe_soal);
 
@@ -177,9 +201,11 @@
         }
 
         $jawabanPeserta = $soal->pilihanJawabans
-            ->filter(fn ($pilihan) =>
-                in_array((string) $pilihan->id, $dipilih, true)
-            )
+            ->filter(fn ($pilihan) => in_array(
+                (string) $pilihan->id,
+                $dipilih,
+                true
+            ))
             ->map(fn ($pilihan) =>
                 $pilihan->kode . '. ' . $pilihan->teks_jawaban
             )
@@ -225,7 +251,11 @@
         ->values();
 @endphp
 
-{{-- CSS hanya untuk pengaturan printer --}}
+
+{{-- ================================================= --}}
+{{-- CSS KHUSUS PRINT --}}
+{{-- ================================================= --}}
+
 <style>
     @page {
         size: A4 portrait;
@@ -234,6 +264,7 @@
 
     @media print {
         #hrd-sidebar,
+        .sidebar,
         .topbar,
         .alert,
         .hasil-no-print {
@@ -243,8 +274,7 @@
         body,
         #hrd-app,
         #hrd-app .main,
-        #hrd-app .content,
-        .hasil-print-area {
+        #hrd-app .content {
             background: white !important;
             width: 100% !important;
             max-width: none !important;
@@ -257,15 +287,45 @@
         }
 
         .hasil-print-area {
-            border: none !important;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+            border: 0 !important;
             box-shadow: none !important;
         }
 
-        .hasil-print-area .grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        .hasil-print-header {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: flex-start !important;
+            justify-content: space-between !important;
+            gap: 16px !important;
         }
 
-        .hasil-print-area .grid > div {
+        .hasil-print-header > .hasil-info-utama {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }
+
+        .hasil-print-header > .hasil-info-kanan {
+            width: 160px !important;
+            min-width: 160px !important;
+            flex: 0 0 160px !important;
+        }
+
+        .hasil-info-kanan > .hasil-no-print {
+            display: none !important;
+        }
+
+        .hasil-print-grid {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 12px !important;
+        }
+
+        .hasil-print-grid > div {
             break-inside: avoid;
         }
 
@@ -276,145 +336,261 @@
     }
 </style>
 
-<div class="w-full min-w-0 space-y-4">
 
-    {{-- ======================================== --}}
-    {{-- TOMBOL DOWNLOAD DAN PRINT --}}
-    {{-- ======================================== --}}
+<div class="w-full min-w-0 space-y-5">
 
-    <div class="hasil-no-print flex flex-wrap justify-end gap-2">
+    {{-- ================================================= --}}
+    {{-- HEADER HALAMAN --}}
+    {{-- ================================================= --}}
 
-        <a
-            href="{{ route('hrd.hasil-assessment.pdf', $hasilAssessment) }}"
-            class="inline-flex h-10 items-center justify-center
-                   gap-2 rounded-lg bg-[#4c7b58]
-                   px-4 text-sm font-semibold text-white
-                   transition-colors hover:bg-[#3e6749]"
-        >
-            <svg class="h-4 w-4"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2"
-                 viewBox="0 0 24 24">
-                <path d="M12 3v12m-5-5 5 5 5-5"/>
-                <path d="M5 17v4h14v-4"/>
-            </svg>
+    <section class="hasil-no-print rounded-2xl
+                    border border-[#d9e2db]
+                    bg-white p-6 sm:p-8">
 
-            Download PDF
-        </a>
+        <div class="flex flex-col gap-4
+                    sm:flex-row sm:items-start
+                    sm:justify-between">
 
-        <button
-            type="button"
-            onclick="window.print()"
-            class="inline-flex h-10 items-center justify-center
-                   gap-2 rounded-lg border border-[#dfe5df]
-                   bg-white px-4 text-sm font-semibold
-                   text-[#304c3f] transition-colors
-                   hover:bg-[#f4f6f3]"
-        >
-            <svg class="h-4 w-4"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2"
-                 viewBox="0 0 24 24">
-                <path d="M6 9V3h12v6M6 18H4V9h16v9h-2M6 14h12v7H6z"/>
-            </svg>
-
-            Print Laporan
-        </button>
-
-    </div>
-
-
-    {{-- ======================================== --}}
-    {{-- LAPORAN UTAMA --}}
-    {{-- HANYA BAGIAN INI YANG DICETAK --}}
-    {{-- ======================================== --}}
-
-    <div class="hasil-print-area rounded-xl border
-                border-[#dfe5df] bg-white p-5 sm:p-6">
-
-        {{-- HEADER --}}
-        <div class="flex flex-col justify-between gap-4
-                    border-b border-[#e8ece8] pb-5
-                    md:flex-row md:items-center">
-
-            <div>
-
-                <p class="mb-1 text-xs font-semibold
-                          uppercase tracking-wide
-                          text-[#4c7b58]">
-                    Laporan Hasil Assessment
-                </p>
+            <div class="min-w-0">
 
                 <h1 class="text-2xl font-bold text-[#304c3f]">
-                    {{ $assessment->nama_assessment }}
+                    Detail Hasil Penilaian
                 </h1>
 
                 <p class="mt-2 text-sm text-gray-500">
-                    Tanggal Ujian:
-                    <span class="font-semibold text-gray-800">
-                        {{ $hasilAssessment->tanggal_ujian?->format('d M Y H:i') ?? '-' }}
-                    </span>
+                    Informasi nilai, analisis kesalahan,
+                    dan detail jawaban assessment karyawan.
                 </p>
 
             </div>
 
-            {{-- NILAI TES --}}
-            <div class="rounded-lg border px-5 py-3
-                {{ $isLulus
-                    ? 'border-[#d3e3d6] bg-[#f0f6f1]'
-                    : 'border-red-200 bg-red-50' }}">
+            {{-- KEMBALI KANAN ATAS --}}
+            <a
+                href="{{ route('hrd.hasil-assessment.index') }}"
+                class="inline-flex h-12 shrink-0
+                       items-center justify-center self-start
+                       rounded-lg border border-[#bfcbbf]
+                       bg-[#f4f6f3] px-7
+                       text-sm font-semibold text-[#304c3f]
+                       transition-colors duration-200
+                       hover:border-[#4c7b58]
+                       hover:bg-[#4c7b58]
+                       hover:text-white"
+            >
+                Kembali
+            </a>
 
-                <p class="text-xs font-bold uppercase
-                          tracking-wide text-gray-500">
-                    Nilai Tes
+        </div>
+
+        <div class="mt-6 border-t border-[#e3e8e3]"></div>
+
+    </section>
+
+
+    {{-- ================================================= --}}
+    {{-- LAPORAN HASIL ASSESSMENT --}}
+    {{-- DOWNLOAD DAN PRINT DI DALAM CARD --}}
+    {{-- ================================================= --}}
+
+    <section class="hasil-print-area rounded-xl
+                    border border-[#dfe5df]
+                    bg-white p-5 sm:p-6">
+
+        <div class="hasil-print-header flex flex-col
+                    gap-5 border-b border-[#e8ece8]
+                    pb-5 lg:flex-row lg:items-start
+                    lg:justify-between">
+
+            {{-- BAGIAN KIRI --}}
+            <div class="hasil-info-utama min-w-0 flex-1">
+
+                <p class="mb-2 text-xs font-semibold
+                          uppercase tracking-wide text-[#4c7b58]">
+                    Laporan Hasil Assessment
                 </p>
 
-                <p class="mt-1 text-3xl font-bold
+                <h2 class="break-words text-xl
+                           font-bold text-[#304c3f] sm:text-2xl">
+                    {{ $assessment->nama_assessment }}
+                </h2>
+
+                <div class="mt-4 space-y-2 text-sm text-gray-500">
+
+                    <p>
+                        Tanggal Ujian:
+                        <span class="font-semibold text-gray-800">
+                            {{ $hasilAssessment->tanggal_ujian?->format('d M Y H:i') ?? '-' }}
+                        </span>
+                    </p>
+
+                    <p>
+                        Jumlah Soal:
+                        <span class="font-semibold text-gray-800">
+                            {{ $soals->count() }}
+                        </span>
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            {{-- BAGIAN KANAN --}}
+            <div class="hasil-info-kanan w-full shrink-0
+                        space-y-3 sm:w-[224px]">
+
+                {{-- TOMBOL AKSI RINGKAS --}}
+                <div class="hasil-no-print flex flex-wrap
+                            items-center justify-end gap-2">
+
+                    
+                    {{-- DOWNLOAD PDF --}}
+                    <a
+                        href="{{ route('hrd.hasil-assessment.pdf', $hasilAssessment) }}"
+                        class="inline-flex h-9 items-center
+                               justify-center gap-1.5
+                               whitespace-nowrap rounded-lg
+                               border border-[#c9d4df]
+                               bg-white px-3 text-xs
+                               font-semibold text-[#304c3f]
+                               transition-colors duration-200
+                               hover:border-[#4c7b58]
+                               hover:bg-[#4c7b58]
+                               hover:text-white"
+                    >
+                        <svg
+                            class="h-3.5 w-3.5 shrink-0"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path d="M12 3v12"/>
+                            <path d="m7 10 5 5 5-5"/>
+                            <path d="M5 17v4h14v-4"/>
+                        </svg>
+
+                        Download PDF
+                    </a>
+
+
+                    {{-- PRINT LAPORAN --}}
+                    <button
+                        type="button"
+                        onclick="window.print()"
+                        class="inline-flex h-9 items-center
+                               justify-center gap-1.5
+                               whitespace-nowrap rounded-lg
+                               border border-[#c9d4df]
+                               bg-white px-3 text-xs
+                               font-semibold text-[#304c3f]
+                               transition-colors duration-200
+                               hover:border-[#4c7b58]
+                               hover:bg-[#4c7b58]
+                               hover:text-white"
+                    >
+                        <svg
+                            class="h-3.5 w-3.5 shrink-0"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path d="M6 9V3h12v6"/>
+                            <rect x="3" y="9"
+                                  width="18" height="10" rx="2"/>
+                            <path d="M6 15h12v6H6z"/>
+                            <path d="M17 12h.01"/>
+                        </svg>
+
+                        Print
+                    </button>
+
+                </div>
+
+
+                {{-- CARD NILAI TES --}}
+                <div class="rounded-lg border
                     {{ $isLulus
-                        ? 'text-[#4c7b58]'
-                        : 'text-red-700' }}">
-                    {{ number_format($hasilAssessment->nilai_akhir, 2) }}
-                </p>
+                        ? 'border-[#d3e3d6] bg-[#f0f6f1]'
+                        : 'border-red-200 bg-red-50' }}
+                    px-4 py-3">
 
-                <p class="mt-1 text-xs text-gray-500">
-                    Standar:
-                    {{ number_format($hasilAssessment->standar_nilai, 2) }}
-                </p>
+                    <p class="text-xs font-bold uppercase
+                              tracking-wide text-gray-500">
+                        Nilai Tes
+                    </p>
+
+                    <p class="mt-1 text-2xl font-bold
+                        {{ $isLulus
+                            ? 'text-[#4c7b58]'
+                            : 'text-red-700' }}">
+                        {{ number_format($hasilAssessment->nilai_akhir, 2) }}
+                    </p>
+
+                    <p class="mt-1.5 text-xs text-gray-500">
+                        Standar:
+                        <span class="font-semibold text-gray-700">
+                            {{ number_format($hasilAssessment->standar_nilai, 2) }}
+                        </span>
+                    </p>
+
+                    <p class="mt-1.5 text-xs font-semibold
+                        {{ $isLulus
+                            ? 'text-[#4c7b58]'
+                            : 'text-red-700' }}">
+                        {{ $isLulus ? 'Lulus' : 'Tidak Lulus' }}
+                    </p>
+
+                </div>
 
             </div>
 
         </div>
 
 
+        {{-- ======================================== --}}
         {{-- INFORMASI KARYAWAN DAN JABATAN --}}
-        <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        {{-- ======================================== --}}
+
+        <div class="hasil-print-grid mt-5 grid
+                    grid-cols-1 gap-4 md:grid-cols-2">
 
             {{-- INFORMASI KARYAWAN --}}
-            <section class="min-w-0 rounded-xl border
-                            border-[#dfe5df] bg-white p-4">
+            <div class="min-w-0 rounded-xl border
+                        border-[#dfe5df] bg-white p-4">
 
-                {{-- JUDUL SEPERTI REFERENSI PROFIL & AKUN --}}
-                <h2 class="mb-4 rounded-l-md rounded-r-lg
-                           border-l-[5px] border-[#4c7b58]
-                           bg-[#f4f6f3] px-5 py-3
-                           text-base font-bold text-[#304c3f]">
-                    Informasi Karyawan
-                </h2>
+                <div class="mb-4 overflow-hidden
+                            rounded-lg bg-[#f4f6f3]">
+
+                    <div class="rounded-l-md border-l-[5px]
+                                border-[#4c7b58] px-5 py-3">
+
+                        <h3 class="text-base font-bold text-[#304c3f]">
+                            Informasi Karyawan
+                        </h3>
+
+                    </div>
+
+                </div>
 
                 <div class="divide-y divide-[#e8ece8]">
 
                     <div class="grid grid-cols-5 gap-3 py-3">
 
                         <span class="col-span-2 text-sm
-                                     font-semibold text-gray-600">
+                                     font-medium text-gray-500">
                             Nama Karyawan
                         </span>
 
                         <span class="col-span-3 break-words
-                                     text-sm font-semibold
-                                     text-gray-900">
+                                     text-sm font-semibold text-gray-800">
                             {{ $karyawan->nama }}
                         </span>
 
@@ -423,13 +599,12 @@
                     <div class="grid grid-cols-5 gap-3 py-3">
 
                         <span class="col-span-2 text-sm
-                                     font-semibold text-gray-600">
+                                     font-medium text-gray-500">
                             NIK
                         </span>
 
                         <span class="col-span-3 break-words
-                                     text-sm font-semibold
-                                     text-gray-900">
+                                     text-sm font-semibold text-gray-800">
                             {{ $karyawan->nik }}
                         </span>
 
@@ -437,32 +612,38 @@
 
                 </div>
 
-            </section>
+            </div>
 
 
             {{-- INFORMASI JABATAN --}}
-            <section class="min-w-0 rounded-xl border
-                            border-[#dfe5df] bg-white p-4">
+            <div class="min-w-0 rounded-xl border
+                        border-[#dfe5df] bg-white p-4">
 
-                <h2 class="mb-4 rounded-l-md rounded-r-lg
-                           border-l-[5px] border-[#4c7b58]
-                           bg-[#f4f6f3] px-5 py-3
-                           text-base font-bold text-[#304c3f]">
-                    Informasi Jabatan
-                </h2>
+                <div class="mb-4 overflow-hidden
+                            rounded-lg bg-[#f4f6f3]">
+
+                    <div class="rounded-l-md border-l-[5px]
+                                border-[#4c7b58] px-5 py-3">
+
+                        <h3 class="text-base font-bold text-[#304c3f]">
+                            Informasi Jabatan
+                        </h3>
+
+                    </div>
+
+                </div>
 
                 <div class="divide-y divide-[#e8ece8]">
 
                     <div class="grid grid-cols-5 gap-3 py-3">
 
                         <span class="col-span-2 text-sm
-                                     font-semibold text-gray-600">
+                                     font-medium text-gray-500">
                             Jabatan Awal
                         </span>
 
                         <span class="col-span-3 break-words
-                                     text-sm font-semibold
-                                     text-gray-900">
+                                     text-sm font-semibold text-gray-800">
                             {{ $jabatanAwal }}
                         </span>
 
@@ -471,13 +652,12 @@
                     <div class="grid grid-cols-5 gap-3 py-3">
 
                         <span class="col-span-2 text-sm
-                                     font-semibold text-gray-600">
+                                     font-medium text-gray-500">
                             Jabatan Tujuan
                         </span>
 
                         <span class="col-span-3 break-words
-                                     text-sm font-semibold
-                                     text-gray-900">
+                                     text-sm font-semibold text-gray-800">
                             {{ $jabatanTujuan }}
                         </span>
 
@@ -485,33 +665,40 @@
 
                 </div>
 
-            </section>
+            </div>
 
         </div>
 
-    </div>
+    </section>
 
 
-    {{-- ======================================== --}}
-    {{-- ANALISIS KESALAHAN --}}
-    {{-- TIDAK IKUT PRINT --}}
-    {{-- ======================================== --}}
+    {{-- ================================================= --}}
+    {{-- ANALISIS KESALAHAN PER TIPE JAWABAN --}}
+    {{-- ================================================= --}}
 
-    <section class="hasil-no-print rounded-xl border
-                    border-[#dfe5df] bg-white p-5">
+    <section class="hasil-no-print rounded-xl
+                    border border-[#dfe5df] bg-white p-5">
 
-        <h2 class="rounded-l-md rounded-r-lg
-                   border-l-[5px] border-[#4c7b58]
-                   bg-[#f4f6f3] px-5 py-3
-                   text-base font-bold text-[#304c3f]">
-            Analisis Kesalahan per Tipe Jawaban
-        </h2>
+        <div class="mb-3 overflow-hidden
+                    rounded-lg bg-[#f4f6f3]">
 
-        <p class="mb-4 mt-3 text-sm text-gray-500">
-            Jumlah jawaban benar dan salah berdasarkan kategori PP, SOP, dan K3.
+            <div class="rounded-l-md border-l-[5px]
+                        border-[#4c7b58] px-5 py-3">
+
+                <h2 class="text-base font-bold text-[#304c3f]">
+                    Analisis Kesalahan per Tipe Jawaban
+                </h2>
+
+            </div>
+
+        </div>
+
+        <p class="mb-4 text-sm text-gray-500">
+            Jumlah jawaban benar dan salah berdasarkan kategori
+            PP, SOP, dan K3.
         </p>
 
-        <div class="w-full overflow-x-auto rounded-lg
+        <div class="overflow-x-auto rounded-lg
                     border border-[#e0e5df]">
 
             <table class="w-full min-w-[650px]
@@ -521,14 +708,16 @@
 
                     <tr>
 
-                        <th class="px-4 py-3 text-left font-bold">
+                        <th class="px-4 py-4 text-left font-bold">
                             Kategori
                         </th>
 
                         @foreach ($tipeLabels as $tipe => $label)
-                            <th class="px-4 py-3 text-center font-bold">
+
+                            <th class="px-4 py-4 text-center font-bold">
                                 {{ $label }}
                             </th>
+
                         @endforeach
 
                     </tr>
@@ -541,8 +730,7 @@
 
                         <tr class="hover:bg-[#fafbf9]">
 
-                            <td class="px-4 py-4
-                                       font-bold text-[#304c3f]">
+                            <td class="px-4 py-4 font-bold text-[#304c3f]">
                                 {{ $nama }}
                             </td>
 
@@ -554,15 +742,14 @@
 
                                 <td class="px-4 py-4 text-center">
 
-                                    <div class="flex flex-col items-center gap-1">
+                                    <div class="flex flex-col
+                                                items-center gap-1">
 
-                                        {{-- BENAR --}}
-                                        <span class="text-sm font-medium
-                                                     text-[#4c7b58]">
+                                        <span class="text-sm
+                                                     font-medium text-[#4c7b58]">
                                             {{ $rekap['benar'] }} Benar
                                         </span>
 
-                                        {{-- SALAH TANPA BACKGROUND --}}
                                         <span class="text-sm font-medium
                                             {{ $rekap['salah'] > 0
                                                 ? 'text-red-600'
@@ -589,25 +776,32 @@
     </section>
 
 
-    {{-- ======================================== --}}
+    {{-- ================================================= --}}
     {{-- ANALISIS POIN PENGETAHUAN --}}
-    {{-- ======================================== --}}
+    {{-- ================================================= --}}
 
-    <section class="hasil-no-print rounded-xl border
-                    border-[#dfe5df] bg-white p-5">
+    <section class="hasil-no-print rounded-xl
+                    border border-[#dfe5df] bg-white p-5">
 
-        <h2 class="rounded-l-md rounded-r-lg
-                   border-l-[5px] border-[#4c7b58]
-                   bg-[#f4f6f3] px-5 py-3
-                   text-base font-bold text-[#304c3f]">
-            Analisis Poin Pengetahuan
-        </h2>
+        <div class="mb-3 overflow-hidden
+                    rounded-lg bg-[#f4f6f3]">
 
-        <p class="mb-4 mt-3 text-sm text-gray-500">
+            <div class="rounded-l-md border-l-[5px]
+                        border-[#4c7b58] px-5 py-3">
+
+                <h2 class="text-base font-bold text-[#304c3f]">
+                    Analisis Poin Pengetahuan
+                </h2>
+
+            </div>
+
+        </div>
+
+        <p class="mb-4 text-sm text-gray-500">
             Rincian pencapaian poin berdasarkan kategori pengetahuan.
         </p>
 
-        <div class="w-full overflow-x-auto rounded-lg
+        <div class="overflow-x-auto rounded-lg
                     border border-[#e0e5df]">
 
             <table class="w-full min-w-[650px]
@@ -616,21 +810,23 @@
                 <thead class="bg-[#f4f6f3] text-[#304c3f]">
 
                     <tr>
-                        <th class="px-4 py-3 text-left font-bold">
+
+                        <th class="px-4 py-4 text-left font-bold">
                             Kategori Pengetahuan
                         </th>
 
-                        <th class="px-4 py-3 text-center font-bold">
+                        <th class="px-4 py-4 text-center font-bold">
                             Poin Maksimal
                         </th>
 
-                        <th class="px-4 py-3 text-center font-bold">
+                        <th class="px-4 py-4 text-center font-bold">
                             Poin Peserta
                         </th>
 
-                        <th class="px-4 py-3 text-center font-bold">
+                        <th class="px-4 py-4 text-center font-bold">
                             Persentase
                         </th>
+
                     </tr>
 
                 </thead>
@@ -672,58 +868,75 @@
     </section>
 
 
-    {{-- ======================================== --}}
+    {{-- ================================================= --}}
     {{-- DETAIL KESALAHAN JAWABAN --}}
-    {{-- ======================================== --}}
+    {{-- ================================================= --}}
 
-    <section class="hasil-no-print rounded-xl border
-                    border-[#dfe5df] bg-white p-5">
+    <section class="hasil-no-print rounded-xl
+                    border border-[#dfe5df] bg-white p-5">
 
-        <h2 class="rounded-l-md rounded-r-lg
-                   border-l-[5px] border-[#4c7b58]
-                   bg-[#f4f6f3] px-5 py-3
-                   text-base font-bold text-[#304c3f]">
-            Detail Kesalahan Jawaban
-        </h2>
+        <div class="mb-3 overflow-hidden
+                    rounded-lg bg-[#f4f6f3]">
 
-        <p class="mb-4 mt-3 text-sm text-gray-500">
-            Buka kategori untuk melihat soal yang dijawab salah.
+            <div class="rounded-l-md border-l-[5px]
+                        border-[#4c7b58] px-5 py-3">
+
+                <h2 class="text-base font-bold text-[#304c3f]">
+                    Detail Kesalahan Jawaban
+                </h2>
+
+            </div>
+
+        </div>
+
+        <p class="mb-4 text-sm text-gray-500">
+            Klik kategori untuk melihat soal yang dijawab salah.
         </p>
 
         <div class="space-y-3">
 
             @forelse ($detailKesalahan as $grup)
 
-                <details class="group overflow-hidden rounded-lg
-                                border border-[#e0e5df]">
+                <details class="group overflow-hidden
+                                rounded-lg border border-[#e0e5df]">
 
-                    <summary class="flex cursor-pointer
-                                    items-center justify-between gap-3
-                                    bg-[#fafbf9] px-4 py-3
-                                    hover:bg-[#f4f6f3]">
+                    <summary class="cursor-pointer list-none
+                                    bg-[#fafbf9] px-4 py-4
+                                    transition-colors
+                                    hover:bg-[#f4f6f3]
+                                    [&::-webkit-details-marker]:hidden">
 
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex flex-wrap items-center
+                                    justify-between gap-3">
 
-                            <span class="text-sm font-semibold
-                                         text-[#304c3f]">
-                                {{ $grup['nama'] }}
-                            </span>
+                            <div class="flex flex-wrap items-center gap-3">
 
-                            <span class="text-xs font-medium text-red-600">
-                                {{ count($grup['soal']) }} salah
+                                <span class="text-sm font-semibold
+                                             text-[#304c3f]">
+                                    {{ $grup['nama'] }}
+                                </span>
+
+                                <span class="text-xs font-medium
+                                             text-red-600">
+                                    {{ count($grup['soal']) }} Salah
+                                </span>
+
+                            </div>
+
+                            <span class="text-xs font-semibold
+                                         text-[#4c7b58]">
+
+                                <span class="group-open:hidden">
+                                    Lihat Detail
+                                </span>
+
+                                <span class="hidden group-open:inline">
+                                    Tutup Detail
+                                </span>
+
                             </span>
 
                         </div>
-
-                        <svg class="h-4 w-4 shrink-0 text-gray-500
-                                    transition-transform
-                                    group-open:rotate-180"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="2"
-                             viewBox="0 0 24 24">
-                            <path d="m6 9 6 6 6-6"/>
-                        </svg>
 
                     </summary>
 
@@ -739,12 +952,14 @@
                                     Soal Nomor {{ $item['nomor'] }}
                                 </p>
 
-                                <p class="mt-2 text-sm leading-6 text-gray-700">
+                                <p class="mt-2 text-sm
+                                          leading-6 text-gray-700">
                                     {{ $item['pertanyaan'] }}
                                 </p>
 
-                                <div class="mt-4 grid grid-cols-1
-                                            gap-3 md:grid-cols-2">
+                                <div class="mt-4 grid
+                                            grid-cols-1 gap-3
+                                            md:grid-cols-2">
 
                                     {{-- JAWABAN PESERTA --}}
                                     <div class="rounded-lg border
@@ -771,7 +986,6 @@
                                         @endforelse
 
                                     </div>
-
 
                                     {{-- JAWABAN BENAR --}}
                                     <div class="rounded-lg border
@@ -811,7 +1025,8 @@
 
             @empty
 
-                <div class="rounded-lg border border-[#d7e6d9]
+                <div class="rounded-lg border
+                            border-[#d7e6d9]
                             bg-[#f0f6f1] p-4">
 
                     <p class="text-sm text-[#304c3f]">
@@ -828,21 +1043,28 @@
     </section>
 
 
-    {{-- ======================================== --}}
+    {{-- ================================================= --}}
     {{-- DETAIL SELURUH JAWABAN --}}
-    {{-- ======================================== --}}
+    {{-- ================================================= --}}
 
-    <section class="hasil-no-print rounded-xl border
-                    border-[#dfe5df] bg-white p-5">
+    <section class="hasil-no-print rounded-xl
+                    border border-[#dfe5df] bg-white p-5">
 
-        <h2 class="rounded-l-md rounded-r-lg
-                   border-l-[5px] border-[#4c7b58]
-                   bg-[#f4f6f3] px-5 py-3
-                   text-base font-bold text-[#304c3f]">
-            Detail Jawaban
-        </h2>
+        <div class="mb-3 overflow-hidden
+                    rounded-lg bg-[#f4f6f3]">
 
-        <p class="mb-5 mt-3 text-sm text-gray-500">
+            <div class="rounded-l-md border-l-[5px]
+                        border-[#4c7b58] px-5 py-3">
+
+                <h2 class="text-base font-bold text-[#304c3f]">
+                    Detail Jawaban
+                </h2>
+
+            </div>
+
+        </div>
+
+        <p class="mb-5 text-sm text-gray-500">
             Seluruh soal dan jawaban peserta berdasarkan tipe soal.
         </p>
 
@@ -859,7 +1081,6 @@
 
                 <div class="mb-6 last:mb-0">
 
-                    {{-- SUBJUDUL TIPE SOAL --}}
                     <div class="mb-4 border-b
                                 border-[#e5e9e5] pb-3">
 
@@ -868,7 +1089,7 @@
                         </h3>
 
                         <p class="mt-1 text-xs text-gray-500">
-                            {{ $soalTipe->count() }} soal
+                            {{ $soalTipe->count() }} Soal
                         </p>
 
                     </div>
@@ -897,8 +1118,9 @@
                                     ->values()
                                     ->all();
 
-                                $jawabanBenar = count($pilihanDipilih) > 0
-                                    && $pilihanDipilih === $pilihanBenar;
+                                $jawabanBenar =
+                                    count($pilihanDipilih) > 0 &&
+                                    $pilihanDipilih === $pilihanBenar;
                             @endphp
 
                             <div class="rounded-lg border
@@ -909,49 +1131,43 @@
                                             justify-between gap-3
                                             sm:flex-row sm:items-start">
 
-                                    <div class="flex items-start gap-3">
+                                    <div class="min-w-0 flex-1">
 
-                                        <span class="flex h-8 w-8
-                                                     shrink-0 items-center
-                                                     justify-center rounded-lg
-                                                     bg-[#e8eee9]
-                                                     text-sm font-bold
-                                                     text-[#304c3f]">
-                                            {{ $soal->pivot->nomor_soal ?? '-' }}
-                                        </span>
+                                        <p class="mb-2 text-xs
+                                                  font-semibold text-[#4c7b58]">
 
-                                        <div>
+                                            {{ $kategoriLabels[$soal->tipe_prosedur]
+                                                ?? $soal->tipe_prosedur }}
 
-                                            <p class="mb-1 text-xs
-                                                      font-semibold
-                                                      text-[#4c7b58]">
-                                                {{ $kategoriLabels[$soal->tipe_prosedur]
-                                                    ?? $soal->tipe_prosedur }}
-                                            </p>
+                                        </p>
 
-                                            <p class="text-sm font-semibold
-                                                      leading-6 text-gray-800">
-                                                {{ $soal->pertanyaan }}
-                                            </p>
+                                        <p class="text-sm font-semibold
+                                                  leading-6 text-gray-800">
 
-                                        </div>
+                                            <span class="font-bold
+                                                         text-[#304c3f]">
+                                                {{ $soal->pivot->nomor_soal
+                                                    ?? $loop->iteration }}.
+                                            </span>
+
+                                            {{ $soal->pertanyaan }}
+
+                                        </p>
 
                                     </div>
 
-                                    {{-- STATUS BENAR ATAU SALAH --}}
-                                    <span class="self-start rounded-md
-                                                 border px-3 py-1
-                                                 text-xs font-semibold
+                                    {{-- STATUS --}}
+                                    <span class="self-start
+                                                 rounded-md border
+                                                 px-3 py-1 text-xs
+                                                 font-semibold
                                         {{ $jawabanBenar
                                             ? 'border-[#d3e3d6] bg-[#f0f6f1] text-[#4c7b58]'
                                             : 'border-red-200 bg-red-50 text-red-700' }}">
-
                                         {{ $jawabanBenar ? 'Benar' : 'Salah' }}
-
                                     </span>
 
                                 </div>
-
 
                                 {{-- PILIHAN JAWABAN --}}
                                 <div class="space-y-2">
@@ -974,31 +1190,37 @@
                                                     ? 'border-red-200 bg-red-50'
                                                     : 'border-[#e0e5df] bg-white') }}">
 
-                                            <span class="text-sm font-bold
-                                                         text-gray-700">
+                                            <span class="text-sm
+                                                         font-bold text-gray-700">
                                                 {{ $pilihan->kode }}.
                                             </span>
 
-                                            <p class="flex-1 text-sm
-                                                      leading-6 text-gray-700">
+                                            <p class="min-w-0 flex-1
+                                                      text-sm leading-6
+                                                      text-gray-700">
                                                 {{ $pilihan->teks_jawaban }}
                                             </p>
 
-                                            <div class="flex flex-col gap-1
+                                            <div class="flex shrink-0
+                                                        flex-col gap-1
                                                         text-right text-xs">
 
                                                 @if ($dipilih)
+
                                                     <span class="font-semibold
                                                                  text-[#304c3f]">
                                                         Dipilih
                                                     </span>
+
                                                 @endif
 
                                                 @if ($pilihan->is_benar)
+
                                                     <span class="font-semibold
                                                                  text-[#4c7b58]">
                                                         Jawaban Benar
                                                     </span>
+
                                                 @endif
 
                                             </div>
@@ -1030,26 +1252,6 @@
         @endforeach
 
     </section>
-
-
-    {{-- ======================================== --}}
-    {{-- TOMBOL KEMBALI --}}
-    {{-- ======================================== --}}
-
-    <div class="hasil-no-print flex justify-end">
-
-        <a
-            href="{{ route('hrd.hasil-assessment.index') }}"
-            class="inline-flex h-10 items-center justify-center
-                   rounded-lg border border-[#ccd7ce]
-                   bg-[#f4f6f3] px-5
-                   text-sm font-semibold text-[#304c3f]
-                   transition hover:bg-[#e8eee9]"
-        >
-            Kembali ke Hasil Penilaian
-        </a>
-
-    </div>
 
 </div>
 

@@ -7,7 +7,6 @@
 @section('content')
 
 @php
-    // Mendukung nama variabel upload atau soalUpload.
     $bankSoal = $upload ?? $soalUpload ?? null;
 
     if (!$bankSoal) {
@@ -47,498 +46,400 @@
     $jumlahBS = $daftarSoal
         ->where('tipe_soal', 'benar_salah')
         ->count();
+
+    $ringkasan = [
+        ['label' => 'Total Soal', 'nilai' => $daftarSoal->count()],
+        ['label' => 'Pilihan Ganda', 'nilai' => $jumlahPG],
+        ['label' => 'Multi Jawaban', 'nilai' => $jumlahMJ],
+        ['label' => 'Benar / Salah', 'nilai' => $jumlahBS],
+    ];
 @endphp
 
-<style>
-    #detailBankSoal {
-        width: 100%;
-        max-width: none;
-        margin: 0;
-        color: #374151;
-    }
+<div class="w-full min-w-0 space-y-5">
 
-    #detailBankSoal .db-card {
-        background: #ffffff;
-        border: 1px solid #e0e5df;
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    #detailBankSoal .db-card-header {
-        background: #f4f6f3;
-        border-bottom: 1px solid #e0e5df;
-        padding: 14px 20px;
-    }
-
-    #detailBankSoal .db-section-title {
-        font-size: 14px;
-        font-weight: 700;
-        color: #304c3f;
-        margin: 0;
-    }
-
-    #detailBankSoal .db-label {
-        color: #6b7280;
-        font-size: 12px;
-        margin-bottom: 5px;
-    }
-
-    #detailBankSoal .db-value {
-        color: #374151;
-        font-size: 14px;
-        font-weight: 600;
-        overflow-wrap: anywhere;
-    }
-
-    #detailBankSoal .db-question {
-        border-bottom: 1px solid #e8ece8;
-    }
-
-    #detailBankSoal .db-question:last-child {
-        border-bottom: none;
-    }
-
-    #detailBankSoal .db-question summary {
-        list-style: none;
-        cursor: pointer;
-    }
-
-    #detailBankSoal .db-question summary::-webkit-details-marker {
-        display: none;
-    }
-
-    #detailBankSoal .db-question[open] .db-chevron {
-        transform: rotate(180deg);
-    }
-
-    #detailBankSoal .db-chevron {
-        transition: transform .2s ease;
-    }
-
-    #detailBankSoal .db-option {
-        border: 1px solid #e0e5df;
-        border-radius: 8px;
-        background: #ffffff;
-        padding: 12px;
-    }
-
-    #detailBankSoal .db-option.correct {
-        background: #edf5ee;
-        border-color: #bfd7c3;
-    }
-</style>
-
-<div id="detailBankSoal">
-
+    {{-- ======================================== --}}
     {{-- HEADER HALAMAN --}}
-    <div class="flex flex-col sm:flex-row
-                sm:items-center sm:justify-between
-                gap-4 mb-5">
+    {{-- ======================================== --}}
+
+    <div class="flex flex-col gap-4 sm:flex-row
+                sm:items-center sm:justify-between">
 
         <div>
             <h1 class="text-2xl font-bold text-[#304c3f]">
                 Detail Bank Soal
             </h1>
 
-            <p class="text-sm text-gray-500 mt-1">
+            <p class="mt-1 text-sm text-gray-500">
                 Informasi file Excel dan daftar soal yang tersimpan.
             </p>
         </div>
 
-        <a href="{{ route('hrd.soal.index') }}"
-           class="inline-flex items-center justify-center
-                  gap-2 px-4 py-2.5
-                  bg-white border border-[#dfe5df]
-                  text-[#304c3f] rounded-lg
-                  text-sm font-semibold
-                  hover:bg-[#f4f6f3] transition">
-
-            <svg class="w-4 h-4"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2"
-                 viewBox="0 0 24 24">
-                <path d="M15 18l-6-6 6-6"/>
-            </svg>
-
+        <a
+            href="{{ route('hrd.soal.index') }}"
+            class="inline-flex h-10 items-center justify-center
+                   rounded-lg border border-[#c9d4df]
+                   bg-white px-5 text-sm font-semibold
+                   text-[#304c3f] transition-colors duration-200
+                   hover:border-[#4c7b58]
+                   hover:bg-[#4c7b58]
+                   hover:text-white"
+        >
             Kembali
         </a>
 
     </div>
 
 
+    {{-- ======================================== --}}
     {{-- INFORMASI BANK SOAL --}}
-    <div class="db-card mb-4">
+    {{-- ======================================== --}}
 
-        <div class="db-card-header">
-            <h2 class="db-section-title">
+    <section class="w-full min-w-0 rounded-xl
+                    border border-[#e0e5df] bg-white p-5">
+
+        <div class="mb-5 rounded-l-md rounded-r-lg
+                    border-l-[5px] border-[#4c7b58]
+                    bg-[#f4f6f3] px-5 py-3">
+
+            <h2 class="text-base font-bold text-[#304c3f]">
                 Informasi Bank Soal
             </h2>
+
         </div>
 
-        <div class="p-5">
+        <div class="grid grid-cols-1 gap-x-8
+                    sm:grid-cols-2 xl:grid-cols-4">
 
-            <div class="grid grid-cols-1 md:grid-cols-2
-                        xl:grid-cols-4 gap-5">
+            <div class="border-b border-[#e8ece8] py-4">
+                <p class="text-xs font-medium text-gray-500">
+                    Nama File
+                </p>
 
-                <div>
-                    <p class="db-label">
-                        Nama File
-                    </p>
+                <p class="mt-2 break-words text-sm
+                          font-semibold text-gray-800">
+                    {{ $bankSoal->nama_file_tampilan }}
+                </p>
+            </div>
 
-                    <p class="db-value">
-                        {{ $bankSoal->nama_file_tampilan }}
-                    </p>
-                </div>
+            <div class="border-b border-[#e8ece8] py-4">
+                <p class="text-xs font-medium text-gray-500">
+                    Departemen
+                </p>
 
-                <div>
-                    <p class="db-label">
-                        Departemen
-                    </p>
+                <p class="mt-2 text-sm font-semibold text-gray-800">
+                    {{ $bankSoal->departemen?->nama_departemen ?? '-' }}
+                </p>
+            </div>
 
-                    <p class="db-value">
-                        {{ $bankSoal->departemen?->nama_departemen ?? '-' }}
-                    </p>
-                </div>
+            <div class="border-b border-[#e8ece8] py-4">
+                <p class="text-xs font-medium text-gray-500">
+                    Jabatan
+                </p>
 
-                <div>
-                    <p class="db-label">
-                        Jabatan
-                    </p>
+                <p class="mt-2 text-sm font-semibold text-gray-800">
+                    {{ $bankSoal->jabatan?->nama_jabatan ?? '-' }}
+                </p>
+            </div>
 
-                    <p class="db-value">
-                        {{ $bankSoal->jabatan?->nama_jabatan ?? '-' }}
-                    </p>
-                </div>
+            <div class="border-b border-[#e8ece8] py-4">
+                <p class="text-xs font-medium text-gray-500">
+                    Tanggal Upload
+                </p>
 
-                <div>
-                    <p class="db-label">
-                        Tanggal Upload
-                    </p>
-
-                    <p class="db-value">
-                        {{ $bankSoal->created_at?->format('d M Y H:i') ?? '-' }}
-                    </p>
-                </div>
-
+                <p class="mt-2 text-sm font-semibold text-gray-800">
+                    {{ $bankSoal->created_at?->format('d M Y H:i') ?? '-' }}
+                </p>
             </div>
 
         </div>
 
-    </div>
+    </section>
 
 
+    {{-- ======================================== --}}
     {{-- RINGKASAN SOAL --}}
-    <div class="db-card mb-4">
+    {{-- ======================================== --}}
 
-        <div class="db-card-header">
-            <h2 class="db-section-title">
+    <section class="w-full min-w-0 rounded-xl
+                    border border-[#e0e5df] bg-white p-5">
+
+        <div class="mb-5 rounded-l-md rounded-r-lg
+                    border-l-[5px] border-[#4c7b58]
+                    bg-[#f4f6f3] px-5 py-3">
+
+            <h2 class="text-base font-bold text-[#304c3f]">
                 Ringkasan Soal
             </h2>
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-4 p-5 gap-4">
-
-            <div class="md:border-r border-gray-100">
-                <p class="db-label">
-                    Total Soal
-                </p>
-
-                <p class="text-2xl font-bold text-[#304c3f]">
-                    {{ $daftarSoal->count() }}
-                </p>
-            </div>
-
-            <div class="md:border-r border-gray-100">
-                <p class="db-label">
-                    Pilihan Ganda
-                </p>
-
-                <p class="text-2xl font-bold text-[#304c3f]">
-                    {{ $jumlahPG }}
-                </p>
-            </div>
-
-            <div class="md:border-r border-gray-100">
-                <p class="db-label">
-                    Multi Jawaban
-                </p>
-
-                <p class="text-2xl font-bold text-[#304c3f]">
-                    {{ $jumlahMJ }}
-                </p>
-            </div>
-
-            <div>
-                <p class="db-label">
-                    Benar / Salah
-                </p>
-
-                <p class="text-2xl font-bold text-[#304c3f]">
-                    {{ $jumlahBS }}
-                </p>
-            </div>
 
         </div>
 
-    </div>
+        <div class="grid grid-cols-1 gap-4
+                    sm:grid-cols-2 lg:grid-cols-4">
+
+            @foreach ($ringkasan as $item)
+
+                <div class="rounded-lg border
+                            border-[#e0e5df] bg-[#fafbf9] p-4">
+
+                    <p class="text-xs font-semibold uppercase
+                              tracking-wide text-gray-500">
+                        {{ $item['label'] }}
+                    </p>
+
+                    <p class="mt-3 text-3xl font-bold text-[#304c3f]">
+                        {{ $item['nilai'] }}
+                    </p>
+
+                </div>
+
+            @endforeach
+
+        </div>
+
+    </section>
 
 
+    {{-- ======================================== --}}
     {{-- DAFTAR SOAL --}}
-    <div class="db-card">
+    {{-- ======================================== --}}
 
-        <div class="db-card-header flex flex-col
-                    sm:flex-row sm:items-center
-                    sm:justify-between gap-3">
+    <section class="w-full min-w-0 overflow-hidden
+                    rounded-xl border border-[#e0e5df]
+                    bg-white">
 
-            <div>
-                <h2 class="db-section-title">
+        <div class="border-b border-[#e0e5df] p-5">
+
+            <div class="rounded-l-md rounded-r-lg
+                        border-l-[5px] border-[#4c7b58]
+                        bg-[#f4f6f3] px-5 py-3">
+
+                <h2 class="text-base font-bold text-[#304c3f]">
                     Daftar Soal
                 </h2>
 
-                <p class="text-xs text-gray-500 mt-1">
-                    Klik soal untuk melihat pilihan jawaban dan kunci.
-                </p>
             </div>
 
-            <span class="inline-flex items-center
-                         px-3 py-1.5 rounded-md
-                         bg-[#e8eee9] text-[#304c3f]
-                         text-xs font-semibold">
+            <div class="mt-3 flex flex-col gap-2
+                        sm:flex-row sm:items-center
+                        sm:justify-between">
 
-                {{ $daftarSoal->count() }} Soal
+                <p class="text-xs text-gray-500">
+                    Klik pada soal untuk melihat pilihan jawaban
+                    dan kunci jawaban.
+                </p>
 
-            </span>
+                <span class="self-start rounded-md
+                             bg-[#e8eee9] px-3 py-1.5
+                             text-xs font-semibold text-[#304c3f]">
+                    {{ $daftarSoal->count() }} Soal
+                </span>
+
+            </div>
 
         </div>
 
 
-        @forelse ($daftarSoal as $soal)
+        <div class="divide-y divide-[#e8ece8]">
 
-            <details class="db-question group">
+            @forelse ($daftarSoal as $soal)
 
-                <summary class="px-5 py-4
-                                hover:bg-[#fafbf9]
-                                transition-colors">
+                <details class="group min-w-0">
 
-                    <div class="flex items-start gap-3">
+                    {{-- HEADER SOAL --}}
+                    <summary class="cursor-pointer list-none
+                                    px-5 py-4 transition-colors
+                                    hover:bg-[#fafbf9]
+                                    [&::-webkit-details-marker]:hidden">
 
-                        {{-- NOMOR SOAL --}}
-                        <div class="w-9 h-9 flex-shrink-0
-                                    bg-[#e8eee9]
-                                    text-[#304c3f]
-                                    rounded-lg
-                                    flex items-center
-                                    justify-center
-                                    text-sm font-bold">
+                        <div class="flex items-start gap-4">
 
-                            {{ $loop->iteration }}
+                            {{-- NOMOR BIASA, TANPA IKON/KOTAK --}}
+                            <span class="min-w-[28px] pt-0.5
+                                         text-sm font-bold text-[#304c3f]">
+                                {{ $loop->iteration }}.
+                            </span>
 
-                        </div>
+                            <div class="min-w-0 flex-1">
 
-                        <div class="flex-1 min-w-0">
+                                {{-- TIPE DAN KATEGORI --}}
+                                <div class="mb-2 flex flex-wrap gap-2">
 
-                            {{-- TIPE SOAL --}}
-                            <div class="flex flex-wrap items-center
-                                        gap-2 mb-2">
+                                    <span class="rounded-md bg-[#edf3ee]
+                                                 px-2.5 py-1
+                                                 text-xs font-semibold
+                                                 text-[#304c3f]">
+                                        {{ $namaTipe[$soal->tipe_soal]
+                                            ?? ucwords(str_replace(
+                                                '_',
+                                                ' ',
+                                                $soal->tipe_soal ?? '-'
+                                            )) }}
+                                    </span>
 
-                                <span class="px-2.5 py-1
-                                             rounded-md
-                                             bg-[#edf3ee]
-                                             text-[#304c3f]
-                                             text-xs font-semibold">
+                                    <span class="rounded-md bg-gray-100
+                                                 px-2.5 py-1
+                                                 text-xs font-medium
+                                                 text-gray-600">
+                                        {{ $namaProsedur[$soal->tipe_prosedur]
+                                            ?? $soal->tipe_prosedur
+                                            ?? '-' }}
+                                    </span>
 
-                                    {{ $namaTipe[$soal->tipe_soal]
-                                        ?? ucwords(str_replace('_', ' ', $soal->tipe_soal ?? '-')) }}
+                                </div>
 
-                                </span>
-
-                                {{-- KATEGORI --}}
-                                <span class="px-2.5 py-1
-                                             rounded-md
-                                             bg-gray-100
-                                             text-gray-600
-                                             text-xs font-medium">
-
-                                    {{ $namaProsedur[$soal->tipe_prosedur]
-                                        ?? $soal->tipe_prosedur
-                                        ?? '-' }}
-
-                                </span>
+                                {{-- PERTANYAAN --}}
+                                <p class="break-words text-sm
+                                          font-semibold leading-6
+                                          text-gray-800">
+                                    {{ $soal->pertanyaan }}
+                                </p>
 
                             </div>
 
-                            {{-- PERTANYAAN --}}
-                            <p class="text-sm font-semibold
-                                      text-gray-800 leading-6">
+                            {{-- INDIKATOR TEKS, TANPA IKON --}}
+                            <span class="shrink-0 whitespace-nowrap
+                                         pt-1 text-xs font-semibold
+                                         text-[#4c7b58]">
 
-                                {{ $soal->pertanyaan }}
+                                <span class="group-open:hidden">
+                                    Lihat Jawaban
+                                </span>
 
-                            </p>
+                                <span class="hidden group-open:inline">
+                                    Tutup Jawaban
+                                </span>
+
+                            </span>
 
                         </div>
 
-                        {{-- ICON PANAH --}}
-                        <svg class="db-chevron w-5 h-5
-                                    text-gray-400
-                                    flex-shrink-0 mt-2"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="2"
-                             viewBox="0 0 24 24">
-
-                            <path d="M6 9l6 6 6-6"/>
-
-                        </svg>
-
-                    </div>
-
-                </summary>
+                    </summary>
 
 
-                {{-- DETAIL SOAL --}}
-                <div class="bg-[#fafbf9]
-                            px-5 pb-5 pt-2">
+                    {{-- ISI PILIHAN JAWABAN --}}
+                    <div class="border-t border-[#e8ece8]
+                                bg-[#fafbf9] px-5 py-5">
 
-                    <div class="sm:ml-12">
+                        <div class="sm:ml-[44px]">
 
-                        <p class="text-xs font-bold uppercase
-                                  tracking-wide text-[#304c3f]
-                                  mb-3">
+                            <h3 class="mb-3 text-xs font-bold
+                                       uppercase tracking-wide
+                                       text-[#304c3f]">
+                                Pilihan Jawaban
+                            </h3>
 
-                            Pilihan Jawaban
+                            <div class="space-y-2">
 
-                        </p>
+                                @forelse ($soal->pilihanJawabans as $pilihan)
 
-                        <div class="space-y-2">
+                                    <div class="rounded-lg border p-3
+                                        {{ $pilihan->is_benar
+                                            ? 'border-[#bfd7c3] bg-[#edf5ee]'
+                                            : 'border-[#e0e5df] bg-white' }}">
 
-                            @forelse ($soal->pilihanJawabans as $pilihan)
+                                        <div class="flex items-start gap-3">
 
-                                <div class="db-option
-                                    {{ $pilihan->is_benar ? 'correct' : '' }}">
+                                            {{-- KODE JAWABAN TANPA IKON --}}
+                                            <span class="shrink-0
+                                                text-sm font-bold
+                                                {{ $pilihan->is_benar
+                                                    ? 'text-[#304c3f]'
+                                                    : 'text-gray-600' }}">
 
-                                    <div class="flex items-start gap-3">
-
-                                        {{-- KODE JAWABAN --}}
-                                        <span class="w-7 h-7
-                                                     flex-shrink-0
-                                                     rounded-md
-                                                     flex items-center
-                                                     justify-center
-                                                     text-xs font-bold
-                                                     {{ $pilihan->is_benar
-                                                         ? 'bg-[#4c7b58] text-white'
-                                                         : 'bg-[#f4f6f3] text-gray-600' }}">
-
-                                            {{ $pilihan->kode }}
-
-                                        </span>
-
-                                        {{-- ISI JAWABAN --}}
-                                        <p class="flex-1 text-sm
-                                            {{ $pilihan->is_benar
-                                                ? 'font-semibold text-[#304c3f]'
-                                                : 'text-gray-700' }}">
-
-                                            {{ $pilihan->teks_jawaban }}
-
-                                        </p>
-
-                                        {{-- KUNCI JAWABAN --}}
-                                        @if ($pilihan->is_benar)
-
-                                            <span class="px-2.5 py-1
-                                                         bg-[#4c7b58]
-                                                         text-white
-                                                         rounded-md
-                                                         text-xs font-semibold
-                                                         flex-shrink-0">
-
-                                                Benar
+                                                {{ $pilihan->kode }}.
 
                                             </span>
 
-                                        @endif
+                                            {{-- TEKS JAWABAN --}}
+                                            <p class="min-w-0 flex-1
+                                                break-words text-sm leading-6
+                                                {{ $pilihan->is_benar
+                                                    ? 'font-semibold text-[#304c3f]'
+                                                    : 'text-gray-700' }}">
+
+                                                {{ $pilihan->teks_jawaban }}
+
+                                            </p>
+
+                                            {{-- LABEL KUNCI --}}
+                                            @if ($pilihan->is_benar)
+
+                                                <span class="shrink-0
+                                                             rounded-md
+                                                             bg-[#4c7b58]
+                                                             px-3 py-1
+                                                             text-xs font-semibold
+                                                             text-white">
+                                                    Benar
+                                                </span>
+
+                                            @endif
+
+                                        </div>
 
                                     </div>
 
-                                </div>
+                                @empty
 
-                            @empty
+                                    <div class="rounded-lg border
+                                                border-[#e0e5df]
+                                                bg-white p-4">
 
-                                <div class="px-4 py-3
-                                            border border-[#e0e5df]
-                                            bg-white rounded-lg">
+                                        <p class="text-sm text-gray-500">
+                                            Pilihan jawaban tidak tersedia.
+                                        </p>
 
-                                    <p class="text-sm text-gray-500">
-                                        Pilihan jawaban tidak tersedia.
-                                    </p>
+                                    </div>
 
-                                </div>
+                                @endforelse
 
-                            @endforelse
+                            </div>
 
                         </div>
 
                     </div>
 
-                </div>
+                </details>
 
-            </details>
+            @empty
 
-        @empty
+                <div class="px-6 py-12 text-center">
 
-            {{-- BELUM ADA SOAL --}}
-            <div class="p-10 text-center">
+                    <p class="text-sm font-semibold text-gray-600">
+                        Belum ada soal pada bank soal ini.
+                    </p>
 
-                <div class="w-12 h-12 mx-auto
-                            bg-[#f4f6f3] rounded-xl
-                            flex items-center
-                            justify-center mb-3">
-
-                    <svg class="w-6 h-6 text-gray-400"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.5"
-                         viewBox="0 0 24 24">
-
-                        <rect x="5" y="4"
-                              width="14" height="17"
-                              rx="2"/>
-
-                        <path d="M9 10h6M9 14h6M9 18h4"/>
-
-                    </svg>
+                    <p class="mt-1 text-xs text-gray-500">
+                        Data soal akan muncul setelah file Excel
+                        berhasil diproses.
+                    </p>
 
                 </div>
 
-                <p class="text-sm font-semibold text-gray-600">
-                    Belum ada soal pada bank soal ini.
-                </p>
+            @endforelse
 
-                <p class="text-xs text-gray-500 mt-1">
-                    Data soal akan muncul setelah file Excel berhasil diproses.
-                </p>
+        </div>
 
-            </div>
+    </section>
 
-        @endforelse
 
-    </div>
-
+    {{-- ======================================== --}}
     {{-- TOMBOL KEMBALI BAWAH --}}
-    <div class="flex justify-end mt-4">
+    {{-- ======================================== --}}
 
-        <a href="{{ route('hrd.soal.index') }}"
-           class="inline-flex items-center justify-center
-                  px-5 py-2.5 rounded-lg
-                  bg-white border border-[#dfe5df]
-                  text-[#304c3f]
-                  text-sm font-semibold
-                  hover:bg-[#f4f6f3] transition-colors">
+    <div class="flex justify-end">
 
+        <a
+            href="{{ route('hrd.soal.index') }}"
+            class="inline-flex h-10 items-center justify-center
+                   rounded-lg border border-[#c9d4df]
+                   bg-white px-5 text-sm font-semibold
+                   text-[#304c3f] transition-colors duration-200
+                   hover:border-[#4c7b58]
+                   hover:bg-[#4c7b58]
+                   hover:text-white"
+        >
             Kembali ke Bank Soal
-
         </a>
 
     </div>
