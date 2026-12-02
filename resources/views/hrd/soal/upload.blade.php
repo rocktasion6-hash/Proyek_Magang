@@ -362,64 +362,32 @@
                 </div>
 
                 <p class="mb-5 text-xs leading-5 text-gray-500">
-                    Pastikan struktur dan isi Excel sudah sesuai
-                    sebelum melakukan upload.
+                    Unggah Excel asli perusahaan (.xls atau .xlsx) tanpa mengubah judul,
+                    petunjuk, header Mandarin, maupun posisi kolom.
+                    Header berada pada baris 3 dan soal dimulai pada baris 4.
                 </p>
 
-                {{-- KOLOM --}}
-                <div class="mb-5">
-                    <h3 class="mb-2 text-xs font-bold
-                               uppercase tracking-wide text-[#304c3f]">
-                        Kolom Excel
-                    </h3>
-
-                    <div class="rounded-lg border border-[#e0e5df]
-                                bg-[#fafbf9] p-3">
-
-                        <p class="break-words text-xs
-                                  leading-6 text-gray-700">
-                            nomor · prosedur pengoperasian ·
-                            nilai point · pertanyaan ·
-                            a · b · c · d · e · jawaban benar
-                        </p>
-                    </div>
+                <div class="mb-5 overflow-x-auto rounded-lg border border-[#e0e5df]">
+                    <table class="w-full text-left text-xs leading-5">
+                        <thead class="bg-[#f4f6f3] text-[#304c3f]">
+                            <tr><th class="px-3 py-2">Kolom</th><th class="px-3 py-2">Header asli</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#e0e5df] text-gray-700">
+                            @foreach (['A' => 'Nomor (tanpa header)', 'B' => '知识点', 'C' => '题型', 'D' => '难度', 'E' => '分数', 'F' => '题目内容', 'G' => '可选项A', 'H' => '可选项B', 'I' => '可选项C', 'J' => '可选项D', 'K' => '可选项E', 'L–U' => '可选项F – 可选项O', 'V' => '正确答案', 'W' => '说明', 'X' => '大题行号', 'Y' => '试卷题型说明', 'Z' => '有效期'] as $kolom => $header)
+                                <tr><td class="px-3 py-1.5 font-medium">{{ $kolom }}</td><td class="px-3 py-1.5">{{ $header }}</td></tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
 
-                {{-- KETENTUAN --}}
                 <div class="mb-5">
-                    <h3 class="mb-3 text-xs font-bold
-                               uppercase tracking-wide text-[#304c3f]">
-                        Ketentuan Jawaban
-                    </h3>
-
-                    <ul class="list-disc space-y-2 pl-5
-                               text-xs leading-5 text-gray-600">
-                        <li>
-                            <strong>Pilihan Ganda:</strong>
-                            satu huruf, contoh A.
-                        </li>
-                        <li>
-                            <strong>Multi Jawaban:</strong>
-                            beberapa huruf, contoh AB, ACD, ABDE.
-                        </li>
-                        <li>
-                            <strong>Benar/Salah:</strong>
-                            1 untuk benar, 0 untuk salah.
-                        </li>
-                        <li>
-                            Kolom <strong>e</strong> bersifat opsional.
-                            Pilihan boleh A–D atau A–E.
-                        </li>
-                        <li>
-                            Kolom a–e tidak perlu diisi
-                            pada soal Benar/Salah.
-                        </li>
-                        <li>
-                            Nilai point berupa angka, misalnya 1 atau 0.5.
-                        </li>
-                        <li>
-                            Prosedur pengoperasian berupa teks nama prosedur.
-                        </li>
+                    <h3 class="mb-3 text-xs font-bold uppercase tracking-wide text-[#304c3f]">Ketentuan Jawaban</h3>
+                    <ul class="list-disc space-y-2 pl-5 text-xs leading-5 text-gray-600">
+                        <li><strong>单选题 — Pilihan Ganda:</strong> satu huruf, contoh A.</li>
+                        <li><strong>多选题 — Multi Jawaban:</strong> beberapa huruf tanpa pemisah, contoh ABC.</li>
+                        <li><strong>判断题 — Benar/Salah:</strong> 1 untuk benar, 0 untuk salah; kolom pilihan kosong.</li>
+                        <li>Kolom pilihan A–E didukung. Kolom F–O tetap pada template dan harus kosong.</li>
+                        <li>Nilai poin pada kolom E berupa bilangan bulat nonnegatif.</li>
                     </ul>
                 </div>
 

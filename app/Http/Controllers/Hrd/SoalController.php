@@ -98,18 +98,8 @@ class SoalController extends Controller
             ->with('success', 'Soal berhasil ditambahkan.');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Upload Excel
-    |--------------------------------------------------------------------------
-    | Format kolom Excel:
-    | nomor | prosedur pengoperasian | nilai point | pertanyaan | a | b | c | d | e (opsional) | jawaban benar
-    |
-    | prosedur pengoperasian : teks bebas
-    | nilai point            : angka desimal
-    | jawaban benar          : A atau A,B (multi_jawaban)
-    | tipe_soal otomatis     : 1 jawaban = pilihan_ganda, >1 = multi_jawaban
-    */
+    // Import Excel perusahaan: header Mandarin pada baris 3, data mulai baris 4.
+    // Format lama tetap dikenali agar bank soal yang sudah ada tetap kompatibel.
     public function uploadForm(Request $request)
     {
         $departemens = Departemen::orderBy('nama_departemen')->get();
@@ -207,7 +197,16 @@ class SoalController extends Controller
         foreach (range(1, $levelTujuan) as $level) {
             $jabatanLevel = $jabatanPerLevel->get($level)->first();
             $labelBankSoal = $isJabatanStruktural ? 'Jabatan '.$jabatan->nama_jabatan : 'Level '.$level;
-            $rows = $this->bacaFile($files[$level]);
+            try {
+                $rows = $this->bacaFile($files[$level]);
+            } catch (\InvalidArgumentException $exception) {
+                $errors[] = "$labelBankSoal: ".$exception->getMessage();
+                continue;
+            } catch (\Throwable $exception) {
+                report($exception);
+                $errors[] = "$labelBankSoal: File Excel tidak dapat dibaca.";
+                continue;
+            }
 
             if (empty($rows)) {
                 $errors[] = "$labelBankSoal: File kosong atau format tidak dikenali.";
@@ -218,59 +217,12 @@ class SoalController extends Controller
             $soalsBaru = [];
 
             foreach ($rows as $i => $row) {
-                $no = $i + 1;
-                $pertanyaan = trim($row['pertanyaan'] ?? '');
-                $namaProsedur = trim($row['prosedur pengoperasian'] ?? '') ?: null;
-                $nilaiPoint = is_numeric($row['nilai point'] ?? null) ? (float) $row['nilai point'] : null;
-
-                if (empty($pertanyaan)) {
-                    $errors[] = "$labelBankSoal, baris $no: Pertanyaan kosong.";
-
-                    continue;
+                try {
+                    $soalsBaru[] = $this->normalisasiBaris($row, (int) $jabatanLevel->id);
+                } catch (\InvalidArgumentException $exception) {
+                    $no = $row['_baris'] ?? ($i + 2);
+                    $errors[] = "$labelBankSoal, baris Excel $no: ".$exception->getMessage();
                 }
-
-                $rawJawaban = trim((string) ($row['jawaban benar'] ?? ''));
-
-                if ($rawJawaban === '1' || $rawJawaban === '0') {
-                    $tipeSoal = 'benar_salah';
-                    $pilihan = ['A' => 'Benar', 'B' => 'Salah'];
-                    $jawabanBenar = [$rawJawaban === '1' ? 'A' : 'B'];
-                } else {
-                    $jawabanBenar = array_values(array_filter(str_split(strtoupper($rawJawaban))));
-
-                    $pilihan = [];
-                    foreach (['A', 'B', 'C', 'D', 'E'] as $kode) {
-                        $teks = trim($row[strtolower($kode)] ?? '');
-                        if ($teks !== '') {
-                            $pilihan[$kode] = $teks;
-                        }
-                    }
-
-                    if (count($pilihan) < 2) {
-                        $errors[] = "$labelBankSoal, baris $no: Minimal 2 pilihan jawaban.";
-
-                        continue;
-                    }
-
-                    if (empty($jawabanBenar) || empty(array_intersect($jawabanBenar, array_keys($pilihan)))) {
-                        $errors[] = "$labelBankSoal, baris $no: Jawaban benar tidak ditemukan di pilihan.";
-
-                        continue;
-                    }
-
-                    $tipeSoal = count($jawabanBenar) > 1 ? 'multi_jawaban' : 'pilihan_ganda';
-                }
-
-                $soalsBaru[] = [
-                    'jabatan_id' => $jabatanLevel->id,
-                    'pertanyaan' => $pertanyaan,
-                    'tipe_prosedur' => Soal::tipeProsedurDariNama($namaProsedur),
-                    'nama_prosedur' => $namaProsedur,
-                    'nilai_point' => $nilaiPoint,
-                    'tipe_soal' => $tipeSoal,
-                    'pilihan' => $pilihan,
-                    'jawaban_benar' => $jawabanBenar,
-                ];
             }
 
             $sopJumlah = self::SOP_JUMLAH[$level] ?? 50;
@@ -464,27 +416,180 @@ class SoalController extends Controller
             });
     }
 
+    private function normalisasiBaris(array $row, int $jabatanId): array
+    {
+        // Jangan ubah teks soal, nama prosedur, atau pilihan dari sumber.
+        $pertanyaan = (string) ($row['pertanyaan'] ?? '');
+        $namaProsedur = (string) ($row['prosedur pengoperasian'] ?? '');
+        $namaProsedur = trim($namaProsedur) === '' ? null : $namaProsedur;
+        $rawPoint = trim((string) ($row['nilai point'] ?? ''));
+        $rawJawaban = strtoupper(trim((string) ($row['jawaban benar'] ?? '')));
+
+        if (trim($pertanyaan) === '') {
+            throw new \InvalidArgumentException('Pertanyaan kosong.');
+        }
+
+        // Kolom nilai_point di database proyek adalah unsignedInteger.
+        if ($rawPoint !== '' && (! is_numeric($rawPoint) || (float) $rawPoint < 0
+            || floor((float) $rawPoint) !== (float) $rawPoint || (float) $rawPoint > 4294967295)) {
+            throw new \InvalidArgumentException('Nilai poin harus berupa bilangan bulat nonnegatif.');
+        }
+        $nilaiPoint = $rawPoint === '' ? 1 : (int) $rawPoint;
+
+        $tipeSoal = $row['_tipe_soal'] ?? null;
+        if (isset($row['_format_perusahaan']) && $tipeSoal === null) {
+            throw new \InvalidArgumentException('Tipe soal Mandarin tidak didukung: '.($row['_tipe_asli'] ?? ''));
+        }
+        if ($tipeSoal === null && in_array($rawJawaban, ['0', '1'], true)) {
+            $tipeSoal = 'benar_salah';
+        }
+
+        // Modul edit soal yang ada hanya mendukung pilihan A–E.
+        // Tolak isi F–O, bukan membuangnya secara diam-diam.
+        foreach (range('F', 'O') as $kode) {
+            if (trim((string) ($row[strtolower($kode)] ?? '')) !== '') {
+                throw new \InvalidArgumentException('Pilihan '.$kode.' terisi; sistem saat ini hanya mendukung A–E.');
+            }
+        }
+
+        if ($tipeSoal === 'benar_salah') {
+            if (! in_array($rawJawaban, ['0', '1'], true)) {
+                throw new \InvalidArgumentException('Kunci Benar/Salah harus 1 atau 0.');
+            }
+            foreach (range('A', 'E') as $kode) {
+                if (trim((string) ($row[strtolower($kode)] ?? '')) !== '' && isset($row['_format_perusahaan'])) {
+                    throw new \InvalidArgumentException('Kolom pilihan harus kosong untuk soal Benar/Salah.');
+                }
+            }
+            $pilihan = ['A' => 'Benar', 'B' => 'Salah'];
+            $jawabanBenar = [$rawJawaban === '1' ? 'A' : 'B'];
+        } else {
+            // Format lama juga menerima pemisah koma atau spasi.
+            $kunci = isset($row['_format_perusahaan']) ? $rawJawaban : preg_replace('/[\s,]+/', '', $rawJawaban);
+            if (! preg_match('/^[A-E]+$/D', $kunci)) {
+                throw new \InvalidArgumentException('Kunci jawaban harus berupa huruf A–E.');
+            }
+            $jawabanBenar = str_split($kunci);
+            if (count(array_unique($jawabanBenar)) !== count($jawabanBenar)) {
+                throw new \InvalidArgumentException('Kunci jawaban berisi huruf berulang.');
+            }
+            $pilihan = [];
+            foreach (range('A', 'E') as $kode) {
+                $teks = (string) ($row[strtolower($kode)] ?? '');
+                if (trim($teks) !== '') {
+                    $pilihan[$kode] = $teks;
+                }
+            }
+            if (count($pilihan) < 2 || array_diff($jawabanBenar, array_keys($pilihan))) {
+                throw new \InvalidArgumentException('Minimal dua pilihan; semua kunci harus memiliki pilihan yang terisi.');
+            }
+            $tipeSoal ??= count($jawabanBenar) > 1 ? 'multi_jawaban' : 'pilihan_ganda';
+            if (($tipeSoal === 'pilihan_ganda' && count($jawabanBenar) !== 1)
+                || ($tipeSoal === 'multi_jawaban' && count($jawabanBenar) < 2)) {
+                throw new \InvalidArgumentException('Jumlah kunci jawaban tidak sesuai tipe soal.');
+            }
+        }
+
+        return [
+            'jabatan_id' => $jabatanId,
+            'pertanyaan' => $pertanyaan,
+            'tipe_prosedur' => Soal::tipeProsedurDariNama($namaProsedur),
+            'nama_prosedur' => $namaProsedur,
+            'nilai_point' => $nilaiPoint,
+            'tipe_soal' => $tipeSoal,
+            'pilihan' => $pilihan,
+            'jawaban_benar' => $jawabanBenar,
+        ];
+    }
+
     private function bacaFile(UploadedFile $file): array
     {
-        $path = $file->getRealPath();
-        $spreadsheet = IOFactory::load($path);
-        $sheet = $spreadsheet->getActiveSheet()->toArray(null, true, true, false);
-
-        if (empty($sheet) || empty($sheet[0])) {
-            return [];
-        }
-
-        $header = array_map('strtolower', array_map('trim', $sheet[0]));
-        $rows = [];
-
-        foreach (array_slice($sheet, 1) as $line) {
-            if (empty(array_filter($line, fn ($v) => $v !== null && $v !== ''))) {
-                continue;
+        $spreadsheet = IOFactory::load($file->getRealPath());
+        try {
+            $sheet = $spreadsheet->getActiveSheet();
+            $header = $sheet->rangeToArray('A3:Z3', null, true, true, true)[3];
+            $kolomWajib = [
+                'B' => '知识点', 'C' => '题型', 'D' => '难度',
+                'E' => '分数', 'F' => '题目内容', 'V' => '正确答案',
+            ];
+            foreach (range('A', 'O') as $i => $kode) {
+                $kolomWajib[chr(ord('G') + $i)] = '可选项'.$kode;
             }
-            $line = array_pad(array_values($line), count($header), '');
-            $rows[] = array_combine($header, array_map(fn ($v) => $v ?? '', $line));
-        }
+            $formatPerusahaan = true;
+            foreach ($kolomWajib as $kolom => $judul) {
+                if (trim((string) ($header[$kolom] ?? '')) !== $judul) {
+                    $formatPerusahaan = false;
+                    break;
+                }
+            }
 
-        return $rows;
+            $rows = [];
+            if ($formatPerusahaan) {
+                $tipe = [
+                    '单选题' => 'pilihan_ganda',
+                    '多选题' => 'multi_jawaban',
+                    '判断题' => 'benar_salah',
+                ];
+                $akhir = $sheet->getHighestDataRow();
+                if ($akhir < 4) {
+                    return [];
+                }
+                // Hanya baca A–Z; template memiliki kolom bantuan jauh di kanan.
+                foreach ($sheet->rangeToArray('A4:Z'.$akhir, null, true, true, true) as $nomor => $line) {
+                    $isi = array_slice($line, 0, 22); // A–V
+                    if (! array_filter($isi, fn ($v) => trim((string) $v) !== '')) {
+                        continue;
+                    }
+                    $tipeAsli = trim((string) ($line['C'] ?? ''));
+                    $row = [
+                        '_baris' => $nomor,
+                        '_format_perusahaan' => true,
+                        '_tipe_asli' => $tipeAsli,
+                        '_tipe_soal' => $tipe[$tipeAsli] ?? null,
+                        'nomor' => $line['A'],
+                        'prosedur pengoperasian' => $line['B'],
+                        'nilai point' => $line['E'],
+                        'pertanyaan' => $line['F'],
+                        'jawaban benar' => $line['V'],
+                    ];
+                    foreach (range('A', 'O') as $i => $kode) {
+                        $row[strtolower($kode)] = $line[chr(ord('G') + $i)];
+                    }
+                    $rows[] = $row;
+                }
+                return $rows;
+            }
+
+            // Kompatibilitas format bank soal lama (header di baris 1).
+            $headerLama = $sheet->rangeToArray('A1:Z1', null, true, true, true)[1];
+            $mapping = [];
+            foreach ($headerLama as $kolom => $judul) {
+                $judul = strtolower(trim((string) $judul));
+                if ($judul !== '') {
+                    $mapping[$kolom] = $judul;
+                }
+            }
+            if (array_diff(['pertanyaan', 'jawaban benar'], $mapping)) {
+                throw new \InvalidArgumentException('Header tidak dikenali. Gunakan Excel asli perusahaan dengan header Mandarin pada baris 3.');
+            }
+            $akhir = $sheet->getHighestDataRow();
+            if ($akhir < 2) {
+                return [];
+            }
+            foreach ($sheet->rangeToArray('A2:Z'.$akhir, null, true, true, true) as $nomor => $line) {
+                $row = ['_baris' => $nomor];
+                foreach ($mapping as $kolom => $judul) {
+                    $row[$judul] = $line[$kolom];
+                }
+                $isi = $row;
+                unset($isi['_baris']);
+                if (array_filter($isi, fn ($v) => trim((string) $v) !== '')) {
+                    $rows[] = $row;
+                }
+            }
+            return $rows;
+        } finally {
+            $spreadsheet->disconnectWorksheets();
+        }
     }
 }
