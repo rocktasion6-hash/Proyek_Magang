@@ -44,40 +44,82 @@ class AssessmentController extends Controller
     /**
      * Menampilkan daftar assessment.
      */
-    public function index(Request $request): View
-    {
-        $validated = $request->validate([
-            'kategori' => ['sometimes', Rule::in([
+    
+public function index(Request $request): View
+{
+    $validated = $request->validate([
+        'kategori' => [
+            'sometimes',
+            Rule::in([
                 'semua',
                 'pemindahan_jabatan',
                 'peningkatan_skill',
                 'kenaikan_jabatan',
-            ])],
-        ]);
-        $kategori = $validated['kategori'] ?? 'semua';
+            ]),
+        ],
+        'departemen_id' => [
+            'nullable',
+            'integer',
+            'exists:departemens,id',
+        ],
+    ]);
 
-        $query = Assessment::query()
-            ->with(['jabatan', 'departemen', 'soalUpload'])
-            ->withCount('peserta')
-            ->when($kategori === 'pemindahan_jabatan', fn (Builder $query) => $query->whereHas(
-                'jabatan',
-                fn (Builder $query) => $query->where('tipe_jabatan', 'operasional')
-                    ->where('level_jabatan', 1)
-            ))
-            ->when($kategori === 'peningkatan_skill', fn (Builder $query) => $query->whereHas(
-                'jabatan',
-                fn (Builder $query) => $query->where('tipe_jabatan', 'operasional')
-                    ->whereBetween('level_jabatan', [2, 5])
-            ))
-            ->when($kategori === 'kenaikan_jabatan', fn (Builder $query) => $query->whereHas(
-                'jabatan',
-                fn (Builder $query) => $query->where('tipe_jabatan', 'struktural')
-            ));
+    $kategori = $validated['kategori'] ?? 'semua';
+    $departemenTerpilih = $validated['departemen_id'] ?? null;
 
-        $assessments = $query->latest()->paginate(10)->withQueryString();
+    $departemens = Departemen::query()
+        ->orderBy('nama_departemen')
+        ->get(['id', 'nama_departemen']);
 
-        return view('hrd.assessment.index', compact('assessments', 'kategori'));
-    }
+    $query = Assessment::query()
+        ->with(['jabatan', 'departemen', 'soalUpload'])
+        ->withCount('peserta')
+
+        ->when(
+            $departemenTerpilih,
+            fn (Builder $query) =>
+                $query->where('departemen_id', $departemenTerpilih)
+        )
+
+        ->when(
+            $kategori === 'pemindahan_jabatan',
+            fn (Builder $query) =>
+                $query->whereHas('jabatan', fn (Builder $query) =>
+                    $query->where('tipe_jabatan', 'operasional')
+                          ->where('level_jabatan', 1)
+                )
+        )
+
+        ->when(
+            $kategori === 'peningkatan_skill',
+            fn (Builder $query) =>
+                $query->whereHas('jabatan', fn (Builder $query) =>
+                    $query->where('tipe_jabatan', 'operasional')
+                          ->whereBetween('level_jabatan', [2, 5])
+                )
+        )
+
+        ->when(
+            $kategori === 'kenaikan_jabatan',
+            fn (Builder $query) =>
+                $query->whereHas('jabatan', fn (Builder $query) =>
+                    $query->where('tipe_jabatan', 'struktural')
+                )
+        );
+
+    $assessments = $query
+        ->latest()
+        ->paginate(10)
+        ->withQueryString();
+
+    return view('hrd.assessment.index', compact(
+        'assessments',
+        'kategori',
+        'departemens',
+        'departemenTerpilih'
+    ));
+}
+
 
     /**
      * Menampilkan form ubah informasi assessment.

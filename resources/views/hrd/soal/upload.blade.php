@@ -50,24 +50,59 @@
                 </h2>
             </div>
 
-            <p class="mb-5 text-sm text-gray-500">
-                Pilih departemen yang akan digunakan untuk mengunggah bank soal.
-            </p>
+            
+{{-- PENCARIAN DEPARTEMEN --}}
+<div class="mb-5">
+    <label
+        for="cari-departemen-upload"
+        class="mb-2 block text-sm font-semibold text-[#304c3f]"
+    >
+        Cari Departemen
+    </label>
 
-            <div class="grid grid-cols-1 gap-4
-                        sm:grid-cols-2 xl:grid-cols-3">
+    <input
+        type="search"
+        id="cari-departemen-upload"
+        placeholder="Cari nama departemen..."
+        autocomplete="off"
+        class="h-11 w-full rounded-lg border border-[#dfe5df]
+               bg-white px-4 text-sm text-gray-700
+               outline-none transition-colors
+               placeholder:text-gray-400
+               focus:border-[#4c7b58]
+               focus:ring-2 focus:ring-[#4c7b58]/10"
+    >
 
-                @forelse ($departemens as $folderDepartemen)
+    <p
+        id="jumlah-departemen-upload"
+        class="mt-2 text-xs text-gray-500"
+        aria-live="polite"
+    >
+        Tersedia {{ $departemens->count() }} departemen.
+    </p>
+</div>
 
-                    <a href="{{ route('hrd.soal.upload', [
-                            'departemen_id' => $folderDepartemen->id
-                        ]) }}"
-                       class="group flex min-w-0 items-center
-                              justify-between gap-4 rounded-xl
-                              border border-[#e0e5df] bg-white
-                              p-5 transition-colors duration-200
-                              hover:border-[#4c7b58]
-                              hover:bg-[#f4f6f3]">
+
+            
+<div
+    id="daftar-departemen-upload"
+    class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+>
+
+                
+@forelse ($departemens as $folderDepartemen)
+
+    <a
+        href="{{ route('hrd.soal.upload', [
+            'departemen_id' => $folderDepartemen->id
+        ]) }}"
+        data-nama-departemen="{{ $folderDepartemen->nama_departemen }}"
+        class="kartu-departemen-upload group flex min-w-0
+               items-center justify-between gap-4 rounded-xl
+               border border-[#e0e5df] bg-white p-5
+               transition-colors duration-200
+               hover:border-[#4c7b58] hover:bg-[#f4f6f3]"
+    >
 
                         <div class="min-w-0">
                             <h3 class="break-words text-sm
@@ -79,6 +114,22 @@
                                 Pilih departemen
                             </p>
                         </div>
+
+{{-- KONDISI PENCARIAN TIDAK DITEMUKAN --}}
+<div
+    id="departemen-upload-tidak-ditemukan"
+    class="hidden rounded-lg border border-[#e0e5df]
+           bg-[#fafbf9] px-5 py-10 text-center"
+>
+    <p class="text-sm font-semibold text-[#304c3f]">
+        Departemen tidak ditemukan
+    </p>
+
+    <p class="mt-2 text-xs text-gray-500">
+        Periksa kembali kata kunci pencarian.
+    </p>
+</div>
+
 
                         <span class="shrink-0 rounded-lg border
                                      border-[#dfe5df] bg-white
@@ -569,5 +620,92 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 @endif
+
+{{-- PENCARIAN DEPARTEMEN UPLOAD BANK SOAL --}}
+@if (!$departemen)
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const inputPencarian = document.getElementById(
+        'cari-departemen-upload'
+    );
+
+    const daftarDepartemen = document.getElementById(
+        'daftar-departemen-upload'
+    );
+
+    const infoJumlah = document.getElementById(
+        'jumlah-departemen-upload'
+    );
+
+    const pesanKosong = document.getElementById(
+        'departemen-upload-tidak-ditemukan'
+    );
+
+    if (
+        !inputPencarian ||
+        !daftarDepartemen ||
+        !infoJumlah ||
+        !pesanKosong
+    ) {
+        return;
+    }
+
+    const kartuDepartemen = Array.from(
+        daftarDepartemen.querySelectorAll(
+            '.kartu-departemen-upload'
+        )
+    );
+
+    function normalisasiTeks(teks) {
+        return String(teks)
+            .toLocaleLowerCase('id-ID')
+            .trim()
+            .replace(/\s+/g, ' ');
+    }
+
+    function filterDepartemen() {
+        const kataKunci = normalisasiTeks(
+            inputPencarian.value
+        );
+
+        let jumlahCocok = 0;
+
+        kartuDepartemen.forEach(function (kartu) {
+            const nama = normalisasiTeks(
+                kartu.dataset.namaDepartemen || ''
+            );
+
+            const cocok = nama.includes(kataKunci);
+
+            kartu.classList.toggle('hidden', !cocok);
+
+            if (cocok) {
+                jumlahCocok++;
+            }
+        });
+
+        infoJumlah.textContent =
+            jumlahCocok + ' dari ' +
+            kartuDepartemen.length +
+            ' departemen ditampilkan.';
+
+        pesanKosong.classList.toggle(
+            'hidden',
+            jumlahCocok !== 0 ||
+            kartuDepartemen.length === 0
+        );
+    }
+
+    inputPencarian.addEventListener(
+        'input',
+        filterDepartemen
+    );
+
+    filterDepartemen();
+});
+</script>
+@endif
+
+
 
 @endsection
