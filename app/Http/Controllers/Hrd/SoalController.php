@@ -33,15 +33,102 @@ class SoalController extends Controller
         5 => 50,
     ];
 
-    public function index(Request $request)
-    {
-        $uploads = SoalUpload::with(['jabatan', 'departemen'])
-            ->withCount('soals')
-            ->latest()
-            ->paginate(20);
+    
+public function index(Request $request)
+{
+    // Validasi parameter filter
+    $validated = $request->validate([
+        'cari' => ['nullable', 'string', 'max:150'],
+        'departemen_id' => [
+            'nullable',
+            'integer',
+            'exists:departemens,id',
+        ],
+        'jabatan_id' => [
+            'nullable',
+            'integer',
+            'exists:jabatans,id',
+        ],
+    ]);
 
-        return view('hrd.soal.index', compact('uploads'));
-    }
+    // Pilihan filter aktif
+    $cari = trim($validated['cari'] ?? '');
+    $departemenTerpilih = $validated['departemen_id'] ?? null;
+    $jabatanTerpilih = $validated['jabatan_id'] ?? null;
+
+    // Daftar departemen
+    $departemens = Departemen::query()
+        ->orderBy('nama_departemen')
+        ->get(['id', 'nama_departemen']);
+
+    // Daftar jabatan yang memiliki file bank soal
+    // pada masing-masing departemen.
+    $jabatanFilters = SoalUpload::query()
+        ->join(
+            'jabatans',
+            'jabatans.id',
+            '=',
+            'soal_uploads.jabatan_id'
+        )
+        ->select(
+            'soal_uploads.departemen_id',
+            'jabatans.id',
+            'jabatans.nama_jabatan',
+            'jabatans.tipe_jabatan',
+            'jabatans.level_jabatan'
+        )
+        ->distinct()
+        ->orderBy('jabatans.nama_jabatan')
+        ->orderBy('jabatans.level_jabatan')
+        ->get();
+
+    // Query bank soal dengan filter opsional
+    $uploads = SoalUpload::query()
+        ->with(['jabatan', 'departemen'])
+        ->withCount('soals')
+
+        ->when($cari !== '', function ($query) use ($cari) {
+            $query->where(
+                'nama_file',
+                'like',
+                '%' . $cari . '%'
+            );
+        })
+
+        ->when(
+            $departemenTerpilih,
+            function ($query) use ($departemenTerpilih) {
+                $query->where(
+                    'departemen_id',
+                    $departemenTerpilih
+                );
+            }
+        )
+
+        ->when(
+            $jabatanTerpilih,
+            function ($query) use ($jabatanTerpilih) {
+                $query->where(
+                    'jabatan_id',
+                    $jabatanTerpilih
+                );
+            }
+        )
+
+        ->latest()
+        ->paginate(20)
+        ->withQueryString();
+
+    return view('hrd.soal.index', compact(
+        'uploads',
+        'departemens',
+        'jabatanFilters',
+        'cari',
+        'departemenTerpilih',
+        'jabatanTerpilih'
+    ));
+}
+
 
     public function create()
     {

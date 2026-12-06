@@ -14,17 +14,18 @@
         'kenaikan_jabatan' => 'Kenaikan Jabatan',
     ];
 
-    $kategori = $kategori ?? request('kategori', 'semua');
-    $departemenTerpilih = $departemenTerpilih ?? request('departemen_id', '');
+    $kategori = $kategori ?? 'semua';
+    $assessmentTerpilih = $assessmentTerpilih ?? null;
+    $filterAktif = filled($assessmentTerpilih);
 @endphp
 
 <div class="w-full min-w-0 space-y-5">
 
-    {{-- ================================================ --}}
-    {{-- HEADER --}}
-    {{-- ================================================ --}}
-    <div class="flex flex-col gap-4 border-b border-[#dfe5df] pb-5
-                sm:flex-row sm:items-start sm:justify-between">
+    {{-- ========================================
+         HEADER HALAMAN
+    ======================================== --}}
+    <div class="flex flex-col gap-4 border-b border-[#dfe5df]
+                pb-5 sm:flex-row sm:items-start sm:justify-between">
 
         <div>
             <h1 class="text-2xl font-bold tracking-tight text-[#304c3f]">
@@ -32,115 +33,130 @@
             </h1>
 
             <p class="mt-1 text-sm text-gray-500">
-                Mengelola assessment, peserta ujian, dan status pelaksanaan assessment.
+                Mengelola assessment, peserta ujian,
+                dan status pelaksanaan assessment.
             </p>
         </div>
 
         <a
             href="{{ route('hrd.assessment.create') }}"
-            class="inline-flex h-11 shrink-0 items-center justify-center
-                   self-start rounded-lg bg-[#4c7b58] px-6
-                   text-sm font-semibold text-white
-                   transition-colors hover:bg-[#304c3f]"
+            class="inline-flex h-11 shrink-0 items-center
+                   justify-center self-start rounded-lg
+                   bg-[#4c7b58] px-6 text-sm font-semibold
+                   text-white transition-colors
+                   hover:bg-[#304c3f]"
         >
             + Buat Assessment
         </a>
+
     </div>
 
-    {{-- ================================================ --}}
-    {{-- NOTIFIKASI --}}
-    {{-- ================================================ --}}
+    {{-- ========================================
+         NOTIFIKASI
+    ======================================== --}}
     @if (session('success'))
-        <div class="rounded-lg border border-green-200 bg-green-50
-                    px-5 py-3 text-sm text-green-800">
+        <div class="rounded-lg border border-green-200
+                    bg-green-50 px-5 py-3 text-sm text-green-800">
             {{ session('success') }}
         </div>
     @endif
 
     @if (session('error'))
-        <div class="rounded-lg border border-red-200 bg-red-50
-                    px-5 py-3 text-sm text-red-700">
+        <div class="rounded-lg border border-red-200
+                    bg-red-50 px-5 py-3 text-sm text-red-700">
             {{ session('error') }}
         </div>
     @endif
 
     @if ($errors->any())
-        <div class="rounded-lg border border-red-200 bg-red-50
-                    px-5 py-3 text-sm text-red-700">
+        <div class="rounded-lg border border-red-200
+                    bg-red-50 px-5 py-3 text-sm text-red-700">
+
             <ul class="list-disc space-y-1 pl-5">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
+
         </div>
     @endif
 
-    {{-- ================================================ --}}
-    {{-- FILTER ASSESSMENT --}}
-    {{-- ================================================ --}}
-    <section class="rounded-xl border border-[#dfe5df] bg-white p-5">
+    {{-- ========================================
+         FILTER ASSESSMENT
+    ======================================== --}}
+    <section class="rounded-xl border border-[#dfe5df]
+                    bg-white p-5">
 
         <form
+            id="form-filter-assessment"
             method="GET"
             action="{{ route('hrd.assessment.index') }}"
             class="flex flex-col gap-3 sm:flex-row sm:items-end"
         >
 
+            {{-- Pertahankan kategori yang aktif --}}
             <input
                 type="hidden"
                 name="kategori"
                 value="{{ $kategori }}"
             >
 
-            {{-- ======================================== --}}
-            {{-- DROPDOWN DEPARTEMEN DENGAN PENCARIAN --}}
-            {{-- ======================================== --}}
+            {{-- SEARCHABLE DROPDOWN --}}
             <div
-                class="relative min-w-0 flex-1"
-                id="departemen-filter-combobox"
+                id="assessment-filter-combobox"
+                class="relative w-full min-w-0 sm:max-w-md"
             >
 
                 <label
-                    for="departemen-filter-trigger"
-                    class="mb-2 block text-sm font-semibold text-[#304c3f]"
+                    for="assessment-filter-trigger"
+                    class="mb-2 block text-sm font-semibold
+                           text-[#304c3f]"
                 >
-                    Departemen
+                    Filter Assessment
                 </label>
 
-                {{-- Select asli untuk pengiriman ke Laravel --}}
+                {{-- SELECT ASLI UNTUK FORM LARAVEL --}}
                 <select
-                    id="filter-departemen-assessment"
-                    name="departemen_id"
+                    id="assessment-filter-select"
+                    name="assessment_id"
                     tabindex="-1"
                     aria-hidden="true"
-                    class="pointer-events-none absolute bottom-0 left-0
-                           h-px w-px opacity-0"
+                    class="pointer-events-none absolute
+                           bottom-0 left-0 h-px w-px opacity-0"
                 >
-                    <option value="">Semua Departemen</option>
 
-                    @foreach ($departemens as $departemen)
+                    <option value="">
+                        Semua Assessment
+                    </option>
+
+                    @foreach ($pilihanAssessments as $pilihan)
+
                         <option
-                            value="{{ $departemen->id }}"
+                            value="{{ $pilihan->id }}"
                             @selected(
-                                (string) $departemenTerpilih ===
-                                (string) $departemen->id
+                                (string) $assessmentTerpilih ===
+                                (string) $pilihan->id
                             )
                         >
-                            {{ $departemen->nama_departemen }}
+                            {{ $pilihan->nama_assessment }}
                         </option>
+
                     @endforeach
+
                 </select>
 
-                {{-- TOMBOL DROPDOWN --}}
+                {{-- TOMBOL PEMBUKA DROPDOWN --}}
                 <button
                     type="button"
-                    id="departemen-filter-trigger"
+                    id="assessment-filter-trigger"
                     aria-haspopup="listbox"
                     aria-expanded="false"
-                    aria-controls="departemen-filter-panel"
-                    class="flex h-11 w-full items-center justify-between
-                           gap-3 rounded-lg border border-[#dfe5df]
-                           bg-white px-4 text-left text-sm text-[#304c3f]
+                    aria-controls="assessment-filter-panel"
+                    class="flex h-11 w-full items-center
+                           justify-between gap-3 rounded-lg
+                           border border-[#dfe5df]
+                           bg-white px-4 text-left
+                           text-sm text-[#304c3f]
                            outline-none transition-colors
                            hover:border-[#4c7b58]
                            focus:border-[#4c7b58]
@@ -148,14 +164,14 @@
                 >
 
                     <span
-                        id="departemen-filter-selected"
+                        id="assessment-filter-selected"
                         class="truncate"
                     >
-                        Semua Departemen
+                        Semua Assessment
                     </span>
 
                     <svg
-                        id="departemen-filter-chevron"
+                        id="assessment-filter-chevron"
                         class="h-4 w-4 shrink-0 text-gray-500
                                transition-transform"
                         viewBox="0 0 24 24"
@@ -164,131 +180,140 @@
                         stroke-width="2"
                         stroke-linecap="round"
                         stroke-linejoin="round"
+                        aria-hidden="true"
                     >
                         <path d="m6 9 6 6 6-6"></path>
                     </svg>
+
                 </button>
 
-                {{-- PANEL PENCARIAN --}}
+                {{-- PANEL DROPDOWN --}}
                 <div
-                    id="departemen-filter-panel"
-                    class="absolute left-0 right-0 top-full z-50 mt-1
-                           hidden overflow-hidden rounded-lg border
-                           border-[#dfe5df] bg-white shadow-lg"
+                    id="assessment-filter-panel"
+                    class="absolute left-0 right-0 top-full
+                           z-50 mt-1 hidden overflow-hidden
+                           rounded-lg border border-[#dfe5df]
+                           bg-white shadow-lg"
                 >
 
-                    {{-- PENCARIAN DI DALAM DROPDOWN --}}
+                    {{-- KOLOM PENCARIAN --}}
                     <div class="border-b border-[#e8ece8] p-2">
+
                         <input
                             type="search"
-                            id="departemen-filter-search"
+                            id="assessment-filter-search"
                             autocomplete="off"
-                            placeholder="Cari nama departemen..."
-                            aria-label="Cari departemen"
-                            class="h-10 w-full rounded-md border
-                                   border-[#dfe5df] bg-white px-3
-                                   text-sm text-gray-800 outline-none
+                            aria-label="Cari nama assessment"
+                            placeholder="Cari nama assessment..."
+                            class="h-10 w-full rounded-md
+                                   border border-[#dfe5df]
+                                   bg-white px-3 text-sm
+                                   text-gray-800 outline-none
                                    placeholder:text-gray-400
                                    focus:border-[#4c7b58]"
                         >
+
                     </div>
 
                     {{-- DAFTAR PILIHAN --}}
                     <div
-                        id="departemen-filter-options"
+                        id="assessment-filter-options"
                         role="listbox"
-                        aria-label="Daftar departemen"
-                        class="max-h-56 overflow-y-auto p-1"
+                        aria-label="Daftar assessment"
+                        class="max-h-60 overflow-y-auto p-1"
                     >
 
                         <button
                             type="button"
                             role="option"
                             aria-selected="false"
-                            data-departemen-filter-option
+                            data-assessment-option
                             data-value=""
-                            data-name="Semua Departemen"
-                            class="block w-full rounded-md px-3 py-2.5
-                                   text-left text-sm text-gray-700
+                            data-name="Semua Assessment"
+                            class="block w-full rounded-md
+                                   px-3 py-2.5 text-left
+                                   text-sm text-gray-700
                                    transition-colors
                                    hover:bg-[#f4f6f3]"
                         >
-                            Semua Departemen
+                            Semua Assessment
                         </button>
 
-                        @foreach ($departemens as $departemen)
+                        @foreach ($pilihanAssessments as $pilihan)
+
                             <button
                                 type="button"
                                 role="option"
                                 aria-selected="false"
-                                data-departemen-filter-option
-                                data-value="{{ $departemen->id }}"
-                                data-name="{{ $departemen->nama_departemen }}"
+                                data-assessment-option
+                                data-value="{{ $pilihan->id }}"
+                                data-name="{{ $pilihan->nama_assessment }}"
                                 class="block w-full rounded-md
-                                       px-3 py-2.5 text-left text-sm
-                                       text-gray-700 transition-colors
+                                       px-3 py-2.5 text-left
+                                       text-sm text-gray-700
+                                       transition-colors
                                        hover:bg-[#f4f6f3]
                                        hover:text-[#304c3f]"
                             >
-                                {{ $departemen->nama_departemen }}
+                                {{ $pilihan->nama_assessment }}
                             </button>
+
                         @endforeach
 
                     </div>
 
-                    {{-- KETIKA PENCARIAN KOSONG --}}
+                    {{-- PESAN TIDAK DITEMUKAN --}}
                     <p
-                        id="departemen-filter-empty"
-                        class="hidden px-4 py-5 text-center
-                               text-sm text-gray-500"
+                        id="assessment-filter-empty"
+                        class="hidden px-4 py-5
+                               text-center text-sm text-gray-500"
                     >
-                        Departemen tidak ditemukan.
+                        Assessment tidak ditemukan.
                     </p>
 
                 </div>
 
             </div>
 
-            {{-- TOMBOL RESET --}}
+            {{-- RESET --}}
             <a
                 href="{{ route('hrd.assessment.index', [
                     'kategori' => $kategori
                 ]) }}"
-                class="inline-flex h-11 min-w-[110px] items-center
-                       justify-center rounded-lg border
-                       border-[#c9d4df] bg-white px-6 text-sm
-                       font-semibold text-[#304c3f]
-                       transition-colors
-                       hover:border-[#4c7b58]
-                       hover:bg-[#f4f6f3]"
+                class="inline-flex h-11 min-w-[110px]
+                       items-center justify-center
+                       rounded-lg border border-red-300
+                       bg-white px-6 text-sm font-semibold
+                       text-red-600 transition-colors
+                       hover:border-red-500 hover:bg-red-50"
             >
                 Reset
             </a>
 
         </form>
 
-        {{-- ======================================== --}}
-        {{-- EMPAT TOMBOL KATEGORI ASSESSMENT --}}
-        {{-- TANPA JUDUL KATEGORI ASSESSMENT --}}
-        {{-- ======================================== --}}
+        {{-- ========================================
+             EMPAT KATEGORI ASSESSMENT
+        ======================================== --}}
         <nav
             aria-label="Filter jenis assessment"
             class="mt-5 grid grid-cols-1 gap-2
                    sm:grid-cols-2 xl:grid-cols-4"
         >
+
             @foreach ($kategoriAssessment as $nilaiKategori => $labelKategori)
 
                 <a
                     href="{{ route('hrd.assessment.index', [
-                        'kategori' => $nilaiKategori,
-                        'departemen_id' => $departemenTerpilih
+                        'kategori' => $nilaiKategori
                     ]) }}"
                     @if ($kategori === $nilaiKategori)
                         aria-current="page"
                     @endif
                     class="inline-flex min-h-11 items-center
-                           justify-center rounded-lg border px-3 py-2
-                           text-center text-sm font-semibold
+                           justify-center rounded-lg border
+                           px-3 py-2 text-center
+                           text-sm font-semibold
                            transition-colors duration-200
                            {{ $kategori === $nilaiKategori
                                 ? 'border-[#4c7b58] bg-[#4c7b58] text-white'
@@ -298,35 +323,65 @@
                 </a>
 
             @endforeach
+
         </nav>
 
     </section>
 
-    {{-- ================================================ --}}
-    {{-- DAFTAR ASSESSMENT --}}
-    {{-- ================================================ --}}
-    <section class="overflow-hidden rounded-xl border
-                    border-[#dfe5df] bg-white">
+    {{-- ========================================
+         DAFTAR ASSESSMENT
+    ======================================== --}}
+    <section class="overflow-hidden rounded-xl
+                    border border-[#dfe5df] bg-white">
 
-        <div class="border-b border-[#dfe5df] px-5 py-4">
-            <h2 class="text-base font-bold text-[#304c3f]">
-                Daftar Assessment
-            </h2>
+        {{-- HEADER TABEL --}}
+        <div class="flex flex-col gap-3 border-b
+                    border-[#dfe5df] px-5 py-4
+                    sm:flex-row sm:items-center sm:justify-between">
 
-            <p class="mt-1 text-xs text-gray-500">
-                Assessment yang terdaftar berdasarkan kategori
-                dan departemen yang dipilih.
-            </p>
+            <div>
+                <h2 class="text-base font-bold text-[#304c3f]">
+                    Daftar Assessment
+                </h2>
+
+                <p class="mt-1 text-xs text-gray-500">
+                    Assessment yang terdaftar berdasarkan
+                    kategori dan assessment yang dipilih.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+
+                <span class="text-xs text-gray-500">
+                    {{ $filterAktif || $kategori !== 'semua'
+                        ? 'Hasil Ditemukan'
+                        : 'Total Assessment' }}
+                </span>
+
+                <span
+                    class="rounded-md bg-[#e8eee9]
+                           px-3 py-1.5 text-xs
+                           font-bold text-[#304c3f]"
+                >
+                    {{ $assessments->total() }}
+                </span>
+
+            </div>
+
         </div>
 
+        {{-- TABEL --}}
         <div class="overflow-x-auto">
 
-            <table class="w-full min-w-[1120px] border-collapse text-sm">
+            <table class="w-full min-w-[1120px]
+                          border-collapse text-sm">
 
                 <thead
-                    class="bg-[#f4f6f3] text-xs uppercase
-                           tracking-wide text-[#304c3f]"
+                    class="bg-[#f4f6f3] text-xs
+                           uppercase tracking-wide
+                           text-[#304c3f]"
                 >
+
                     <tr>
                         <th class="px-4 py-4 text-left font-bold">
                             No
@@ -364,6 +419,7 @@
                             Aksi
                         </th>
                     </tr>
+
                 </thead>
 
                 <tbody class="divide-y divide-[#e8ece8]">
@@ -377,8 +433,9 @@
                                 {{ $assessments->firstItem() + $index }}.
                             </td>
 
-                            {{-- ASSESSMENT --}}
+                            {{-- NAMA ASSESSMENT --}}
                             <td class="px-4 py-4">
+
                                 <p class="font-semibold text-gray-800">
                                     {{ $assessment->nama_assessment }}
                                 </p>
@@ -389,6 +446,7 @@
                                         ?? $assessment->soalUpload?->nama_file
                                         ?? '-' }}
                                 </p>
+
                             </td>
 
                             {{-- JABATAN --}}
@@ -401,9 +459,11 @@
                                 {{ $assessment->departemen?->nama_departemen ?? '-' }}
                             </td>
 
-                            {{-- STANDAR --}}
-                            <td class="px-4 py-4 text-center
-                                       font-semibold text-gray-800">
+                            {{-- STANDAR NILAI --}}
+                            <td
+                                class="px-4 py-4 text-center
+                                       font-semibold text-gray-800"
+                            >
                                 {{ number_format((float) $assessment->standar_nilai, 0) }}
                             </td>
 
@@ -417,15 +477,20 @@
                                 {{ $assessment->peserta_count ?? 0 }} orang
                             </td>
 
-                            {{-- ================================= --}}
-                            {{-- TOGGLE STATUS --}}
-                            {{-- ================================= --}}
+                            {{-- ========================================
+                                 TOGGLE STATUS
+                            ======================================== --}}
                             <td class="px-4 py-4 text-center">
 
-                                @if (in_array($assessment->status, ['aktif', 'draft'], true))
+                                @if (in_array(
+                                    $assessment->status,
+                                    ['aktif', 'draft'],
+                                    true
+                                ))
 
                                     @php
-                                        $isActive = $assessment->status === 'aktif';
+                                        $isActive =
+                                            $assessment->status === 'aktif';
                                     @endphp
 
                                     <form
@@ -458,24 +523,30 @@
                                                             ? 'bg-[#4c7b58]'
                                                             : 'bg-gray-300' }}"
                                             >
+
                                                 <span
-                                                    class="absolute top-0.5 h-5 w-5
-                                                           rounded-full bg-white
-                                                           shadow-sm transition-all
+                                                    class="absolute top-0.5
+                                                           h-5 w-5 rounded-full
+                                                           bg-white shadow-sm
+                                                           transition-all
                                                            {{ $isActive
                                                                 ? 'left-[22px]'
                                                                 : 'left-0.5' }}"
                                                 ></span>
+
                                             </span>
 
                                             <span
-                                                class="min-w-[68px] text-left
-                                                       text-xs font-semibold
+                                                class="min-w-[68px]
+                                                       text-left text-xs
+                                                       font-semibold
                                                        {{ $isActive
                                                             ? 'text-[#304c3f]'
                                                             : 'text-gray-500' }}"
                                             >
-                                                {{ $isActive ? 'Aktif' : 'Tidak Aktif' }}
+                                                {{ $isActive
+                                                    ? 'Aktif'
+                                                    : 'Tidak Aktif' }}
                                             </span>
 
                                         </button>
@@ -507,13 +578,15 @@
 
                             </td>
 
-                            {{-- ================================= --}}
-                            {{-- TOMBOL AKSI --}}
-                            {{-- ================================= --}}
+                            {{-- ========================================
+                                 TOMBOL AKSI
+                            ======================================== --}}
                             <td class="px-4 py-4">
 
-                                <div class="flex items-center
-                                            justify-center gap-2">
+                                <div
+                                    class="flex items-center
+                                           justify-center gap-2"
+                                >
 
                                     {{-- DETAIL --}}
                                     <a
@@ -521,8 +594,9 @@
                                         class="inline-flex h-10 min-w-[75px]
                                                items-center justify-center
                                                rounded-lg border
-                                               border-[#c9d4df] bg-white
-                                               px-3 text-xs font-semibold
+                                               border-[#c9d4df]
+                                               bg-white px-3
+                                               text-xs font-semibold
                                                text-[#304c3f]
                                                transition-colors
                                                hover:border-[#4c7b58]
@@ -575,6 +649,7 @@
                                         >
                                             Hapus
                                         </button>
+
                                     </form>
 
                                 </div>
@@ -586,16 +661,44 @@
                     @empty
 
                         <tr>
-                            <td colspan="9" class="px-6 py-12 text-center">
+                            <td
+                                colspan="9"
+                                class="px-6 py-12 text-center"
+                            >
 
-                                <p class="text-sm font-semibold text-gray-600">
-                                    Belum ada assessment.
-                                </p>
+                                @if ($filterAktif || $kategori !== 'semua')
 
-                                <p class="mt-1 text-xs text-gray-400">
-                                    Assessment akan ditampilkan setelah
-                                    data ditambahkan.
-                                </p>
+                                    <p class="text-sm font-semibold text-gray-600">
+                                        Assessment tidak ditemukan.
+                                    </p>
+
+                                    <p class="mt-1 text-xs text-gray-500">
+                                        Tidak ada assessment yang sesuai
+                                        dengan filter yang dipilih.
+                                    </p>
+
+                                    <a
+                                        href="{{ route('hrd.assessment.index') }}"
+                                        class="mt-3 inline-block
+                                               text-sm font-semibold
+                                               text-[#4c7b58]
+                                               hover:underline"
+                                    >
+                                        Tampilkan semua assessment
+                                    </a>
+
+                                @else
+
+                                    <p class="text-sm font-semibold text-gray-600">
+                                        Belum ada assessment.
+                                    </p>
+
+                                    <p class="mt-1 text-xs text-gray-400">
+                                        Assessment akan ditampilkan
+                                        setelah data ditambahkan.
+                                    </p>
+
+                                @endif
 
                             </td>
                         </tr>
@@ -608,64 +711,86 @@
 
         </div>
 
-        {{-- PAGINATION --}}
+        {{-- ========================================
+             PAGINATION
+        ======================================== --}}
         @if ($assessments->hasPages())
+
             <div class="border-t border-[#dfe5df] px-5 py-4">
                 {{ $assessments->withQueryString()->links() }}
             </div>
+
         @endif
 
     </section>
 
 </div>
 
-{{-- ================================================ --}}
-{{-- JAVASCRIPT SEARCHABLE DROPDOWN --}}
-{{-- ================================================ --}}
+{{-- ========================================
+     JAVASCRIPT SEARCHABLE DROPDOWN
+======================================== --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
     const container = document.getElementById(
-        'departemen-filter-combobox'
+        'assessment-filter-combobox'
     );
 
     const select = document.getElementById(
-        'filter-departemen-assessment'
+        'assessment-filter-select'
     );
 
     const trigger = document.getElementById(
-        'departemen-filter-trigger'
+        'assessment-filter-trigger'
     );
 
     const panel = document.getElementById(
-        'departemen-filter-panel'
+        'assessment-filter-panel'
     );
 
     const search = document.getElementById(
-        'departemen-filter-search'
+        'assessment-filter-search'
     );
 
     const selectedText = document.getElementById(
-        'departemen-filter-selected'
+        'assessment-filter-selected'
     );
 
     const chevron = document.getElementById(
-        'departemen-filter-chevron'
+        'assessment-filter-chevron'
     );
 
     const empty = document.getElementById(
-        'departemen-filter-empty'
+        'assessment-filter-empty'
     );
+
+    const form = document.getElementById(
+        'form-filter-assessment'
+    );
+
+    if (
+        !container ||
+        !select ||
+        !trigger ||
+        !panel ||
+        !search ||
+        !selectedText ||
+        !chevron ||
+        !empty ||
+        !form
+    ) {
+        return;
+    }
 
     const options = Array.from(
         container.querySelectorAll(
-            '[data-departemen-filter-option]'
+            '[data-assessment-option]'
         )
     );
 
-    // ==========================================
+    // =====================================
     // NORMALISASI PENCARIAN
-    // ==========================================
+    // =====================================
     function normalize(text) {
         return String(text ?? '')
             .trim()
@@ -673,18 +798,20 @@ document.addEventListener('DOMContentLoaded', function () {
             .replace(/\s+/g, ' ');
     }
 
-    // ==========================================
+    // =====================================
     // SINKRONKAN PILIHAN
-    // ==========================================
+    // =====================================
     function syncSelection() {
+
         const selectedOption =
             select.options[select.selectedIndex];
 
         selectedText.textContent = selectedOption
             ? selectedOption.textContent.trim()
-            : 'Semua Departemen';
+            : 'Semua Assessment';
 
         options.forEach(option => {
+
             const active =
                 option.dataset.value === select.value;
 
@@ -707,18 +834,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 'text-[#304c3f]',
                 active
             );
+
         });
     }
 
-    // ==========================================
-    // FILTER DEPARTEMEN
-    // ==========================================
+    // =====================================
+    // FILTER NAMA ASSESSMENT
+    // =====================================
     function filterOptions() {
+
         const keyword = normalize(search.value);
 
         let visibleCount = 0;
 
         options.forEach(option => {
+
             const matches = normalize(
                 option.dataset.name
             ).includes(keyword);
@@ -731,6 +861,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (matches) {
                 visibleCount++;
             }
+
         });
 
         empty.classList.toggle(
@@ -739,10 +870,11 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     }
 
-    // ==========================================
+    // =====================================
     // BUKA DROPDOWN
-    // ==========================================
+    // =====================================
     function openDropdown() {
+
         panel.classList.remove('hidden');
 
         trigger.setAttribute(
@@ -759,10 +891,11 @@ document.addEventListener('DOMContentLoaded', function () {
         search.focus();
     }
 
-    // ==========================================
+    // =====================================
     // TUTUP DROPDOWN
-    // ==========================================
+    // =====================================
     function closeDropdown() {
+
         panel.classList.add('hidden');
 
         trigger.setAttribute(
@@ -773,9 +906,9 @@ document.addEventListener('DOMContentLoaded', function () {
         chevron.classList.remove('rotate-180');
     }
 
-    // ==========================================
+    // =====================================
     // EVENT TOMBOL DROPDOWN
-    // ==========================================
+    // =====================================
     trigger.addEventListener('click', function () {
 
         if (panel.classList.contains('hidden')) {
@@ -786,17 +919,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-    // ==========================================
+    // =====================================
     // EVENT PENCARIAN
-    // ==========================================
-    search.addEventListener(
-        'input',
-        filterOptions
-    );
+    // =====================================
+    search.addEventListener('input', filterOptions);
 
-    // ==========================================
-    // EVENT PILIH DEPARTEMEN
-    // ==========================================
+    // =====================================
+    // EVENT MEMILIH ASSESSMENT
+    // =====================================
     options.forEach(option => {
 
         option.addEventListener('click', function () {
@@ -804,20 +934,19 @@ document.addEventListener('DOMContentLoaded', function () {
             select.value = option.dataset.value;
 
             syncSelection();
+
             closeDropdown();
 
-            trigger.focus();
-
-            // Data tabel akan difilter setelah
-            // pengguna menekan tombol Filter.
+            // Langsung jalankan filter.
+            form.requestSubmit();
 
         });
 
     });
 
-    // ==========================================
+    // =====================================
     // KLIK DI LUAR DROPDOWN
-    // ==========================================
+    // =====================================
     document.addEventListener('click', function (event) {
 
         if (!container.contains(event.target)) {
@@ -826,26 +955,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-    // ==========================================
+    // =====================================
     // TOMBOL ESCAPE
-    // ==========================================
+    // =====================================
     container.addEventListener('keydown', function (event) {
 
         if (
             event.key === 'Escape' &&
             !panel.classList.contains('hidden')
         ) {
+
             event.preventDefault();
 
             closeDropdown();
+
             trigger.focus();
         }
 
     });
 
-    // ==========================================
+    // =====================================
     // INISIALISASI
-    // ==========================================
+    // =====================================
     syncSelection();
 
 });

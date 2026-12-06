@@ -21,7 +21,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-
 class AssessmentController extends Controller
 {
     private const TIPE_PROSEDURS = [
@@ -45,8 +44,16 @@ class AssessmentController extends Controller
      * Menampilkan daftar assessment.
      */
     
+/**
+ * Menampilkan daftar assessment HRD.
+ *
+ * Filter:
+ * - Kategori assessment
+ * - Assessment berdasarkan ID
+ */
 public function index(Request $request): View
 {
+    // Validasi parameter filter.
     $validated = $request->validate([
         'kategori' => [
             'sometimes',
@@ -57,56 +64,60 @@ public function index(Request $request): View
                 'kenaikan_jabatan',
             ]),
         ],
-        'departemen_id' => [
+        'assessment_id' => [
             'nullable',
             'integer',
-            'exists:departemens,id',
+            'exists:assessments,id',
         ],
     ]);
 
+    // Menyimpan pilihan filter.
     $kategori = $validated['kategori'] ?? 'semua';
-    $departemenTerpilih = $validated['departemen_id'] ?? null;
 
-    $departemens = Departemen::query()
-        ->orderBy('nama_departemen')
-        ->get(['id', 'nama_departemen']);
+    $assessmentTerpilih =
+        $validated['assessment_id'] ?? null;
 
+    // Query pilihan dropdown.
+    $pilihanQuery = Assessment::query();
+
+    // Filter kategori untuk dropdown.
+    $this->filterKategoriAssessment(
+        $pilihanQuery,
+        $kategori
+    );
+
+    // Daftar pilihan assessment sesuai kategori.
+    $pilihanAssessments = $pilihanQuery
+        ->orderBy('nama_assessment')
+        ->orderBy('id')
+        ->get([
+            'id',
+            'nama_assessment',
+        ]);
+
+    // Query utama daftar assessment.
     $query = Assessment::query()
-        ->with(['jabatan', 'departemen', 'soalUpload'])
-        ->withCount('peserta')
+        ->with([
+            'jabatan',
+            'departemen',
+            'soalUpload',
+        ])
+        ->withCount('peserta');
 
-        ->when(
-            $departemenTerpilih,
-            fn (Builder $query) =>
-                $query->where('departemen_id', $departemenTerpilih)
-        )
+    // Filter kategori untuk tabel.
+    $this->filterKategoriAssessment(
+        $query,
+        $kategori
+    );
 
-        ->when(
-            $kategori === 'pemindahan_jabatan',
-            fn (Builder $query) =>
-                $query->whereHas('jabatan', fn (Builder $query) =>
-                    $query->where('tipe_jabatan', 'operasional')
-                          ->where('level_jabatan', 1)
-                )
-        )
+    // Filter berdasarkan assessment terpilih.
+    $query->when(
+        $assessmentTerpilih,
+        fn (Builder $query) =>
+            $query->whereKey($assessmentTerpilih)
+    );
 
-        ->when(
-            $kategori === 'peningkatan_skill',
-            fn (Builder $query) =>
-                $query->whereHas('jabatan', fn (Builder $query) =>
-                    $query->where('tipe_jabatan', 'operasional')
-                          ->whereBetween('level_jabatan', [2, 5])
-                )
-        )
-
-        ->when(
-            $kategori === 'kenaikan_jabatan',
-            fn (Builder $query) =>
-                $query->whereHas('jabatan', fn (Builder $query) =>
-                    $query->where('tipe_jabatan', 'struktural')
-                )
-        );
-
+    // Pagination tetap mempertahankan filter.
     $assessments = $query
         ->latest()
         ->paginate(10)
@@ -115,9 +126,77 @@ public function index(Request $request): View
     return view('hrd.assessment.index', compact(
         'assessments',
         'kategori',
-        'departemens',
-        'departemenTerpilih'
+        'pilihanAssessments',
+        'assessmentTerpilih'
     ));
+}
+
+/**
+ * Menerapkan kategori assessment.
+ *
+ * Aturan kategori tetap mengikuti
+ * controller lama.
+ */
+private function filterKategoriAssessment(
+    Builder $query,
+    string $kategori
+): void {
+    $query
+
+        // Pemindahan Jabatan:
+        // Jabatan operasional level 1.
+        ->when(
+            $kategori === 'pemindahan_jabatan',
+            fn (Builder $query) =>
+                $query->whereHas(
+                    'jabatan',
+                    fn (Builder $jabatanQuery) =>
+                        $jabatanQuery
+                            ->where(
+                                'tipe_jabatan',
+                                'operasional'
+                            )
+                            ->where(
+                                'level_jabatan',
+                                1
+                            )
+                )
+        )
+
+        // Peningkatan Skill:
+        // Jabatan operasional level 2-5.
+        ->when(
+            $kategori === 'peningkatan_skill',
+            fn (Builder $query) =>
+                $query->whereHas(
+                    'jabatan',
+                    fn (Builder $jabatanQuery) =>
+                        $jabatanQuery
+                            ->where(
+                                'tipe_jabatan',
+                                'operasional'
+                            )
+                            ->whereBetween(
+                                'level_jabatan',
+                                [2, 5]
+                            )
+                )
+        )
+
+        // Kenaikan Jabatan:
+        // Jabatan struktural.
+        ->when(
+            $kategori === 'kenaikan_jabatan',
+            fn (Builder $query) =>
+                $query->whereHas(
+                    'jabatan',
+                    fn (Builder $jabatanQuery) =>
+                        $jabatanQuery->where(
+                            'tipe_jabatan',
+                            'struktural'
+                        )
+                )
+        );
 }
 
 
