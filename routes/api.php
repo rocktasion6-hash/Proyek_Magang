@@ -1,15 +1,17 @@
+
 <?php
 
 use App\Http\Controllers\Api\AssessmentController;
+use App\Http\Controllers\Api\BlockchainBootstrapController;
+use App\Http\Controllers\Api\BlockchainConsensusController;
 use App\Http\Controllers\Api\BlockchainNodeController;
+use App\Http\Controllers\Api\BlockchainPeerController;
 use App\Http\Controllers\Api\BlockchainRecordController;
 use App\Http\Controllers\Api\HasilAssessmentController;
 use App\Http\Controllers\Api\KaryawanController;
 use App\Http\Controllers\Api\PengembanganController;
 use App\Http\Controllers\Api\ReportingController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\BlockchainBootstrapController;
-use App\Http\Controllers\Api\BlockchainPeerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -152,8 +154,8 @@ Route::prefix('reporting')
 | BLOCKCHAIN NODE API
 |--------------------------------------------------------------------------
 |
-| Endpoint ini digunakan untuk komunikasi jaringan
-| Blockchain dan dilindungi dengan Bearer Token.
+| Endpoint komunikasi jaringan Blockchain.
+| Autentikasi Bearer Token ditangani oleh controller.
 |
 */
 
@@ -230,7 +232,7 @@ Route::prefix('node')
 
     });
 
-    /*
+/*
 |--------------------------------------------------------------------------
 | BLOCKCHAIN INITIAL SYNCHRONIZATION
 |--------------------------------------------------------------------------
@@ -243,7 +245,7 @@ Route::post(
     ->middleware('throttle:10,1')
     ->name('api.node.bootstrap');
 
-    /*
+/*
 |--------------------------------------------------------------------------
 | BLOCKCHAIN PEER-TO-PEER API
 |--------------------------------------------------------------------------
@@ -278,5 +280,68 @@ Route::prefix('node/peers')
             '/{peerId}/compare',
             [BlockchainPeerController::class, 'comparePeer']
         )->name('compare-peer');
+
+    });
+
+/*
+|--------------------------------------------------------------------------
+| BLOCKCHAIN CONSENSUS API
+|--------------------------------------------------------------------------
+|
+| Endpoint untuk mekanisme Signed Quorum Consensus.
+| Minimum persetujuan validator mengikuti konfigurasi Blockchain.
+|
+*/
+
+Route::prefix('node/consensus')
+    ->name('api.node.consensus.')
+    ->middleware('throttle:60,1')
+    ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | CONSENSUS STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/status',
+            [BlockchainConsensusController::class, 'status']
+        )->name('status');
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDATOR VOTING
+        |--------------------------------------------------------------------------
+        */
+
+        Route::post(
+            '/vote',
+            [BlockchainConsensusController::class, 'vote']
+        )->name('vote');
+
+        /*
+        |--------------------------------------------------------------------------
+        | BLOCK COMMIT
+        |--------------------------------------------------------------------------
+        */
+
+        Route::post(
+            '/commit',
+            [BlockchainConsensusController::class, 'commit']
+        )->name('commit');
+
+        /*
+        |--------------------------------------------------------------------------
+        | CONSENSUS CERTIFICATE
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/certificate/{blockNumber}',
+            [BlockchainConsensusController::class, 'certificate']
+        )
+            ->whereNumber('blockNumber')
+            ->name('certificate');
 
     });

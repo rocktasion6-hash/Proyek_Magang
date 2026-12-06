@@ -20,6 +20,7 @@ use App\Http\Controllers\Hrd\SoalController;
 use App\Http\Controllers\HrdDashboardController;
 use App\Http\Controllers\KaryawanDashboardController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Hrd\SystemMonitoringController;
 
 /*
 |--------------------------------------------------------------------------
@@ -46,6 +47,9 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::middleware(['auth', 'role:hrd'])->group(function () {
     Route::get('/hrd/dashboard', [HrdDashboardController::class, 'index'])->name('hrd.dashboard');
+    Route::get('/hrd/monitoring', [SystemMonitoringController::class,'index'])->name('hrd.monitoring.index');
+    Route::get('/hrd/monitoring/distributed-data', [SystemMonitoringController::class,'distributedData'])->name('hrd.monitoring.distributed-data');
+    Route::get('/hrd/monitoring/infrastructure-data', [SystemMonitoringController::class,'infrastructureData'])->name('hrd.monitoring.infrastructure-data');
     Route::get('/hrd/soal/upload', [SoalController::class, 'uploadForm'])->name('hrd.soal.upload');
     Route::post('/hrd/soal/upload', [SoalController::class, 'uploadStore'])->name('hrd.soal.upload.store');
     Route::get('/hrd/soal/batch/{soalUpload}', [SoalController::class, 'showUpload'])->name('hrd.soal.upload.show');

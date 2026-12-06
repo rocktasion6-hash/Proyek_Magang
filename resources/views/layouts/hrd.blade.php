@@ -516,32 +516,54 @@
             </a>
         </div>
 
-        <div class="menu-title">
-            Riwayat &amp; Laporan
-        </div>
+       <div class="menu-title">
+    Riwayat &amp; Laporan
+</div>
 
-        <div class="menu">
-            <a
-                href="{{ route('hrd.riwayat.index') }}"
-                class="{{ request()->routeIs('hrd.riwayat.*') ? 'active' : '' }}"
-            >
-                Riwayat
-            </a>
+<div class="menu">
 
-            <a
-                href="{{ route('hrd.laporan.index') }}"
-                class="{{ request()->routeIs('hrd.laporan.*') ? 'active' : '' }}"
-            >
-                Laporan &amp; Analitik
-            </a>
+    <a
+        href="{{ route('hrd.riwayat.index') }}"
+        class="{{ request()->routeIs('hrd.riwayat.*') ? 'active' : '' }}"
+    >
+        Riwayat
+    </a>
 
-            <a
-                href="{{ route('hrd.blockchain.index') }}"
-                class="{{ request()->routeIs('hrd.blockchain.*') ? 'active' : '' }}"
-            >
-                Blockchain Explorer
-            </a>
-        </div>
+    <a
+        href="{{ route('hrd.laporan.index') }}"
+        class="{{ request()->routeIs('hrd.laporan.*') ? 'active' : '' }}"
+    >
+        Laporan &amp; Analitik
+    </a>
+
+    <a
+        href="{{ route('hrd.blockchain.index') }}"
+        class="{{ request()->routeIs('hrd.blockchain.*') ? 'active' : '' }}"
+    >
+        Blockchain Explorer
+    </a>
+
+</div>
+
+{{-- ========================================== --}}
+{{-- MONITORING SISTEM --}}
+{{-- ========================================== --}}
+
+<div class="menu-title">
+    Sistem
+</div>
+
+<div class="menu">
+
+    <a
+        href="{{ route('hrd.monitoring.index') }}"
+        class="{{ request()->routeIs('hrd.monitoring.*') ? 'active' : '' }}"
+    >
+        Monitoring Sistem
+    </a>
+
+</div>
+       
 
         <div class="logout-section">
             <form method="POST" action="{{ route('logout') }}">

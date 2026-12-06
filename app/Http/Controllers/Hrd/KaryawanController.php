@@ -19,6 +19,12 @@ use Illuminate\Validation\Rule;
 
 class KaryawanController extends Controller
 {
+    /*
+    |--------------------------------------------------------------------------
+    | DAFTAR KARYAWAN
+    |--------------------------------------------------------------------------
+    */
+
     public function index(Request $request)
     {
         $query = Karyawan::with([
@@ -28,15 +34,26 @@ class KaryawanController extends Controller
         ]);
 
         if ($request->filled('search')) {
+
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
-                $q->where('nama', 'like', '%'.$search.'%')
-                    ->orWhere('nik', 'like', '%'.$search.'%');
+
+                $q->where(
+                    'nama',
+                    'like',
+                    '%'.$search.'%'
+                )->orWhere(
+                    'nik',
+                    'like',
+                    '%'.$search.'%'
+                );
+
             });
         }
 
         if ($request->filled('departemen_id')) {
+
             $query->where(
                 'departemen_id',
                 $request->departemen_id
@@ -44,6 +61,7 @@ class KaryawanController extends Controller
         }
 
         if ($request->filled('status')) {
+
             $query->where(
                 'status',
                 $request->status
@@ -68,6 +86,12 @@ class KaryawanController extends Controller
         );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | FORM TAMBAH KARYAWAN
+    |--------------------------------------------------------------------------
+    */
+
     public function create()
     {
         $departemens = Departemen::orderBy(
@@ -80,9 +104,16 @@ class KaryawanController extends Controller
         );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | SIMPAN KARYAWAN BARU
+    |--------------------------------------------------------------------------
+    */
+
     public function store(Request $request)
     {
         $validated = $request->validate([
+
             'nik' => [
                 'required',
                 'string',
@@ -142,73 +173,156 @@ class KaryawanController extends Controller
             ],
         ]);
 
-        // Jabatan awal karyawan baru selalu "Crew".
+        /*
+        |--------------------------------------------------------------------------
+        | JABATAN AWAL CREW
+        |--------------------------------------------------------------------------
+        */
+
         $jabatanCrew = Jabatan::whereRaw(
             'LOWER(TRIM(nama_jabatan)) = ?',
             ['crew']
         )->first();
 
         if (! $jabatanCrew) {
+
             return back()
                 ->with(
                     'error',
-                    'Jabatan "Crew" belum ada di database. Silakan tambahkan jabatan Crew terlebih dahulu.'
+                    'Jabatan "Crew" belum ada di database. '
+                    .'Silakan tambahkan jabatan Crew terlebih dahulu.'
                 )
                 ->withInput();
         }
 
-        DB::transaction(function () use ($validated, $jabatanCrew) {
+        /*
+        |--------------------------------------------------------------------------
+        | DATABASE TRANSACTION
+        |--------------------------------------------------------------------------
+        */
+
+        DB::transaction(function () use (
+            $validated,
+            $jabatanCrew
+        ) {
 
             /*
             |--------------------------------------------------------------------------
-            | 1. Buat akun User
+            | 1. BUAT AKUN USER
             |--------------------------------------------------------------------------
             */
 
             $user = User::create([
-                'username' => $validated['username'],
-                'name' => $validated['nama'],
-                'email' => $validated['email'],
-                'password' => Hash::make(
-                    $validated['password']
-                ),
+
+                'username' =>
+                    $validated['username'],
+
+                'name' =>
+                    $validated['nama'],
+
+                'email' =>
+                    $validated['email'],
+
+                'password' =>
+                    Hash::make(
+                        $validated['password']
+                    ),
+
                 'role' => 'karyawan',
+
             ]);
 
             /*
             |--------------------------------------------------------------------------
-            | 2. Buat data Karyawan
+            | 2. BUAT DATA KARYAWAN
             |--------------------------------------------------------------------------
             */
 
             $karyawan = Karyawan::create([
-                'user_id' => $user->id,
-                'nik' => $validated['nik'],
-                'nama' => $validated['nama'],
-                'pt' => $validated['pt'] ?? null,
-                'departemen_id' => $validated['departemen_id'],
-                'jabatan_id' => $jabatanCrew->id,
+
+                'user_id' =>
+                    $user->id,
+
+                'nik' =>
+                    $validated['nik'],
+
+                'nama' =>
+                    $validated['nama'],
+
+                'pt' =>
+                    $validated['pt'] ?? null,
+
+                'departemen_id' =>
+                    $validated['departemen_id'],
+
+                'jabatan_id' =>
+                    $jabatanCrew->id,
+
                 'level' => null,
-                'tanggal_masuk' => $validated['tanggal_masuk'],
-                'status' => $validated['status'],
+
+                'tanggal_masuk' =>
+                    $validated['tanggal_masuk'],
+
+                'status' =>
+                    $validated['status'],
+
             ]);
 
             /*
             |--------------------------------------------------------------------------
-            | 3. Buat riwayat jabatan awal
+            | 3. BUAT RIWAYAT JABATAN AWAL
             |--------------------------------------------------------------------------
             */
 
             RiwayatJabatan::create([
-                'karyawan_id' => $karyawan->id,
-                'jabatan_id' => $karyawan->jabatan_id,
-                'jenis_perubahan' => 'awal',
-                'pengajuan_pengembangan_id' => null,
-                'hasil_assessment_id' => null,
-                'tanggal_mulai' => $karyawan->tanggal_masuk,
-                'tanggal_selesai' => null,
-                'keterangan' => 'Jabatan awal saat karyawan mulai bekerja.',
+
+                'karyawan_id' =>
+                    $karyawan->id,
+
+                'jabatan_id' =>
+                    $karyawan->jabatan_id,
+
+                'jenis_perubahan' =>
+                    'awal',
+
+                'pengajuan_pengembangan_id' =>
+                    null,
+
+                'hasil_assessment_id' =>
+                    null,
+
+                'tanggal_mulai' =>
+                    $karyawan->tanggal_masuk,
+
+                'tanggal_selesai' =>
+                    null,
+
+                'keterangan' =>
+                    'Jabatan awal saat karyawan mulai bekerja.',
+
             ]);
+
+            /*
+            |--------------------------------------------------------------------------
+            | 4. CATAT EVENT BLOCKCHAIN
+            |--------------------------------------------------------------------------
+            |
+            | Event karyawan_dibuat disimpan pada ledger
+            | pusat dalam transaksi database yang sama.
+            |
+            | Scheduler akan mendeteksi blok baru dan
+            | menjalankan konsensus melalui Queue Worker.
+            |
+            */
+
+            $karyawan->refresh();
+
+            app(BlockchainService::class)
+                ->recordKaryawanEvent(
+                    'karyawan_dibuat',
+                    $karyawan
+                );
+
         });
 
         return redirect()
@@ -218,6 +332,12 @@ class KaryawanController extends Controller
                 'Karyawan dan akun login berhasil dibuat.'
             );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | DETAIL KARYAWAN
+    |--------------------------------------------------------------------------
+    */
 
     public function show(Karyawan $karyawan)
     {
@@ -234,12 +354,19 @@ class KaryawanController extends Controller
         $skillIds = $karyawan->skills
             ->pluck('id');
 
-        $isCrew = $karyawan->jabatan &&
-            mb_strtolower(trim($karyawan->jabatan->nama_jabatan)) === 'crew';
+        $isCrew = $karyawan->jabatan
+            && mb_strtolower(
+                trim(
+                    $karyawan->jabatan->nama_jabatan
+                )
+            ) === 'crew';
 
         $availableSkills = $isCrew
             ? collect()
-            : Skill::whereNotIn('id', $skillIds)
+            : Skill::whereNotIn(
+                'id',
+                $skillIds
+            )
                 ->orderBy('nama_skill')
                 ->get();
 
@@ -253,28 +380,54 @@ class KaryawanController extends Controller
         );
     }
 
-    public function edit(Karyawan $karyawan): View
-    {
-        $departemens = Departemen::orderBy('nama_departemen')->get();
-        $jabatans = Jabatan::orderBy('level_jabatan')
+    /*
+    |--------------------------------------------------------------------------
+    | FORM EDIT KARYAWAN
+    |--------------------------------------------------------------------------
+    */
+
+    public function edit(
+        Karyawan $karyawan
+    ): View {
+
+        $departemens = Departemen::orderBy(
+            'nama_departemen'
+        )->get();
+
+        $jabatans = Jabatan::orderBy(
+            'level_jabatan'
+        )
             ->orderBy('nama_jabatan')
             ->get();
 
         return view(
             'hrd.karyawan.edit',
-            compact('karyawan', 'departemens', 'jabatans')
+            compact(
+                'karyawan',
+                'departemens',
+                'jabatans'
+            )
         );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE DATA KARYAWAN
+    |--------------------------------------------------------------------------
+    */
 
     public function update(
         Request $request,
         Karyawan $karyawan
     ) {
+
         $validated = $request->validate([
+
             'nik' => [
                 'required',
                 'string',
                 'max:50',
+
                 Rule::unique(
                     'karyawans',
                     'nik'
@@ -305,6 +458,7 @@ class KaryawanController extends Controller
 
             'status' => [
                 'required',
+
                 Rule::in([
                     'aktif',
                     'nonaktif',
@@ -312,14 +466,97 @@ class KaryawanController extends Controller
             ],
         ]);
 
-        $karyawan->update([
-            'nik' => $validated['nik'],
-            'nama' => $validated['nama'],
-            'pt' => $validated['pt'] ?? null,
-            'departemen_id' => $validated['departemen_id'],
-            'tanggal_masuk' => $validated['tanggal_masuk'],
-            'status' => $validated['status'],
-        ]);
+        /*
+        |--------------------------------------------------------------------------
+        | UPDATE KARYAWAN DAN BLOCKCHAIN
+        |--------------------------------------------------------------------------
+        */
+
+        $changed = DB::transaction(
+            function () use (
+                $validated,
+                $karyawan
+            ): bool {
+
+                /*
+                |--------------------------------------------------------------------------
+                | LOCK CURRENT EMPLOYEE
+                |--------------------------------------------------------------------------
+                */
+
+                $employee = Karyawan::query()
+                    ->whereKey($karyawan->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                /*
+                |--------------------------------------------------------------------------
+                | PREPARE UPDATED DATA
+                |--------------------------------------------------------------------------
+                */
+
+                $employee->fill([
+
+                    'nik' =>
+                        $validated['nik'],
+
+                    'nama' =>
+                        $validated['nama'],
+
+                    'pt' =>
+                        $validated['pt'] ?? null,
+
+                    'departemen_id' =>
+                        $validated['departemen_id'],
+
+                    'tanggal_masuk' =>
+                        $validated['tanggal_masuk'],
+
+                    'status' =>
+                        $validated['status'],
+
+                ]);
+
+                /*
+                |--------------------------------------------------------------------------
+                | PREVENT UNNECESSARY BLOCK
+                |--------------------------------------------------------------------------
+                |
+                | Jika data tidak berubah, tidak perlu
+                | membuat event Blockchain baru.
+                |
+                */
+
+                if (! $employee->isDirty()) {
+                    return false;
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | SAVE EMPLOYEE UPDATE
+                |--------------------------------------------------------------------------
+                */
+
+                $employee->save();
+
+                $employee->refresh();
+
+                /*
+                |--------------------------------------------------------------------------
+                | RECORD BLOCKCHAIN UPDATE EVENT
+                |--------------------------------------------------------------------------
+                */
+
+                app(BlockchainService::class)
+                    ->recordKaryawanEvent(
+                        'karyawan_diubah',
+                        $employee
+                    );
+
+                return true;
+
+            }
+        );
 
         return redirect()
             ->route(
@@ -328,52 +565,116 @@ class KaryawanController extends Controller
             )
             ->with(
                 'success',
-                'Data karyawan berhasil diperbarui.'
+                $changed
+                    ? 'Data karyawan berhasil diperbarui.'
+                    : 'Tidak ada perubahan pada data karyawan.'
             );
     }
 
-    public function destroy(Karyawan $karyawan): RedirectResponse
-    {
+    /*
+    |--------------------------------------------------------------------------
+    | HAPUS KARYAWAN
+    |--------------------------------------------------------------------------
+    */
+
+    public function destroy(
+        Karyawan $karyawan
+    ): RedirectResponse {
+
         $user = $karyawan->user;
 
-        DB::transaction(function () use ($karyawan, $user): void {
-            $blockchain = app(BlockchainService::class);
+        DB::transaction(
+            function () use (
+                $karyawan,
+                $user
+            ): void {
 
-            foreach ($karyawan->pengajuanPengembangans()->lockForUpdate()->get() as $application) {
-                $blockchain->recordPengembanganEvent(
-                    'pengajuan_pengembangan_dihapus',
-                    $application,
-                    true
+                $blockchain = app(
+                    BlockchainService::class
                 );
-            }
 
-            foreach (
-                $karyawan->assessmentPeserta()
-                    ->with('hasilAssessment')
-                    ->lockForUpdate()
-                    ->get() as $participant
-            ) {
-                if ($participant->hasilAssessment) {
-                    $blockchain->recordAssessmentResultEvent(
-                        $participant->hasilAssessment,
-                        'hasil_assessment_dihapus',
-                        true
-                    );
+                /*
+                |--------------------------------------------------------------------------
+                | RECORD PENGEMBANGAN DELETION
+                |--------------------------------------------------------------------------
+                */
+
+                foreach (
+                    $karyawan
+                        ->pengajuanPengembangans()
+                        ->lockForUpdate()
+                        ->get()
+                    as $application
+                ) {
+
+                    $blockchain
+                        ->recordPengembanganEvent(
+                            'pengajuan_pengembangan_dihapus',
+                            $application,
+                            true
+                        );
                 }
 
-                $blockchain->recordAssessmentParticipantEvent(
-                    'assessment_peserta_dihapus',
-                    $participant,
-                    true
-                );
+                /*
+                |--------------------------------------------------------------------------
+                | RECORD ASSESSMENT DELETION
+                |--------------------------------------------------------------------------
+                */
+
+                foreach (
+                    $karyawan
+                        ->assessmentPeserta()
+                        ->with('hasilAssessment')
+                        ->lockForUpdate()
+                        ->get()
+                    as $participant
+                ) {
+
+                    if ($participant->hasilAssessment) {
+
+                        $blockchain
+                            ->recordAssessmentResultEvent(
+                                $participant->hasilAssessment,
+                                'hasil_assessment_dihapus',
+                                true
+                            );
+                    }
+
+                    $blockchain
+                        ->recordAssessmentParticipantEvent(
+                            'assessment_peserta_dihapus',
+                            $participant,
+                            true
+                        );
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | RECORD EMPLOYEE DELETION
+                |--------------------------------------------------------------------------
+                */
+
+                $blockchain
+                    ->recordKaryawanDeletionEvent(
+                        $karyawan
+                    );
+
+                /*
+                |--------------------------------------------------------------------------
+                | DELETE EMPLOYEE AND ACCOUNT
+                |--------------------------------------------------------------------------
+                */
+
+                $karyawan
+                    ->pengajuanPengembangans()
+                    ->delete();
+
+                $karyawan->delete();
+
+                $user?->delete();
+
             }
-
-            $blockchain->recordKaryawanDeletionEvent($karyawan);
-
-            $karyawan->pengajuanPengembangans()->delete();
-            $karyawan->delete();
-            $user?->delete();
-        });
+        );
 
         return redirect()
             ->route('hrd.karyawan.index')

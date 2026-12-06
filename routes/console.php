@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Foundation\Inspiring;
@@ -10,7 +11,7 @@ Artisan::command('inspire', function () {
 
 /*
 |--------------------------------------------------------------------------
-| Data Warehouse - Distributed ETL Scheduler
+| DATA WAREHOUSE - DISTRIBUTED ETL SCHEDULER
 |--------------------------------------------------------------------------
 */
 
@@ -19,4 +20,17 @@ Schedule::command('warehouse:dispatch')
     ->withoutOverlapping(10)
     ->appendOutputTo(
         storage_path('logs/warehouse-dispatch.log')
+    );
+
+/*
+|--------------------------------------------------------------------------
+| BLOCKCHAIN - AUTOMATIC SYNCHRONIZATION SCHEDULER
+|--------------------------------------------------------------------------
+*/
+
+Schedule::command('blockchain:dispatch')
+    ->everyMinute()
+    ->withoutOverlapping(10)
+    ->appendOutputTo(
+        storage_path('logs/blockchain-dispatch.log')
     );
