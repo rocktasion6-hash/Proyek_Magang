@@ -329,6 +329,52 @@
             break-inside: avoid;
         }
 
+
+/* ANALISIS HASIL ASSESSMENT SAAT PRINT */
+
+.hasil-print-analisis {
+    display: block !important;
+    width: 100% !important;
+    margin-top: 14px !important;
+    padding: 12px !important;
+    border: 1px solid #dfe5df !important;
+    border-radius: 8px !important;
+    background: white !important;
+    box-shadow: none !important;
+}
+
+.hasil-print-analisis .overflow-x-auto {
+    overflow: visible !important;
+}
+
+.hasil-print-analisis table {
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+    font-size: 9px !important;
+}
+
+.hasil-print-analisis th,
+.hasil-print-analisis td {
+    padding: 7px 5px !important;
+    font-size: 9px !important;
+}
+
+.hasil-print-analisis thead {
+    display: table-header-group !important;
+}
+
+.hasil-print-analisis tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+}
+
+.hasil-print-analisis h2 {
+    font-size: 12px !important;
+    break-after: avoid !important;
+}
+        
+
         * {
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
@@ -676,7 +722,7 @@
     {{-- ANALISIS KESALAHAN PER TIPE JAWABAN --}}
     {{-- ================================================= --}}
 
-    <section class="hasil-no-print rounded-xl
+    <section class="hasil-print-analisis rounded-xl
                     border border-[#dfe5df] bg-white p-5">
 
         <div class="mb-3 overflow-hidden
@@ -780,7 +826,7 @@
     {{-- ANALISIS POIN PENGETAHUAN --}}
     {{-- ================================================= --}}
 
-    <section class="hasil-no-print rounded-xl
+    <section class="hasil-print-analisis rounded-xl
                     border border-[#dfe5df] bg-white p-5">
 
         <div class="mb-3 overflow-hidden
