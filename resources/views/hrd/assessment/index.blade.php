@@ -1,8 +1,8 @@
-
 @extends('layouts.hrd')
 
 @section('title', 'Manajemen Assessment')
 @section('page_title', 'Manajemen Assessment')
+@section('page_description', 'Mengelola data assessment dan peserta ujian karyawan.')
 
 @section('content')
 
@@ -14,643 +14,761 @@
         'kenaikan_jabatan' => 'Kenaikan Jabatan',
     ];
 
-    $kategori = $kategori ?? 'semua';
-    $assessmentTerpilih = $assessmentTerpilih ?? null;
-    $filterAktif = filled($assessmentTerpilih);
+    $headerCellClass = '
+        box-border h-[52px] px-2.5 py-3
+        align-middle whitespace-nowrap
+        font-bold leading-[1.4]
+        max-[640px]:py-[11px]
+    ';
+
+    $bodyCellClass = '
+        box-border px-2.5 py-3.5
+        align-middle leading-normal
+        max-[640px]:py-3
+    ';
+
+    $textWrapClass = '
+        min-w-0 whitespace-normal
+        [overflow-wrap:anywhere]
+        [word-break:normal]
+    ';
+
+    $actionButtonClass = '
+        box-border inline-flex
+        h-10 w-[82px] min-w-[82px]
+        shrink-0 cursor-pointer
+        items-center justify-center
+        whitespace-nowrap rounded-lg
+        border m-0 px-2 py-0
+        text-[13px] font-semibold leading-none
+        transition-[background-color,border-color,color]
+        duration-[180ms] ease-[ease]
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        motion-reduce:!transition-none
+    ';
+
+    $dropdownLinkClass = '
+        box-border flex w-full min-h-[38px]
+        items-center rounded-md
+        px-3 py-[9px]
+        text-left text-[13px] font-medium
+        leading-[1.4] text-[#2c4a3e]
+        no-underline
+        transition-[background-color,color]
+        duration-150 ease-[ease]
+        focus-visible:bg-[#edf3ee]
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-[#4c7b58]
+        focus-visible:outline-offset-[-2px]
+        motion-reduce:!transition-none
+    ';
+
+    $statusBadgeClass = '
+        box-border inline-flex
+        h-[30px] min-w-[90px]
+        items-center justify-center
+        whitespace-nowrap rounded-md
+        px-2.5 text-xs font-semibold
+        leading-none
+    ';
 @endphp
 
-<div class="w-full min-w-0 space-y-5">
+<div class="assessment-page box-border w-full min-w-0 max-w-full space-y-5">
 
-    {{-- ========================================
-         HEADER HALAMAN
-    ======================================== --}}
-    <div class="flex flex-col gap-4 border-b border-[#dfe5df]
-                pb-5 sm:flex-row sm:items-start sm:justify-between">
+    {{-- =========================================
+         TOMBOL BUAT ASSESSMENT
+         Hanya muncul jika belum ada assessment
+    ========================================= --}}
 
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-[#304c3f]">
-                Manajemen Assessment
-            </h1>
+    @if ($assessments->isEmpty())
 
-            <p class="mt-1 text-sm text-gray-500">
-                Mengelola assessment, peserta ujian,
-                dan status pelaksanaan assessment.
-            </p>
-        </div>
+        <div class="flex w-full items-center justify-end">
 
-        <a
-            href="{{ route('hrd.assessment.create') }}"
-            class="inline-flex h-11 shrink-0 items-center
-                   justify-center self-start rounded-lg
-                   bg-[#4c7b58] px-6 text-sm font-semibold
-                   text-white transition-colors
-                   hover:bg-[#304c3f]"
-        >
-            + Buat Assessment
-        </a>
-
-    </div>
-
-    {{-- ========================================
-         NOTIFIKASI
-    ======================================== --}}
-    @if (session('success'))
-        <div class="rounded-lg border border-green-200
-                    bg-green-50 px-5 py-3 text-sm text-green-800">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div class="rounded-lg border border-red-200
-                    bg-red-50 px-5 py-3 text-sm text-red-700">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="rounded-lg border border-red-200
-                    bg-red-50 px-5 py-3 text-sm text-red-700">
-
-            <ul class="list-disc space-y-1 pl-5">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-
-        </div>
-    @endif
-
-    {{-- ========================================
-         FILTER ASSESSMENT
-    ======================================== --}}
-    <section class="rounded-xl border border-[#dfe5df]
-                    bg-white p-5">
-
-        <form
-            id="form-filter-assessment"
-            method="GET"
-            action="{{ route('hrd.assessment.index') }}"
-            class="flex flex-col gap-3 sm:flex-row sm:items-end"
-        >
-
-            {{-- Pertahankan kategori yang aktif --}}
-            <input
-                type="hidden"
-                name="kategori"
-                value="{{ $kategori }}"
-            >
-
-            {{-- SEARCHABLE DROPDOWN --}}
-            <div
-                id="assessment-filter-combobox"
-                class="relative w-full min-w-0 sm:max-w-md"
-            >
-
-                <label
-                    for="assessment-filter-trigger"
-                    class="mb-2 block text-sm font-semibold
-                           text-[#304c3f]"
-                >
-                    Filter Assessment
-                </label>
-
-                {{-- SELECT ASLI UNTUK FORM LARAVEL --}}
-                <select
-                    id="assessment-filter-select"
-                    name="assessment_id"
-                    tabindex="-1"
-                    aria-hidden="true"
-                    class="pointer-events-none absolute
-                           bottom-0 left-0 h-px w-px opacity-0"
-                >
-
-                    <option value="">
-                        Semua Assessment
-                    </option>
-
-                    @foreach ($pilihanAssessments as $pilihan)
-
-                        <option
-                            value="{{ $pilihan->id }}"
-                            @selected(
-                                (string) $assessmentTerpilih ===
-                                (string) $pilihan->id
-                            )
-                        >
-                            {{ $pilihan->nama_assessment }}
-                        </option>
-
-                    @endforeach
-
-                </select>
-
-                {{-- TOMBOL PEMBUKA DROPDOWN --}}
-                <button
-                    type="button"
-                    id="assessment-filter-trigger"
-                    aria-haspopup="listbox"
-                    aria-expanded="false"
-                    aria-controls="assessment-filter-panel"
-                    class="flex h-11 w-full items-center
-                           justify-between gap-3 rounded-lg
-                           border border-[#dfe5df]
-                           bg-white px-4 text-left
-                           text-sm text-[#304c3f]
-                           outline-none transition-colors
-                           hover:border-[#4c7b58]
-                           focus:border-[#4c7b58]
-                           focus:ring-2 focus:ring-[#4c7b58]/10"
-                >
-
-                    <span
-                        id="assessment-filter-selected"
-                        class="truncate"
-                    >
-                        Semua Assessment
-                    </span>
-
-                    <svg
-                        id="assessment-filter-chevron"
-                        class="h-4 w-4 shrink-0 text-gray-500
-                               transition-transform"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                    >
-                        <path d="m6 9 6 6 6-6"></path>
-                    </svg>
-
-                </button>
-
-                {{-- PANEL DROPDOWN --}}
-                <div
-                    id="assessment-filter-panel"
-                    class="absolute left-0 right-0 top-full
-                           z-50 mt-1 hidden overflow-hidden
-                           rounded-lg border border-[#dfe5df]
-                           bg-white shadow-lg"
-                >
-
-                    {{-- KOLOM PENCARIAN --}}
-                    <div class="border-b border-[#e8ece8] p-2">
-
-                        <input
-                            type="search"
-                            id="assessment-filter-search"
-                            autocomplete="off"
-                            aria-label="Cari nama assessment"
-                            placeholder="Cari nama assessment..."
-                            class="h-10 w-full rounded-md
-                                   border border-[#dfe5df]
-                                   bg-white px-3 text-sm
-                                   text-gray-800 outline-none
-                                   placeholder:text-gray-400
-                                   focus:border-[#4c7b58]"
-                        >
-
-                    </div>
-
-                    {{-- DAFTAR PILIHAN --}}
-                    <div
-                        id="assessment-filter-options"
-                        role="listbox"
-                        aria-label="Daftar assessment"
-                        class="max-h-60 overflow-y-auto p-1"
-                    >
-
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected="false"
-                            data-assessment-option
-                            data-value=""
-                            data-name="Semua Assessment"
-                            class="block w-full rounded-md
-                                   px-3 py-2.5 text-left
-                                   text-sm text-gray-700
-                                   transition-colors
-                                   hover:bg-[#f4f6f3]"
-                        >
-                            Semua Assessment
-                        </button>
-
-                        @foreach ($pilihanAssessments as $pilihan)
-
-                            <button
-                                type="button"
-                                role="option"
-                                aria-selected="false"
-                                data-assessment-option
-                                data-value="{{ $pilihan->id }}"
-                                data-name="{{ $pilihan->nama_assessment }}"
-                                class="block w-full rounded-md
-                                       px-3 py-2.5 text-left
-                                       text-sm text-gray-700
-                                       transition-colors
-                                       hover:bg-[#f4f6f3]
-                                       hover:text-[#304c3f]"
-                            >
-                                {{ $pilihan->nama_assessment }}
-                            </button>
-
-                        @endforeach
-
-                    </div>
-
-                    {{-- PESAN TIDAK DITEMUKAN --}}
-                    <p
-                        id="assessment-filter-empty"
-                        class="hidden px-4 py-5
-                               text-center text-sm text-gray-500"
-                    >
-                        Assessment tidak ditemukan.
-                    </p>
-
-                </div>
-
-            </div>
-
-            {{-- RESET --}}
             <a
-                href="{{ route('hrd.assessment.index', [
-                    'kategori' => $kategori
-                ]) }}"
-                class="inline-flex h-11 min-w-[110px]
+                href="{{ route('hrd.assessment.create') }}"
+                class="inline-flex h-11 shrink-0
                        items-center justify-center
-                       rounded-lg border border-red-300
-                       bg-white px-6 text-sm font-semibold
-                       text-red-600 transition-colors
-                       hover:border-red-500 hover:bg-red-50"
+                       whitespace-nowrap rounded-lg
+                       bg-[#4c7b58] px-5
+                       text-sm font-semibold text-white
+                       transition-colors duration-200
+                       hover:bg-[#2c4a3e]"
             >
-                Reset
+                Buat Assessment
             </a>
 
-        </form>
+        </div>
 
-        {{-- ========================================
-             EMPAT KATEGORI ASSESSMENT
-        ======================================== --}}
-        <nav
-            aria-label="Filter jenis assessment"
-            class="mt-5 grid grid-cols-1 gap-2
-                   sm:grid-cols-2 xl:grid-cols-4"
-        >
+    @endif
 
-            @foreach ($kategoriAssessment as $nilaiKategori => $labelKategori)
+    {{-- =========================================
+         FILTER KATEGORI
+    ========================================= --}}
 
-                <a
-                    href="{{ route('hrd.assessment.index', [
-                        'kategori' => $nilaiKategori
-                    ]) }}"
-                    @if ($kategori === $nilaiKategori)
-                        aria-current="page"
-                    @endif
-                    class="inline-flex min-h-11 items-center
-                           justify-center rounded-lg border
-                           px-3 py-2 text-center
-                           text-sm font-semibold
-                           transition-colors duration-200
-                           {{ $kategori === $nilaiKategori
-                                ? 'border-[#4c7b58] bg-[#4c7b58] text-white'
-                                : 'border-[#dfe5df] bg-white text-[#304c3f] hover:border-[#4c7b58] hover:bg-[#f4f6f3]' }}"
-                >
-                    {{ $labelKategori }}
-                </a>
+    <section class="w-full min-w-0 rounded-xl
+                    border border-[#e0e5df]
+                    bg-white p-5">
 
-            @endforeach
+        <div class="flex flex-wrap items-center
+                    justify-between gap-x-5 gap-y-3">
 
-        </nav>
+            <label class="shrink-0 text-sm
+                          font-semibold text-[#304c3f]">
+
+                Kategori Assessment
+
+            </label>
+
+            <nav
+                aria-label="Kategori Assessment"
+                class="flex min-w-0 flex-wrap items-center gap-2"
+            >
+
+                @foreach ($kategoriAssessment as $nilaiKategori => $labelKategori)
+
+                    <a
+                        href="{{ route('hrd.assessment.index', [
+                            'kategori' => $nilaiKategori
+                        ]) }}"
+
+                        @if ($kategori === $nilaiKategori)
+                            aria-current="page"
+                        @endif
+
+                        class="inline-flex h-10
+                               items-center justify-center
+                               whitespace-nowrap rounded-lg
+                               border px-4
+                               text-sm font-semibold
+                               transition-colors duration-200
+
+                               {{ $kategori === $nilaiKategori
+                                   ? 'border-[#4c7b58] bg-[#4c7b58] text-white hover:bg-[#2c4a3e] hover:border-[#2c4a3e]'
+                                   : 'border-[#e0e5df] bg-white text-gray-600 hover:bg-[#f4f6f3] hover:text-[#304c3f]' }}"
+                    >
+
+                        {{ $labelKategori }}
+
+                    </a>
+
+                @endforeach
+
+            </nav>
+
+        </div>
 
     </section>
 
-    {{-- ========================================
-         DAFTAR ASSESSMENT
-    ======================================== --}}
-    <section class="overflow-hidden rounded-xl
-                    border border-[#dfe5df] bg-white">
+    {{-- =========================================
+         TABEL ASSESSMENT
+    ========================================= --}}
 
-        {{-- HEADER TABEL --}}
-        <div class="flex flex-col gap-3 border-b
-                    border-[#dfe5df] px-5 py-4
-                    sm:flex-row sm:items-center sm:justify-between">
+    <section class="box-border w-full min-w-0
+                    max-w-full overflow-hidden
+                    rounded-xl border
+                    border-[#e0e5df] bg-white">
 
-            <div>
-                <h2 class="text-base font-bold text-[#304c3f]">
-                    Daftar Assessment
-                </h2>
+        {{-- WRAPPER RESPONSIVE --}}
 
-                <p class="mt-1 text-xs text-gray-500">
-                    Assessment yang terdaftar berdasarkan
-                    kategori dan assessment yang dipilih.
-                </p>
-            </div>
+        <div
+            data-assessment-table-wrapper
 
-            <div class="flex items-center gap-2">
+            class="block w-full min-w-0 max-w-full
+                   overflow-x-auto overscroll-x-contain
 
-                <span class="text-xs text-gray-500">
-                    {{ $filterAktif || $kategori !== 'semua'
-                        ? 'Hasil Ditemukan'
-                        : 'Total Assessment' }}
-                </span>
+                   [scrollbar-width:thin]
+                   [scrollbar-color:#c4d0c7_#f4f6f3]
 
-                <span
-                    class="rounded-md bg-[#e8eee9]
-                           px-3 py-1.5 text-xs
-                           font-bold text-[#304c3f]"
-                >
-                    {{ $assessments->total() }}
-                </span>
+                   [&::-webkit-scrollbar]:h-[7px]
 
-            </div>
+                   [&::-webkit-scrollbar-track]:bg-[#f4f6f3]
 
-        </div>
+                   [&::-webkit-scrollbar-thumb]:rounded-[10px]
+                   [&::-webkit-scrollbar-thumb]:bg-[#c4d0c7]
 
-        {{-- TABEL --}}
-        <div class="overflow-x-auto">
+                   [&::-webkit-scrollbar-thumb:hover]:bg-[#9caf9f]"
+        >
 
-            <table class="w-full min-w-[1120px]
-                          border-collapse text-sm">
+            <table class="w-full min-w-[1100px]
+                          table-fixed border-collapse
+                          border-spacing-0 text-sm">
 
-                <thead
-                    class="bg-[#f4f6f3] text-xs
-                           uppercase tracking-wide
-                           text-[#304c3f]"
-                >
+                {{-- =========================================
+                     LEBAR KOLOM
+                ========================================= --}}
+
+                <colgroup>
+
+                    {{-- NO --}}
+                    <col class="w-[48px]">
+
+                    {{-- ASSESSMENT --}}
+                    <col class="w-auto">
+
+                    {{-- JABATAN --}}
+                    <col class="w-[12%]">
+
+                    {{-- DEPARTEMEN --}}
+                    <col class="w-[12%]">
+
+                    {{-- STANDAR --}}
+                    <col class="w-20">
+
+                    {{-- DURASI --}}
+                    <col class="w-[82px]">
+
+                    {{-- PESERTA --}}
+                    <col class="w-[82px]">
+
+                    {{-- STATUS --}}
+                    <col class="w-[140px]">
+
+                    {{-- AKSI --}}
+                    <col class="w-[192px]">
+
+                </colgroup>
+
+                {{-- =========================================
+                     HEADER TABEL
+                ========================================= --}}
+
+                <thead class="bg-[#f4f6f3] text-xs
+                              uppercase tracking-wide
+                              text-[#304c3f]">
 
                     <tr>
-                        <th class="px-4 py-4 text-left font-bold">
+
+                        <th scope="col"
+                            class="{{ $headerCellClass }} text-center">
+
                             No
+
                         </th>
 
-                        <th class="px-4 py-4 text-left font-bold">
+                        <th scope="col"
+                            class="{{ $headerCellClass }} text-left">
+
                             Assessment
+
                         </th>
 
-                        <th class="px-4 py-4 text-left font-bold">
+                        <th scope="col"
+                            class="{{ $headerCellClass }} text-left">
+
                             Jabatan
+
                         </th>
 
-                        <th class="px-4 py-4 text-left font-bold">
+                        <th scope="col"
+                            class="{{ $headerCellClass }} text-left">
+
                             Departemen
+
                         </th>
 
-                        <th class="px-4 py-4 text-center font-bold">
-                            Standar Nilai
+                        <th scope="col"
+                            class="{{ $headerCellClass }} text-center">
+
+                            Standar
+
                         </th>
 
-                        <th class="px-4 py-4 text-center font-bold">
+                        <th scope="col"
+                            class="{{ $headerCellClass }} text-center">
+
                             Durasi
+
                         </th>
 
-                        <th class="px-4 py-4 text-center font-bold">
+                        <th scope="col"
+                            class="{{ $headerCellClass }} text-center">
+
                             Peserta
+
                         </th>
 
-                        <th class="px-4 py-4 text-center font-bold">
+                        <th scope="col"
+                            class="{{ $headerCellClass }} text-center">
+
                             Status
+
                         </th>
 
-                        <th class="px-4 py-4 text-center font-bold">
+                        <th scope="col"
+                            class="{{ $headerCellClass }} text-center">
+
                             Aksi
+
                         </th>
+
                     </tr>
 
                 </thead>
+
+                {{-- =========================================
+                     ISI TABEL
+                ========================================= --}}
 
                 <tbody class="divide-y divide-[#e8ece8]">
 
                     @forelse ($assessments as $index => $assessment)
 
-                        <tr class="transition-colors hover:bg-[#fafbf9]">
+                        <tr class="h-[78px]
+                                   transition-colors duration-150
+                                   hover:bg-[#fafbf9]">
 
                             {{-- NOMOR --}}
-                            <td class="px-4 py-4 text-gray-600">
-                                {{ $assessments->firstItem() + $index }}.
+
+                            <td class="{{ $bodyCellClass }}
+                                       text-center tabular-nums
+                                       text-gray-600">
+
+                                {{ $assessments->firstItem() + $index }}
+
                             </td>
 
                             {{-- NAMA ASSESSMENT --}}
-                            <td class="px-4 py-4">
 
-                                <p class="font-semibold text-gray-800">
-                                    {{ $assessment->nama_assessment }}
-                                </p>
+                            <td class="{{ $bodyCellClass }} text-left">
 
-                                <p class="mt-1 text-xs text-gray-500">
-                                    Bank Soal:
-                                    {{ $assessment->soalUpload?->nama_file_tampilan
-                                        ?? $assessment->soalUpload?->nama_file
-                                        ?? '-' }}
-                                </p>
+                                <div class="flex min-w-0 flex-col
+                                            justify-center gap-1">
+
+                                    <a
+                                        href="{{ route('hrd.assessment.salin', $assessment) }}"
+
+                                        title="{{ $assessment->nama_assessment }}"
+
+                                        class="{{ $textWrapClass }}
+                                               font-semibold leading-relaxed
+                                               text-[#2c4a3e]
+                                               transition-colors
+                                               hover:text-[#4c7b58]
+                                               hover:underline"
+                                    >
+
+                                        {{ $assessment->nama_assessment }}
+
+                                    </a>
+
+                                    <p class="{{ $textWrapClass }}
+                                              m-0 text-xs
+                                              leading-relaxed
+                                              text-gray-500">
+
+                                        Bank Soal:
+                                        {{ $assessment->soalUpload?->nama_file_tampilan ?? '-' }}
+
+                                    </p>
+
+                                </div>
 
                             </td>
 
                             {{-- JABATAN --}}
-                            <td class="px-4 py-4 text-gray-700">
-                                {{ $assessment->jabatan?->nama_jabatan ?? '-' }}
+
+                            <td class="{{ $bodyCellClass }}
+                                       text-left text-gray-700">
+
+                                <div class="{{ $textWrapClass }}
+                                            leading-relaxed">
+
+                                    {{ $assessment->jabatan?->nama_jabatan ?? '-' }}
+
+                                </div>
+
                             </td>
 
                             {{-- DEPARTEMEN --}}
-                            <td class="px-4 py-4 text-gray-700">
-                                {{ $assessment->departemen?->nama_departemen ?? '-' }}
+
+                            <td class="{{ $bodyCellClass }}
+                                       text-left text-gray-700">
+
+                                <div class="{{ $textWrapClass }}
+                                            leading-relaxed">
+
+                                    {{ $assessment->departemen?->nama_departemen ?? '-' }}
+
+                                </div>
+
                             </td>
 
                             {{-- STANDAR NILAI --}}
-                            <td
-                                class="px-4 py-4 text-center
-                                       font-semibold text-gray-800"
-                            >
-                                {{ number_format((float) $assessment->standar_nilai, 0) }}
+
+                            <td class="{{ $bodyCellClass }}
+                                       text-center font-semibold
+                                       tabular-nums text-gray-800">
+
+                                {{ number_format($assessment->standar_nilai, 0) }}
+
                             </td>
 
                             {{-- DURASI --}}
-                            <td class="px-4 py-4 text-center text-gray-700">
+
+                            <td class="{{ $bodyCellClass }}
+                                       whitespace-nowrap
+                                       text-center tabular-nums
+                                       text-gray-700">
+
                                 {{ $assessment->durasi }} menit
+
                             </td>
 
                             {{-- PESERTA --}}
-                            <td class="px-4 py-4 text-center text-gray-700">
-                                {{ $assessment->peserta_count ?? 0 }} orang
+
+                            <td class="{{ $bodyCellClass }}
+                                       whitespace-nowrap
+                                       text-center tabular-nums
+                                       text-gray-700">
+
+                                {{ $assessment->peserta_count }} orang
+
                             </td>
 
-                            {{-- ========================================
-                                 TOGGLE STATUS
-                            ======================================== --}}
-                            <td class="px-4 py-4 text-center">
+                            {{-- =========================================
+                                 STATUS TOGGLE SWITCH
+                            ========================================= --}}
 
-                                @if (in_array(
-                                    $assessment->status,
-                                    ['aktif', 'draft'],
-                                    true
-                                ))
+                            <td class="{{ $bodyCellClass }} text-center">
 
-                                    @php
-                                        $isActive =
-                                            $assessment->status === 'aktif';
-                                    @endphp
+                                <div class="m-0 flex w-full min-h-10
+                                            items-center justify-center p-0">
 
-                                    <form
-                                        method="POST"
-                                        action="{{ route('hrd.assessment.toggle-status', $assessment) }}"
-                                        class="inline-block"
-                                    >
-                                        @csrf
+                                    @if (in_array($assessment->status, ['aktif', 'draft'], true))
 
-                                        <button
-                                            type="submit"
-                                            role="switch"
-                                            aria-checked="{{ $isActive ? 'true' : 'false' }}"
-                                            aria-label="{{ $isActive ? 'Nonaktifkan' : 'Aktifkan' }} {{ $assessment->nama_assessment }}"
-                                            title="{{ $isActive ? 'Nonaktifkan Assessment' : 'Aktifkan Assessment' }}"
-                                            class="inline-flex items-center
-                                                   justify-center gap-2
-                                                   rounded-lg p-1
-                                                   focus-visible:outline
-                                                   focus-visible:outline-2
-                                                   focus-visible:outline-[#4c7b58]"
+                                        @php
+                                            $isActive = $assessment->status === 'aktif';
+                                        @endphp
+
+                                        <form
+                                            method="POST"
+
+                                            action="{{ route('hrd.assessment.toggle-status', $assessment) }}"
+
+                                            data-status-form
+
+                                            class="m-0 flex items-center
+                                                   justify-center p-0
+                                                   aria-busy:pointer-events-none
+                                                   aria-busy:opacity-70"
                                         >
 
-                                            <span
-                                                class="relative inline-flex
-                                                       h-6 w-11 shrink-0
-                                                       rounded-full
-                                                       transition-colors
-                                                       {{ $isActive
-                                                            ? 'bg-[#4c7b58]'
-                                                            : 'bg-gray-300' }}"
+                                            @csrf
+
+                                            <button
+                                                type="submit"
+
+                                                role="switch"
+
+                                                aria-checked="{{ $isActive ? 'true' : 'false' }}"
+
+                                                aria-label="Status {{ $assessment->nama_assessment }}"
+
+                                                title="{{ $isActive
+                                                    ? 'Klik untuk menonaktifkan assessment'
+                                                    : 'Klik untuk mengaktifkan assessment' }}"
+
+                                                name="status"
+
+                                                value="{{ $isActive ? 'draft' : 'aktif' }}"
+
+                                                class="group/status box-border
+                                                       m-0 inline-flex
+                                                       h-10 w-[120px]
+                                                       cursor-pointer select-none
+                                                       flex-row items-center
+                                                       justify-center gap-[7px]
+                                                       rounded-lg border-0
+                                                       bg-transparent p-0
+                                                       [-webkit-tap-highlight-color:transparent]
+                                                       focus-visible:outline
+                                                       focus-visible:outline-2
+                                                       focus-visible:outline-offset-4
+                                                       focus-visible:outline-[#4c7b58]"
                                             >
+
+                                                {{-- TRACK SWITCH --}}
 
                                                 <span
-                                                    class="absolute top-0.5
-                                                           h-5 w-5 rounded-full
-                                                           bg-white shadow-sm
-                                                           transition-all
+                                                    aria-hidden="true"
+
+                                                    class="relative inline-flex
+                                                           h-6 w-11 shrink-0
+                                                           items-center rounded-full
+
+                                                           transition-[background-color,filter]
+                                                           duration-[200ms,150ms]
+                                                           ease-[ease]
+                                                           motion-reduce:!transition-none
+
                                                            {{ $isActive
-                                                                ? 'left-[22px]'
-                                                                : 'left-0.5' }}"
-                                                ></span>
+                                                               ? 'bg-[#4c7b58] group-hover/status:bg-[#2c4a3e]'
+                                                               : 'bg-[#d1d5db] group-hover/status:bg-[#b9c0c8]' }}"
+                                                >
 
-                                            </span>
+                                                    {{-- BULATAN SWITCH --}}
 
-                                            <span
-                                                class="min-w-[68px]
-                                                       text-left text-xs
-                                                       font-semibold
-                                                       {{ $isActive
-                                                            ? 'text-[#304c3f]'
-                                                            : 'text-gray-500' }}"
-                                            >
-                                                {{ $isActive
-                                                    ? 'Aktif'
-                                                    : 'Tidak Aktif' }}
-                                            </span>
+                                                    <span class="absolute
+                                                                 left-0.5 top-0.5
+                                                                 h-5 w-5
+                                                                 rounded-full bg-white
 
-                                        </button>
-                                    </form>
+                                                                 shadow-[0_1px_3px_rgba(0,0,0,0.15)]
 
-                                @elseif ($assessment->status === 'selesai')
+                                                                 transition-transform
+                                                                 duration-200 ease-[ease]
+                                                                 motion-reduce:!transition-none
 
-                                    <span
-                                        class="inline-flex rounded-md
-                                               bg-[#e9eeea] px-3 py-1.5
-                                               text-xs font-semibold
-                                               text-[#304c3f]"
-                                    >
-                                        Selesai
-                                    </span>
+                                                                 {{ $isActive
+                                                                     ? 'translate-x-5'
+                                                                     : 'translate-x-0' }}">
+                                                    </span>
 
-                                @else
+                                                </span>
 
-                                    <span
-                                        class="inline-flex rounded-md
-                                               bg-red-50 px-3 py-1.5
-                                               text-xs font-semibold
-                                               text-red-700"
-                                    >
-                                        Dibatalkan
-                                    </span>
+                                                {{-- LABEL STATUS --}}
 
-                                @endif
+                                                <span class="inline-flex
+                                                             w-[66px] min-w-[66px]
+                                                             items-center justify-start
+                                                             whitespace-nowrap
+                                                             text-left text-xs
+                                                             font-medium leading-tight
+
+                                                             {{ $isActive
+                                                                 ? 'text-[#3b6649]'
+                                                                 : 'text-gray-500' }}">
+
+                                                    {{ $isActive ? 'Aktif' : 'Tidak Aktif' }}
+
+                                                </span>
+
+                                            </button>
+
+                                        </form>
+
+                                    @elseif ($assessment->status === 'selesai')
+
+                                        <span class="{{ $statusBadgeClass }}
+                                                     bg-[#e9eeea]
+                                                     text-[#304c3f]">
+
+                                            Selesai
+
+                                        </span>
+
+                                    @else
+
+                                        <span class="{{ $statusBadgeClass }}
+                                                     bg-red-50 text-red-700">
+
+                                            Dibatalkan
+
+                                        </span>
+
+                                    @endif
+
+                                </div>
 
                             </td>
 
-                            {{-- ========================================
-                                 TOMBOL AKSI
-                            ======================================== --}}
-                            <td class="px-4 py-4">
+                            {{-- =========================================
+                                 AKSI
+                            ========================================= --}}
+
+                            <td class="{{ $bodyCellClass }} text-center">
 
                                 <div
-                                    class="flex items-center
-                                           justify-center gap-2"
+                                    data-kelola
+
+                                    class="box-border m-0 flex
+                                           w-full min-h-10 flex-nowrap
+                                           items-center justify-center
+                                           gap-2 p-0"
                                 >
 
-                                    {{-- DETAIL --}}
-                                    <a
-                                        href="{{ route('hrd.assessment.show', $assessment) }}"
-                                        class="inline-flex h-10 min-w-[75px]
-                                               items-center justify-center
-                                               rounded-lg border
-                                               border-[#c9d4df]
-                                               bg-white px-3
-                                               text-xs font-semibold
-                                               text-[#304c3f]
-                                               transition-colors
-                                               hover:border-[#4c7b58]
-                                               hover:bg-[#4c7b58]
-                                               hover:text-white"
-                                    >
-                                        Detail
-                                    </a>
+                                    {{-- TOMBOL KELOLA --}}
 
-                                    {{-- EDIT --}}
-                                    <a
-                                        href="{{ route('hrd.assessment.edit', $assessment) }}"
-                                        class="inline-flex h-10 min-w-[70px]
-                                               items-center justify-center
-                                               rounded-lg border
-                                               border-[#e3b535]
-                                               bg-[#e3b535] px-3
-                                               text-xs font-semibold
-                                               text-gray-900
-                                               transition-colors
-                                               hover:bg-[#c99b25]"
-                                    >
-                                        Edit
-                                    </a>
+                                    <button
+                                        type="button"
 
-                                    {{-- HAPUS --}}
+                                        data-kelola-toggle
+
+                                        aria-expanded="false"
+
+                                        aria-controls="aksi-assessment-{{ $assessment->id }}"
+
+                                        aria-label="Kelola {{ $assessment->nama_assessment }}"
+
+                                        class="{{ $actionButtonClass }}
+                                               group/kelola gap-1.5
+                                               border-[#4c7b58]
+                                               bg-[#4c7b58]
+                                               text-white
+                                               hover:border-[#2c4a3e]
+                                               hover:bg-[#2c4a3e]
+                                               hover:text-white
+                                               focus-visible:outline-[#4c7b58]"
+                                    >
+
+                                        Kelola
+
+                                        <svg
+                                            aria-hidden="true"
+
+                                            class="shrink-0
+                                                   transition-transform
+                                                   duration-[180ms]
+                                                   ease-[ease]
+                                                   group-aria-expanded/kelola:rotate-180
+                                                   motion-reduce:!transition-none"
+
+                                            width="13"
+                                            height="13"
+                                            viewBox="0 0 20 20"
+                                            fill="none"
+                                        >
+
+                                            <path
+                                                d="m5 8 5 5 5-5"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            />
+
+                                        </svg>
+
+                                    </button>
+
+                                    {{-- TOMBOL HAPUS --}}
+
                                     <form
                                         method="POST"
+
+                                        class="m-0 flex shrink-0
+                                               items-center justify-center p-0"
+
                                         action="{{ route('hrd.assessment.destroy', $assessment) }}"
-                                        onsubmit="return confirm('Yakin ingin menghapus assessment ini?')"
+
+                                        onsubmit="return confirm('Hapus assessment ini? Assessment yang sudah mulai dikerjakan atau memiliki hasil tidak dapat dihapus.')"
                                     >
+
                                         @csrf
                                         @method('DELETE')
 
                                         <button
                                             type="submit"
-                                            class="inline-flex h-10
-                                                   min-w-[75px]
-                                                   items-center
-                                                   justify-center
-                                                   rounded-lg border
-                                                   border-red-300
-                                                   bg-white px-3
-                                                   text-xs font-semibold
-                                                   text-red-700
-                                                   transition-colors
-                                                   hover:border-red-700
-                                                   hover:bg-red-700
-                                                   hover:text-white"
+
+                                            class="{{ $actionButtonClass }}
+                                                   border-[#f0b4b4]
+                                                   bg-white text-[#b91c1c]
+                                                   hover:border-[#b91c1c]
+                                                   hover:bg-[#b91c1c]
+                                                   hover:text-white
+                                                   focus-visible:outline-red-600"
                                         >
+
                                             Hapus
+
                                         </button>
 
                                     </form>
+
+                                    {{-- =========================================
+                                         FLOATING DROPDOWN
+                                    ========================================= --}}
+
+                                    <div
+                                        id="aksi-assessment-{{ $assessment->id }}"
+
+                                        popover="manual"
+
+                                        inert
+
+                                        class="fixed inset-auto
+                                               box-border hidden
+                                               m-0 p-0
+
+                                               w-[min(240px,calc(100vw_-_16px))]
+                                               max-h-[calc(100vh_-_16px)]
+
+                                               overflow-x-hidden
+                                               overflow-y-auto
+                                               overscroll-contain
+
+                                               rounded-[10px]
+                                               border border-[#d9e2db]
+                                               bg-white
+
+                                               shadow-[0_6px_20px_rgba(44,74,62,0.12)]
+
+                                               [&:popover-open]:block"
+                                    >
+
+                                        <div class="flex flex-col
+                                                    gap-0.5 p-[5px]">
+
+                                            {{-- BUAT ASSESSMENT --}}
+
+                                            <a
+                                                href="{{ route('hrd.assessment.salin', $assessment) }}"
+
+                                                class="{{ $dropdownLinkClass }}
+                                                       mb-0.5 !font-semibold
+                                                       bg-[#eef4ef]
+                                                       hover:bg-[#e0ebe2]"
+                                            >
+
+                                                Buat Assessment
+
+                                            </a>
+
+                                            {{-- DETAIL ASSESSMENT --}}
+
+                                            <a
+                                                href="{{ route('hrd.assessment.show', $assessment) }}"
+
+                                                class="{{ $dropdownLinkClass }}
+                                                       hover:bg-[#edf3ee]"
+                                            >
+
+                                                Detail Assessment
+
+                                            </a>
+
+                                            {{-- EDIT ASSESSMENT --}}
+
+                                            <a
+                                                href="{{ route('hrd.assessment.edit', $assessment) }}"
+
+                                                class="{{ $dropdownLinkClass }}
+                                                       hover:bg-[#edf3ee]"
+                                            >
+
+                                                Edit Assessment
+
+                                            </a>
+
+                                            {{-- WORD ASSESSMENT --}}
+
+                                            <a
+                                                href="{{ route('hrd.assessment.word', $assessment) }}"
+
+                                                class="{{ $dropdownLinkClass }}
+                                                       hover:bg-[#edf3ee]"
+                                            >
+
+                                                Word Assessment
+
+                                            </a>
+
+                                        </div>
+
+                                    </div>
 
                                 </div>
 
@@ -660,47 +778,30 @@
 
                     @empty
 
+                        {{-- =========================================
+                             DATA KOSONG
+                        ========================================= --}}
+
                         <tr>
-                            <td
-                                colspan="9"
-                                class="px-6 py-12 text-center"
-                            >
 
-                                @if ($filterAktif || $kategori !== 'semua')
+                            <td colspan="9"
+                                class="px-6 py-12 text-center">
 
-                                    <p class="text-sm font-semibold text-gray-600">
-                                        Assessment tidak ditemukan.
-                                    </p>
+                                <p class="text-sm font-semibold
+                                          text-gray-600">
 
-                                    <p class="mt-1 text-xs text-gray-500">
-                                        Tidak ada assessment yang sesuai
-                                        dengan filter yang dipilih.
-                                    </p>
+                                    Belum ada assessment.
 
-                                    <a
-                                        href="{{ route('hrd.assessment.index') }}"
-                                        class="mt-3 inline-block
-                                               text-sm font-semibold
-                                               text-[#4c7b58]
-                                               hover:underline"
-                                    >
-                                        Tampilkan semua assessment
-                                    </a>
+                                </p>
 
-                                @else
+                                <p class="mt-1 text-xs text-gray-400">
 
-                                    <p class="text-sm font-semibold text-gray-600">
-                                        Belum ada assessment.
-                                    </p>
+                                    Data assessment akan ditampilkan di sini.
 
-                                    <p class="mt-1 text-xs text-gray-400">
-                                        Assessment akan ditampilkan
-                                        setelah data ditambahkan.
-                                    </p>
-
-                                @endif
+                                </p>
 
                             </td>
+
                         </tr>
 
                     @endforelse
@@ -711,13 +812,18 @@
 
         </div>
 
-        {{-- ========================================
+        {{-- =========================================
              PAGINATION
-        ======================================== --}}
+        ========================================= --}}
+
         @if ($assessments->hasPages())
 
-            <div class="border-t border-[#dfe5df] px-5 py-4">
+            <div class="w-full min-w-0 overflow-x-auto
+                        border-t border-[#e0e5df]
+                        px-5 py-4">
+
                 {{ $assessments->withQueryString()->links() }}
+
             </div>
 
         @endif
@@ -726,260 +832,571 @@
 
 </div>
 
-{{-- ========================================
-     JAVASCRIPT SEARCHABLE DROPDOWN
-======================================== --}}
+{{-- =========================================
+     JAVASCRIPT
+     Digunakan untuk interaksi dan posisi dropdown
+========================================= --}}
+
 <script>
-document.addEventListener('DOMContentLoaded', function () {
 
-    const container = document.getElementById(
-        'assessment-filter-combobox'
-    );
+    (() => {
 
-    const select = document.getElementById(
-        'assessment-filter-select'
-    );
+        const page = document.querySelector('.assessment-page');
 
-    const trigger = document.getElementById(
-        'assessment-filter-trigger'
-    );
+        if (!page) {
+            return;
+        }
 
-    const panel = document.getElementById(
-        'assessment-filter-panel'
-    );
+        const tableWrapper = page.querySelector(
+            '[data-assessment-table-wrapper]'
+        );
 
-    const search = document.getElementById(
-        'assessment-filter-search'
-    );
+        /* =========================================
+           STATUS TOGGLE SWITCH
+        ========================================= */
 
-    const selectedText = document.getElementById(
-        'assessment-filter-selected'
-    );
+        page.addEventListener('submit', (event) => {
 
-    const chevron = document.getElementById(
-        'assessment-filter-chevron'
-    );
+            const form = event.target;
 
-    const empty = document.getElementById(
-        'assessment-filter-empty'
-    );
+            if (!form.matches('[data-status-form]')) {
+                return;
+            }
 
-    const form = document.getElementById(
-        'form-filter-assessment'
-    );
+            /*
+             * Mencegah pengiriman status berulang.
+             */
 
-    if (
-        !container ||
-        !select ||
-        !trigger ||
-        !panel ||
-        !search ||
-        !selectedText ||
-        !chevron ||
-        !empty ||
-        !form
-    ) {
-        return;
-    }
+            if (form.dataset.submitting === 'true') {
 
-    const options = Array.from(
-        container.querySelectorAll(
-            '[data-assessment-option]'
-        )
-    );
+                event.preventDefault();
 
-    // =====================================
-    // NORMALISASI PENCARIAN
-    // =====================================
-    function normalize(text) {
-        return String(text ?? '')
-            .trim()
-            .toLocaleLowerCase('id-ID')
-            .replace(/\s+/g, ' ');
-    }
+                return;
 
-    // =====================================
-    // SINKRONKAN PILIHAN
-    // =====================================
-    function syncSelection() {
+            }
 
-        const selectedOption =
-            select.options[select.selectedIndex];
+            form.dataset.submitting = 'true';
 
-        selectedText.textContent = selectedOption
-            ? selectedOption.textContent.trim()
-            : 'Semua Assessment';
-
-        options.forEach(option => {
-
-            const active =
-                option.dataset.value === select.value;
-
-            option.setAttribute(
-                'aria-selected',
-                String(active)
-            );
-
-            option.classList.toggle(
-                'bg-[#f4f6f3]',
-                active
-            );
-
-            option.classList.toggle(
-                'font-semibold',
-                active
-            );
-
-            option.classList.toggle(
-                'text-[#304c3f]',
-                active
-            );
+            form.setAttribute('aria-busy', 'true');
 
         });
-    }
 
-    // =====================================
-    // FILTER NAMA ASSESSMENT
-    // =====================================
-    function filterOptions() {
+        /* =========================================
+           RESET FORM KETIKA HALAMAN DIBUKA KEMBALI
+        ========================================= */
 
-        const keyword = normalize(search.value);
+        window.addEventListener('pageshow', () => {
 
-        let visibleCount = 0;
+            page.querySelectorAll('[data-status-form]')
+                .forEach((form) => {
 
-        options.forEach(option => {
+                    delete form.dataset.submitting;
 
-            const matches = normalize(
-                option.dataset.name
-            ).includes(keyword);
+                    form.removeAttribute('aria-busy');
 
-            option.classList.toggle(
-                'hidden',
-                !matches
+                });
+
+        });
+
+        /* =========================================
+           FLOATING DROPDOWN
+        ========================================= */
+
+        let activeButton = null;
+        let activePanel = null;
+        let dropdownAnimation = null;
+
+        /* =========================================
+           MENGATUR POSISI DROPDOWN
+        ========================================= */
+
+        function positionPanel() {
+
+            if (!activeButton || !activePanel) {
+                return;
+            }
+
+            const rect = activeButton.getBoundingClientRect();
+
+            const margin = 8;
+            const gap = 6;
+
+            const viewportWidth =
+                document.documentElement.clientWidth;
+
+            const viewportHeight =
+                document.documentElement.clientHeight;
+
+            /*
+             * Tutup dropdown jika tombol sudah
+             * berada di luar area layar.
+             */
+
+            if (
+                rect.bottom <= 0 ||
+                rect.top >= viewportHeight ||
+                rect.right <= 0 ||
+                rect.left >= viewportWidth
+            ) {
+
+                closeMenu();
+
+                return;
+
+            }
+
+            /*
+             * Memastikan tombol masih berada
+             * di dalam area tabel.
+             */
+
+            if (tableWrapper) {
+
+                const wrapperRect =
+                    tableWrapper.getBoundingClientRect();
+
+                if (
+                    rect.right <= wrapperRect.left ||
+                    rect.left >= wrapperRect.right
+                ) {
+
+                    closeMenu();
+
+                    return;
+
+                }
+
+            }
+
+            /*
+             * Ruang di bawah tombol.
+             */
+
+            const spaceBelow = Math.max(
+                0,
+                viewportHeight - rect.bottom - gap - margin
             );
 
-            if (matches) {
-                visibleCount++;
+            /*
+             * Ruang di atas tombol.
+             */
+
+            const spaceAbove = Math.max(
+                0,
+                rect.top - gap - margin
+            );
+
+            /*
+             * Reset tinggi maksimum sebelum
+             * mengukur dropdown.
+             */
+
+            activePanel.style.removeProperty('max-height');
+
+            const naturalHeight =
+                activePanel.scrollHeight + 2;
+
+            /*
+             * Buka ke atas apabila ruang di bawah
+             * tidak mencukupi.
+             */
+
+            const openAbove =
+                naturalHeight > spaceBelow &&
+                spaceAbove > spaceBelow;
+
+            const availableSpace = openAbove
+                ? spaceAbove
+                : spaceBelow;
+
+            if (availableSpace <= 0) {
+
+                closeMenu();
+
+                return;
+
+            }
+
+            /*
+             * Tinggi maksimum berdasarkan ruang
+             * yang tersedia di layar.
+             */
+
+            activePanel.style.maxHeight =
+                `${availableSpace}px`;
+
+            const panelWidth =
+                activePanel.offsetWidth;
+
+            const panelHeight =
+                activePanel.offsetHeight;
+
+            /*
+             * Mencegah dropdown keluar dari
+             * batas kanan dan kiri layar.
+             */
+
+            const left = Math.max(
+                margin,
+                Math.min(
+                    rect.left,
+                    viewportWidth - panelWidth - margin
+                )
+            );
+
+            const top = openAbove
+                ? rect.top - gap - panelHeight
+                : rect.bottom + gap;
+
+            /*
+             * Posisi dihitung secara dinamis.
+             * Tidak memengaruhi tinggi baris tabel.
+             */
+
+            activePanel.style.left =
+                `${left}px`;
+
+            activePanel.style.top =
+                `${Math.max(margin, top)}px`;
+
+        }
+
+        /* =========================================
+           ANIMASI DROPDOWN
+        ========================================= */
+
+        function animatePanel(panel) {
+
+            const reducedMotion = window.matchMedia(
+                '(prefers-reduced-motion: reduce)'
+            ).matches;
+
+            if (
+                reducedMotion ||
+                typeof panel.animate !== 'function'
+            ) {
+                return;
+            }
+
+            dropdownAnimation = panel.animate(
+
+                [
+                    {
+                        opacity: 0,
+                        transform: 'translateY(-4px)'
+                    },
+
+                    {
+                        opacity: 1,
+                        transform: 'translateY(0)'
+                    }
+                ],
+
+                {
+                    duration: 150,
+                    easing: 'ease-out'
+                }
+
+            );
+
+        }
+
+        /* =========================================
+           MENUTUP DROPDOWN
+        ========================================= */
+
+        function closeMenu(restoreFocus = false) {
+
+            if (!activeButton || !activePanel) {
+                return;
+            }
+
+            const button = activeButton;
+            const panel = activePanel;
+
+            activeButton = null;
+            activePanel = null;
+
+            button.setAttribute(
+                'aria-expanded',
+                'false'
+            );
+
+            if (dropdownAnimation) {
+
+                dropdownAnimation.cancel();
+
+                dropdownAnimation = null;
+
+            }
+
+            if (panel.matches(':popover-open')) {
+
+                panel.hidePopover();
+
+            }
+
+            panel.inert = true;
+
+            if (restoreFocus) {
+
+                button.focus({
+                    preventScroll: true
+                });
+
+            }
+
+        }
+
+        /* =========================================
+           MEMBUKA DROPDOWN
+        ========================================= */
+
+        function openMenu(button, keyboard = false) {
+
+            const panelId =
+                button.getAttribute('aria-controls');
+
+            const panel =
+                document.getElementById(panelId);
+
+            if (!panel) {
+                return;
+            }
+
+            activeButton = button;
+            activePanel = panel;
+
+            panel.inert = false;
+
+            button.setAttribute(
+                'aria-expanded',
+                'true'
+            );
+
+            panel.style.removeProperty('max-height');
+
+            /*
+             * Native Popover membuat dropdown
+             * mengambang di atas tabel.
+             */
+
+            panel.showPopover();
+
+            positionPanel();
+
+            /*
+             * Pastikan dropdown masih terbuka
+             * setelah pengaturan posisi.
+             */
+
+            if (activePanel !== panel) {
+                return;
+            }
+
+            animatePanel(panel);
+
+            /*
+             * Mendukung navigasi keyboard.
+             */
+
+            if (keyboard) {
+
+                panel.querySelector('a')?.focus({
+                    preventScroll: true
+                });
+
+            }
+
+        }
+
+        /* =========================================
+           EVENT KLIK DROPDOWN
+        ========================================= */
+
+        document.addEventListener('click', (event) => {
+
+            if (!(event.target instanceof Element)) {
+                return;
+            }
+
+            const button = event.target.closest(
+                '[data-kelola-toggle]'
+            );
+
+            /*
+             * Klik tombol Kelola.
+             */
+
+            if (button && page.contains(button)) {
+
+                const shouldOpen =
+                    activeButton !== button;
+
+                closeMenu();
+
+                if (shouldOpen) {
+
+                    openMenu(
+                        button,
+                        event.detail === 0
+                    );
+
+                }
+
+                return;
+
+            }
+
+            if (!activePanel) {
+                return;
+            }
+
+            /*
+             * Klik salah satu menu dropdown.
+             */
+
+            if (activePanel.contains(event.target)) {
+
+                if (event.target.closest('a')) {
+
+                    closeMenu(true);
+
+                }
+
+            } else {
+
+                /*
+                 * Klik di luar dropdown.
+                 */
+
+                closeMenu();
+
             }
 
         });
 
-        empty.classList.toggle(
-            'hidden',
-            visibleCount !== 0
-        );
-    }
+        /* =========================================
+           TUTUP DROPDOWN DENGAN ESCAPE
+        ========================================= */
 
-    // =====================================
-    // BUKA DROPDOWN
-    // =====================================
-    function openDropdown() {
+        document.addEventListener('keydown', (event) => {
 
-        panel.classList.remove('hidden');
+            if (
+                event.key === 'Escape' &&
+                activeButton
+            ) {
 
-        trigger.setAttribute(
-            'aria-expanded',
-            'true'
-        );
+                event.preventDefault();
 
-        chevron.classList.add('rotate-180');
+                closeMenu(true);
 
-        search.value = '';
-
-        filterOptions();
-
-        search.focus();
-    }
-
-    // =====================================
-    // TUTUP DROPDOWN
-    // =====================================
-    function closeDropdown() {
-
-        panel.classList.add('hidden');
-
-        trigger.setAttribute(
-            'aria-expanded',
-            'false'
-        );
-
-        chevron.classList.remove('rotate-180');
-    }
-
-    // =====================================
-    // EVENT TOMBOL DROPDOWN
-    // =====================================
-    trigger.addEventListener('click', function () {
-
-        if (panel.classList.contains('hidden')) {
-            openDropdown();
-        } else {
-            closeDropdown();
-        }
-
-    });
-
-    // =====================================
-    // EVENT PENCARIAN
-    // =====================================
-    search.addEventListener('input', filterOptions);
-
-    // =====================================
-    // EVENT MEMILIH ASSESSMENT
-    // =====================================
-    options.forEach(option => {
-
-        option.addEventListener('click', function () {
-
-            select.value = option.dataset.value;
-
-            syncSelection();
-
-            closeDropdown();
-
-            // Langsung jalankan filter.
-            form.requestSubmit();
+            }
 
         });
 
-    });
+        /* =========================================
+           TUTUP DROPDOWN JIKA FOKUS BERPINDAH
+        ========================================= */
 
-    // =====================================
-    // KLIK DI LUAR DROPDOWN
-    // =====================================
-    document.addEventListener('click', function (event) {
+        document.addEventListener('focusin', (event) => {
 
-        if (!container.contains(event.target)) {
-            closeDropdown();
-        }
+            if (!activeButton || !activePanel) {
+                return;
+            }
 
-    });
+            const group =
+                activeButton.closest('[data-kelola]');
 
-    // =====================================
-    // TOMBOL ESCAPE
-    // =====================================
-    container.addEventListener('keydown', function (event) {
+            const focusInsideGroup =
+                group && group.contains(event.target);
+
+            const focusInsidePanel =
+                activePanel.contains(event.target);
+
+            if (
+                !focusInsideGroup &&
+                !focusInsidePanel
+            ) {
+
+                closeMenu();
+
+            }
+
+        });
+
+        /* =========================================
+           TUTUP DROPDOWN KETIKA SCROLL
+        ========================================= */
+
+        window.addEventListener('scroll', (event) => {
+
+            if (!activePanel) {
+                return;
+            }
+
+            const scrollInsideDropdown =
+                event.target instanceof Node &&
+                activePanel.contains(event.target);
+
+            if (!scrollInsideDropdown) {
+
+                closeMenu();
+
+            }
+
+        }, true);
+
+        /* =========================================
+           RESPONSIVE WINDOW
+        ========================================= */
+
+        window.addEventListener('resize', () => {
+
+            positionPanel();
+
+        });
+
+        /* =========================================
+           RESPONSIVE SIDEBAR
+        ========================================= */
 
         if (
-            event.key === 'Escape' &&
-            !panel.classList.contains('hidden')
+            tableWrapper &&
+            typeof ResizeObserver !== 'undefined'
         ) {
 
-            event.preventDefault();
+            let previousWidth =
+                tableWrapper.clientWidth;
 
-            closeDropdown();
+            const resizeObserver =
+                new ResizeObserver(() => {
 
-            trigger.focus();
+                    const currentWidth =
+                        tableWrapper.clientWidth;
+
+                    if (currentWidth !== previousWidth) {
+
+                        previousWidth = currentWidth;
+
+                        /*
+                         * Tutup dropdown ketika sidebar
+                         * dibuka atau ditutup agar posisi
+                         * dropdown tidak tertinggal.
+                         */
+
+                        closeMenu();
+
+                    }
+
+                });
+
+            resizeObserver.observe(tableWrapper);
+
         }
 
-    });
+    })();
 
-    // =====================================
-    // INISIALISASI
-    // =====================================
-    syncSelection();
-
-});
 </script>
 
 @endsection

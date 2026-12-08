@@ -63,7 +63,9 @@ Route::middleware(['auth', 'role:hrd'])->group(function () {
     Route::get('/hrd/soal/{soal}', [SoalController::class, 'show'])->name('hrd.soal.show');
     Route::get('/hrd/assessment', [HrdAssessmentController::class, 'index'])->name('hrd.assessment.index');
     Route::get('/hrd/assessment/tambah', [HrdAssessmentController::class, 'create'])->name('hrd.assessment.create');
+    Route::get('/hrd/assessment/{sumber}/buat-baru', [HrdAssessmentController::class, 'create'])->name('hrd.assessment.salin');
     Route::post('/hrd/assessment', [HrdAssessmentController::class, 'store'])->name('hrd.assessment.store');
+    Route::get('/hrd/assessment/{assessment}/word', \App\Http\Controllers\Hrd\AssessmentWordController::class)->name('hrd.assessment.word');
     Route::get('/hrd/assessment/{assessment}/edit', [HrdAssessmentController::class, 'edit'])->name('hrd.assessment.edit');
     Route::put('/hrd/assessment/{assessment}', [HrdAssessmentController::class, 'update'])->name('hrd.assessment.update');
     Route::post('/hrd/assessment/{assessment}/status', [HrdAssessmentController::class, 'toggleStatus'])->name('hrd.assessment.toggle-status');

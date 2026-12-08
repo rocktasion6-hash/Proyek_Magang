@@ -1,8 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
+
     <meta charset="UTF-8">
 
     <title>Laporan Hasil Assessment</title>
@@ -19,22 +19,25 @@
 
         body {
             font-family: DejaVu Sans, sans-serif;
-            font-size: 10px;
+            font-size: 11px;
             line-height: 1.5;
             color: #374151;
+            background: #ffffff;
             margin: 0;
             padding: 0;
         }
 
-        /* ==========================================
+        /* ========================================
            HEADER LAPORAN
-        ========================================== */
+        ======================================== */
 
         .header {
             border: 1px solid #dce8df;
-            background-color: #f1f7f2;
+            background: #f4f6f3;
             padding: 16px;
-            margin-bottom: 15px;
+            margin-bottom: 14px;
+            border-radius: 8px;
+            page-break-inside: avoid;
         }
 
         .header-table {
@@ -43,69 +46,78 @@
         }
 
         .header-table td {
+            border: 0;
             padding: 0;
-            border: none;
             vertical-align: middle;
         }
 
+        .header-info {
+            padding-right: 15px !important;
+        }
+
+        .header-score {
+            width: 145px;
+        }
+
         .eyebrow {
-            color: #4a7c59;
+            color: #4c7b58;
             font-size: 9px;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
             margin: 0 0 7px;
         }
 
         .assessment-title {
             color: #2c4a3e;
-            font-size: 18px;
+            font-size: 19px;
             font-weight: bold;
             line-height: 1.4;
-            margin: 0 0 10px;
+            word-wrap: break-word;
+            margin: 0 0 12px;
         }
 
-        .header-meta {
-            font-size: 9px;
+        .header-detail {
+            margin-top: 5px;
             color: #6b7280;
-            margin: 5px 0;
+            font-size: 10px;
         }
 
-        .header-meta strong {
+        .header-detail strong {
             color: #374151;
         }
 
-        /* ==========================================
-           NILAI TES
-        ========================================== */
+        /* ========================================
+           CARD NILAI TES
+        ======================================== */
 
         .score-box {
-            width: 135px;
             padding: 12px;
-            border: 1px solid #dce8df;
+            border: 1px solid;
+            border-radius: 7px;
             text-align: center;
-            background-color: white;
         }
 
         .score-pass {
-            background-color: #f0fdf4;
-            border-color: #bbf7d0;
+            background: #edf3ee;
+            border-color: #d3e3d6;
         }
 
         .score-fail {
-            background-color: #fef2f2;
+            background: #fef2f2;
             border-color: #fecaca;
         }
 
         .score-label {
             font-size: 9px;
-            font-weight: bold;
             color: #6b7280;
+            font-weight: bold;
+            letter-spacing: 0.5px;
             margin-bottom: 5px;
         }
 
         .score-value {
-            font-size: 26px;
+            font-size: 28px;
             font-weight: bold;
             line-height: 1.2;
         }
@@ -119,60 +131,75 @@
         }
 
         .score-standard {
-            font-size: 9px;
+            font-size: 10px;
             color: #6b7280;
-            margin-top: 6px;
+            margin-top: 7px;
+        }
+
+        .score-standard strong {
+            color: #374151;
         }
 
         .score-status {
-            font-size: 9px;
+            font-size: 10px;
             font-weight: bold;
-            margin-top: 6px;
+            padding: 4px 10px;
+            margin-top: 8px;
+            border-radius: 4px;
+            display: inline-block;
         }
 
-        .score-pass .score-status {
-            color: #4c7b58;
+        .status-pass {
+            background: #4c7b58;
+            color: #ffffff;
         }
 
-        .score-fail .score-status {
-            color: #b91c1c;
+        .status-fail {
+            background: #b91c1c;
+            color: #ffffff;
         }
 
-        /* ==========================================
+        /* ========================================
            INFORMASI KARYAWAN DAN JABATAN
-        ========================================== */
+        ======================================== */
 
         .cards {
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
+            page-break-inside: avoid;
         }
 
         .cards > tbody > tr > td {
-            width: 50%;
             vertical-align: top;
-            padding: 0 5px;
+            padding: 0;
         }
 
-        .cards > tbody > tr > td:first-child {
-            padding-left: 0;
+        .card-column {
+            width: 49%;
         }
 
-        .cards > tbody > tr > td:last-child {
-            padding-right: 0;
+        .card-gap {
+            width: 2%;
         }
 
         .card {
-            border: 1px solid #e5e7eb;
+            border: 1px solid #e0e5df;
+            background: #ffffff;
+            border-radius: 7px;
             padding: 12px;
-            min-height: 115px;
         }
 
+        /* ========================================
+           JUDUL BAGIAN
+        ======================================== */
+
         .section-heading {
-            color: #2c4a3e;
-            background-color: #edf5ef;
-            border-left: 4px solid #4a7c59;
+            color: #304c3f;
+            background: #f4f6f3;
+            border-left: 4px solid #4c7b58;
+            border-radius: 4px;
             font-size: 11px;
             font-weight: bold;
             padding: 8px 10px;
@@ -182,78 +209,71 @@
         .field-label {
             font-size: 9px;
             color: #6b7280;
-            margin-bottom: 4px;
+            margin-bottom: 3px;
         }
 
         .field-value {
-            font-size: 10px;
+            font-size: 11px;
             font-weight: bold;
             color: #1f2937;
             line-height: 1.5;
             word-wrap: break-word;
         }
 
+        .target-position {
+            color: #304c3f;
+        }
+
         .separator {
             border: 0;
-            border-top: 1px solid #e5e7eb;
-            margin: 10px 0;
+            border-top: 1px solid #e8ece8;
+            margin: 9px 0;
         }
 
-        /* ==========================================
-           BAGIAN ANALISIS
-        ========================================== */
+        /* ========================================
+           SECTION ANALISIS
+        ======================================== */
 
         .analysis-section {
-            margin-top: 16px;
+            border: 1px solid #e0e5df;
+            background: #ffffff;
+            border-radius: 7px;
+            padding: 12px;
+            margin-bottom: 14px;
+            page-break-inside: avoid;
         }
 
-        .analysis-title {
-            color: #2c4a3e;
-            background-color: #edf5ef;
-            border-left: 4px solid #4a7c59;
-            padding: 9px 11px;
-            font-size: 11px;
-            font-weight: bold;
-            margin-bottom: 9px;
-        }
-
-        .analysis-description {
+        .section-description {
             font-size: 9px;
             color: #6b7280;
             margin: 0 0 10px;
+            line-height: 1.5;
         }
 
-        /* ==========================================
+        /* ========================================
            TABEL ANALISIS
-        ========================================== */
+        ======================================== */
 
         .analysis-table {
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
-            border: 1px solid #e0e5df;
-            font-size: 9px;
-        }
-
-        .analysis-table thead {
-            display: table-header-group;
+            font-size: 10px;
         }
 
         .analysis-table th {
-            background-color: #f4f6f3;
+            background: #f4f6f3;
             color: #304c3f;
+            font-size: 9px;
             font-weight: bold;
+            border: 1px solid #e0e5df;
             padding: 9px 6px;
-            border-bottom: 1px solid #dfe5df;
-            text-align: center;
             vertical-align: middle;
         }
 
         .analysis-table td {
-            color: #374151;
-            padding: 9px 6px;
-            border-bottom: 1px solid #e8ece8;
-            text-align: center;
+            border: 1px solid #e0e5df;
+            padding: 9px 7px;
             vertical-align: middle;
             word-wrap: break-word;
         }
@@ -262,8 +282,38 @@
             page-break-inside: avoid;
         }
 
-        .analysis-table .left {
+        .analysis-table tbody tr:nth-child(even) {
+            background: #fafbf9;
+        }
+
+        .analysis-table tfoot td {
+            background: #f4f6f3;
+            color: #304c3f;
+            font-weight: bold;
+        }
+
+        .text-left {
             text-align: left;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-bold {
+            font-weight: bold;
+        }
+
+        .text-green {
+            color: #4c7b58;
+        }
+
+        .text-red {
+            color: #b91c1c;
+        }
+
+        .text-muted {
+            color: #6b7280;
         }
 
         .category-label {
@@ -271,19 +321,19 @@
             font-weight: bold;
         }
 
-        .correct {
+        .answer-correct {
             color: #4c7b58;
             font-weight: bold;
+            margin-bottom: 3px;
         }
 
-        .incorrect {
+        .answer-wrong {
             color: #b91c1c;
             font-weight: bold;
         }
 
-        .neutral {
+        .answer-zero {
             color: #6b7280;
-            font-weight: normal;
         }
 
         .point-value {
@@ -291,31 +341,19 @@
             font-weight: bold;
         }
 
-        .total-row td {
-            background-color: #f4f6f3;
+        .percentage {
+            color: #304c3f;
             font-weight: bold;
-            border-top: 1px solid #dfe5df;
         }
 
-        .small-note {
-            margin-top: 8px;
+        .footer-note {
+            margin-top: 10px;
             font-size: 8px;
-            color: #6b7280;
+            color: #9ca3af;
+            text-align: right;
         }
-
-        /* ==========================================
-           PENGATURAN HALAMAN
-        ========================================== */
-
-        .keep-together {
-            page-break-inside: avoid;
-        }
-
-        .analysis-title {
-            page-break-after: avoid;
-        }
-
     </style>
+
 </head>
 
 <body>
@@ -324,7 +362,7 @@
 
     /*
     |--------------------------------------------------------------------------
-    | DATA UTAMA HASIL ASSESSMENT
+    | DATA HASIL ASSESSMENT
     |--------------------------------------------------------------------------
     */
 
@@ -340,10 +378,11 @@
 
     $isLulus = $hasilAssessment->status === 'lulus';
 
-    $jabatanAwal = $karyawan->jabatan?->nama_jabatan ?? '-';
+    $jabatanAwal =
+        $karyawan->jabatan?->nama_jabatan ?? '-';
 
-    $jabatanTujuan = $assessment->jabatan?->nama_jabatan ?? '-';
-
+    $jabatanTujuan =
+        $assessment->jabatan?->nama_jabatan ?? '-';
 
     /*
     |--------------------------------------------------------------------------
@@ -368,10 +407,9 @@
             'K3 - Keselamatan dan Kesehatan Kerja',
     ];
 
-
     /*
     |--------------------------------------------------------------------------
-    | TIPE JAWABAN
+    | TIPE SOAL
     |--------------------------------------------------------------------------
     */
 
@@ -381,34 +419,28 @@
         'benar_salah' => 'Benar/Salah',
     ];
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | NORMALISASI TIPE SOAL
-    |--------------------------------------------------------------------------
-    */
-
     $normalisasiTipe = function ($tipe) {
 
         return match ($tipe) {
 
-            'pilihan_tunggal', 'pg'
-                => 'pilihan_ganda',
+            'pilihan_tunggal', 'pg' =>
+                'pilihan_ganda',
 
-            'mj'
-                => 'multi_jawaban',
+            'mj' =>
+                'multi_jawaban',
 
-            'bs', 'true_false'
-                => 'benar_salah',
+            'bs', 'true_false' =>
+                'benar_salah',
 
             default => $tipe,
-        };
-    };
 
+        };
+
+    };
 
     /*
     |--------------------------------------------------------------------------
-    | REKAP KESALAHAN PER TIPE JAWABAN
+    | INISIALISASI REKAP KESALAHAN
     |--------------------------------------------------------------------------
     */
 
@@ -422,9 +454,10 @@
                 'benar' => 0,
                 'salah' => 0,
             ];
-        }
-    }
 
+        }
+
+    }
 
     /*
     |--------------------------------------------------------------------------
@@ -448,18 +481,18 @@
         foreach ($soalKategori as $soal) {
 
             /*
-            | Bobot soal menggunakan metode
-            | yang sudah ada pada model Assessment.
-            */
+             * Mengambil bobot soal sesuai assessment.
+             */
 
-            $bobot = $assessment->nilaiPointUntukSoal($soal);
+            $bobot = $assessment->nilaiPointUntukSoal(
+                $soal
+            );
 
             $poinMaksimal += $bobot;
 
-
             /*
-            | Ambil jawaban peserta.
-            */
+             * Jawaban yang dipilih peserta.
+             */
 
             $dipilih = $jawabans
                 ->where('soal_id', $soal->id)
@@ -471,10 +504,9 @@
                 ->values()
                 ->all();
 
-
             /*
-            | Ambil kunci jawaban.
-            */
+             * Kunci jawaban soal.
+             */
 
             $kunci = $soal->pilihanJawabans
                 ->where('is_benar', true)
@@ -485,57 +517,46 @@
                 ->values()
                 ->all();
 
-
             /*
-            | Sama dengan logika show.blade.php.
-            | Jawaban benar jika pilihan peserta
-            | sama persis dengan kunci jawaban.
-            */
+             * Menentukan benar atau salah.
+             */
 
             $benar = count($dipilih) > 0
                 && $dipilih === $kunci;
 
-
-            /*
-            | Tambahkan bobot bila benar.
-            */
-
             if ($benar) {
 
                 $poinPeserta += $bobot;
+
             }
 
-
             /*
-            | Hitung jumlah benar dan salah
-            | berdasarkan tipe soal.
-            */
+             * Menghitung kesalahan berdasarkan
+             * kategori dan tipe soal.
+             */
 
             $tipe = $normalisasiTipe(
                 $soal->tipe_soal
             );
 
-            if (
-                isset(
-                    $rekapKesalahan[$kategori][$tipe]
-                )
-            ) {
+            if (isset($rekapKesalahan[$kategori][$tipe])) {
 
                 $status = $benar
                     ? 'benar'
                     : 'salah';
 
                 $rekapKesalahan[$kategori][$tipe][$status]++;
+
             }
 
         }
 
-
         /*
-        | Simpan hasil analisis kategori.
-        */
+         * Persentase pencapaian kategori.
+         */
 
         $analisisPengetahuan[] = [
+
             'nama' => $nama,
 
             'maksimal' => $poinMaksimal,
@@ -543,106 +564,236 @@
             'peserta' => $poinPeserta,
 
             'persentase' => $poinMaksimal > 0
+
                 ? ($poinPeserta / $poinMaksimal) * 100
+
                 : 0,
+
         ];
 
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | TOTAL POIN SELURUH KATEGORI
-    |--------------------------------------------------------------------------
-    */
-
-    $totalPoinMaksimal = collect($analisisPengetahuan)
-        ->sum('maksimal');
-
-    $totalPoinPeserta = collect($analisisPengetahuan)
-        ->sum('peserta');
-
-    $totalPersentase = $totalPoinMaksimal > 0
-        ? ($totalPoinPeserta / $totalPoinMaksimal) * 100
-        : 0;
-
 @endphp
 
-
-{{-- ==========================================
-     HEADER LAPORAN
-========================================== --}}
+{{-- =========================================
+     HEADER LAPORAN HASIL ASSESSMENT
+========================================= --}}
 
 <div class="header">
 
     <table class="header-table">
 
+        <tbody>
+
+            <tr>
+
+                {{-- INFORMASI ASSESSMENT --}}
+
+                <td class="header-info">
+
+                    <p class="eyebrow">
+
+                        Laporan Hasil Assessment
+
+                    </p>
+
+                    <h1 class="assessment-title">
+
+                        {{ $assessment->nama_assessment }}
+
+                    </h1>
+
+                    {{-- TANGGAL UJIAN --}}
+
+                    <div class="header-detail">
+
+                        Tanggal Ujian:
+
+                        <strong>
+
+                            {{ $hasilAssessment->tanggal_ujian?->format('d M Y H:i') ?? '-' }}
+
+                        </strong>
+
+                    </div>
+
+                    {{-- JUMLAH SOAL --}}
+
+                    <div class="header-detail">
+
+                        Jumlah Soal:
+
+                        <strong>
+
+                            {{ $soals->count() }} Soal
+
+                        </strong>
+
+                    </div>
+
+                </td>
+
+                {{-- =========================================
+                     NILAI TES
+                ========================================= --}}
+
+                <td class="header-score">
+
+                    <div class="score-box
+                        {{ $isLulus
+                            ? 'score-pass'
+                            : 'score-fail' }}">
+
+                        <div class="score-label">
+
+                            NILAI TES
+
+                        </div>
+
+                        <div class="score-value">
+
+                            {{ number_format(
+                                $hasilAssessment->nilai_akhir,
+                                2
+                            ) }}
+
+                        </div>
+
+                        <div class="score-standard">
+
+                            Standar:
+
+                            <strong>
+
+                                {{ number_format(
+                                    $hasilAssessment->standar_nilai,
+                                    2
+                                ) }}
+
+                            </strong>
+
+                        </div>
+
+                        {{-- STATUS KELULUSAN --}}
+
+                        <div class="score-status
+                            {{ $isLulus
+                                ? 'status-pass'
+                                : 'status-fail' }}">
+
+                            {{ $isLulus
+                                ? 'Lulus'
+                                : 'Tidak Lulus' }}
+
+                        </div>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{{-- =========================================
+     INFORMASI KARYAWAN DAN JABATAN
+========================================= --}}
+
+<table class="cards">
+
+    <tbody>
+
         <tr>
 
-            <td style="padding-right: 14px;">
+            {{-- =========================================
+                 INFORMASI KARYAWAN
+            ========================================= --}}
 
-                <p class="eyebrow">
-                    Laporan Hasil Assessment
-                </p>
+            <td class="card-column">
 
-                <h1 class="assessment-title">
-                    {{ $assessment->nama_assessment }}
-                </h1>
+                <div class="card">
 
-                <p class="header-meta">
+                    <div class="section-heading">
 
-                    Tanggal Ujian:
+                        Informasi Karyawan
 
-                    <strong>
-                        {{ $hasilAssessment->tanggal_ujian?->format('d M Y H:i') ?? '-' }}
-                    </strong>
+                    </div>
 
-                </p>
+                    <div class="field-label">
 
-                <p class="header-meta">
+                        Nama Karyawan
 
-                    Jumlah Soal:
+                    </div>
 
-                    <strong>
-                        {{ $soals->count() }}
-                    </strong>
+                    <div class="field-value">
 
-                </p>
+                        {{ $karyawan->nama }}
+
+                    </div>
+
+                    <hr class="separator">
+
+                    <div class="field-label">
+
+                        NIK
+
+                    </div>
+
+                    <div class="field-value">
+
+                        {{ $karyawan->nik }}
+
+                    </div>
+
+                </div>
 
             </td>
 
+            {{-- JARAK ANTAR CARD --}}
 
-            <td style="width: 140px;">
+            <td class="card-gap"></td>
 
-                <div class="score-box {{ $isLulus ? 'score-pass' : 'score-fail' }}">
+            {{-- =========================================
+                 INFORMASI JABATAN
+            ========================================= --}}
 
-                    <div class="score-label">
-                        NILAI TES
-                    </div>
+            <td class="card-column">
 
-                    <div class="score-value">
+                <div class="card">
 
-                        {{ number_format(
-                            $hasilAssessment->nilai_akhir,
-                            2
-                        ) }}
+                    <div class="section-heading">
 
-                    </div>
-
-                    <div class="score-standard">
-
-                        Standar:
-
-                        {{ number_format(
-                            $hasilAssessment->standar_nilai,
-                            2
-                        ) }}
+                        Informasi Jabatan
 
                     </div>
 
-                    <div class="score-status">
+                    <div class="field-label">
 
-                        {{ $isLulus ? 'Lulus' : 'Tidak Lulus' }}
+                        Jabatan Awal
+
+                    </div>
+
+                    <div class="field-value">
+
+                        {{ $jabatanAwal }}
+
+                    </div>
+
+                    <hr class="separator">
+
+                    <div class="field-label">
+
+                        Jabatan Tujuan
+
+                    </div>
+
+                    <div class="field-value target-position">
+
+                        {{ $jabatanTujuan }}
 
                     </div>
 
@@ -652,132 +803,53 @@
 
         </tr>
 
-    </table>
-
-</div>
-
-
-{{-- ==========================================
-     INFORMASI KARYAWAN DAN JABATAN
-========================================== --}}
-
-<table class="cards">
-
-    <tr>
-
-        {{-- INFORMASI KARYAWAN --}}
-
-        <td>
-
-            <div class="card">
-
-                <div class="section-heading">
-                    Informasi Karyawan
-                </div>
-
-
-                <div class="field-label">
-                    Nama Karyawan
-                </div>
-
-                <div class="field-value">
-                    {{ $karyawan->nama }}
-                </div>
-
-
-                <hr class="separator">
-
-
-                <div class="field-label">
-                    NIK
-                </div>
-
-                <div class="field-value">
-                    {{ $karyawan->nik }}
-                </div>
-
-            </div>
-
-        </td>
-
-
-        {{-- INFORMASI JABATAN --}}
-
-        <td>
-
-            <div class="card">
-
-                <div class="section-heading">
-                    Informasi Jabatan
-                </div>
-
-
-                <div class="field-label">
-                    Jabatan Awal
-                </div>
-
-                <div class="field-value">
-                    {{ $jabatanAwal }}
-                </div>
-
-
-                <hr class="separator">
-
-
-                <div class="field-label">
-                    Jabatan Tujuan
-                </div>
-
-                <div
-                    class="field-value"
-                    style="color: #2c4a3e;"
-                >
-                    {{ $jabatanTujuan }}
-                </div>
-
-            </div>
-
-        </td>
-
-    </tr>
+    </tbody>
 
 </table>
 
-
-{{-- ==========================================
+{{-- =========================================
      ANALISIS KESALAHAN PER TIPE JAWABAN
-========================================== --}}
+========================================= --}}
 
 <div class="analysis-section">
 
-    <div class="analysis-title">
+    <div class="section-heading">
+
         Analisis Kesalahan per Tipe Jawaban
+
     </div>
 
-    <p class="analysis-description">
+    <p class="section-description">
 
         Jumlah jawaban benar dan salah berdasarkan
         kategori PP, SOP, dan K3.
 
     </p>
 
-
     <table class="analysis-table">
+
+        <colgroup>
+
+            <col width="19%">
+            <col width="27%">
+            <col width="27%">
+            <col width="27%">
+
+        </colgroup>
 
         <thead>
 
             <tr>
 
-                <th
-                    class="left"
-                    style="width: 16%;"
-                >
+                <th class="text-left">
+
                     Kategori
+
                 </th>
 
                 @foreach ($tipeLabels as $tipe => $label)
 
-                    <th style="width: 28%;">
+                    <th class="text-center">
 
                         {{ $label }}
 
@@ -789,43 +861,43 @@
 
         </thead>
 
-
         <tbody>
 
             @foreach ($kategoriLabels as $kategori => $nama)
 
                 <tr>
 
-                    <td class="left">
+                    {{-- KATEGORI PENGETAHUAN --}}
 
-                        <span class="category-label">
-                            {{ $nama }}
-                        </span>
+                    <td class="category-label">
+
+                        {{ $nama }}
 
                     </td>
 
+                    {{-- REKAP SETIAP TIPE SOAL --}}
 
                     @foreach ($tipeLabels as $tipe => $label)
 
                         @php
 
-                            $rekap = $rekapKesalahan[$kategori][$tipe];
+                            $rekap =
+                                $rekapKesalahan[$kategori][$tipe];
 
                         @endphp
 
-                        <td>
+                        <td class="text-center">
 
-                            <div class="correct">
+                            <div class="answer-correct">
 
                                 {{ $rekap['benar'] }} Benar
 
                             </div>
 
-
-                            <div
-                                style="margin-top: 4px;"
-                                class="{{ $rekap['salah'] > 0 ? 'incorrect' : 'neutral' }}"
-                            >
+                            <div class="
+                                {{ $rekap['salah'] > 0
+                                    ? 'answer-wrong'
+                                    : 'answer-zero' }}">
 
                                 {{ $rekap['salah'] }} Salah
 
@@ -845,54 +917,67 @@
 
 </div>
 
-
-{{-- ==========================================
+{{-- =========================================
      ANALISIS POIN PENGETAHUAN
-========================================== --}}
+========================================= --}}
 
 <div class="analysis-section">
 
-    <div class="analysis-title">
+    <div class="section-heading">
+
         Analisis Poin Pengetahuan
+
     </div>
 
-    <p class="analysis-description">
+    <p class="section-description">
 
         Rincian pencapaian poin berdasarkan
         kategori pengetahuan.
 
     </p>
 
-
     <table class="analysis-table">
+
+        <colgroup>
+
+            <col width="43%">
+            <col width="19%">
+            <col width="19%">
+            <col width="19%">
+
+        </colgroup>
 
         <thead>
 
             <tr>
 
-                <th
-                    class="left"
-                    style="width: 42%;"
-                >
+                <th class="text-left">
+
                     Kategori Pengetahuan
+
                 </th>
 
-                <th style="width: 19%;">
+                <th class="text-center">
+
                     Poin Maksimal
+
                 </th>
 
-                <th style="width: 19%;">
+                <th class="text-center">
+
                     Poin Peserta
+
                 </th>
 
-                <th style="width: 20%;">
+                <th class="text-center">
+
                     Persentase
+
                 </th>
 
             </tr>
 
         </thead>
-
 
         <tbody>
 
@@ -900,14 +985,17 @@
 
                 <tr>
 
-                    <td class="left">
+                    {{-- NAMA KATEGORI --}}
+
+                    <td class="text-left">
 
                         {{ $item['nama'] }}
 
                     </td>
 
+                    {{-- POIN MAKSIMAL --}}
 
-                    <td>
+                    <td class="text-center">
 
                         {{ number_format(
                             $item['maksimal'],
@@ -916,31 +1004,25 @@
 
                     </td>
 
+                    {{-- POIN PESERTA --}}
 
-                    <td>
+                    <td class="text-center point-value">
 
-                        <span class="point-value">
-
-                            {{ number_format(
-                                $item['peserta'],
-                                2
-                            ) }}
-
-                        </span>
+                        {{ number_format(
+                            $item['peserta'],
+                            2
+                        ) }}
 
                     </td>
 
+                    {{-- PERSENTASE --}}
 
-                    <td>
+                    <td class="text-center percentage">
 
-                        <span class="point-value">
-
-                            {{ number_format(
-                                $item['persentase'],
-                                2
-                            ) }}%
-
-                        </span>
+                        {{ number_format(
+                            $item['persentase'],
+                            2
+                        ) }}%
 
                     </td>
 
@@ -948,62 +1030,14 @@
 
             @endforeach
 
-
-            {{-- TOTAL SELURUH KATEGORI --}}
-
-            <tr class="total-row">
-
-                <td class="left">
-
-                    Total
-
-                </td>
-
-
-                <td>
-
-                    {{ number_format(
-                        $totalPoinMaksimal,
-                        2
-                    ) }}
-
-                </td>
-
-
-                <td>
-
-                    {{ number_format(
-                        $totalPoinPeserta,
-                        2
-                    ) }}
-
-                </td>
-
-
-                <td>
-
-                    {{ number_format(
-                        $totalPersentase,
-                        2
-                    ) }}%
-
-                </td>
-
-            </tr>
-
         </tbody>
 
     </table>
 
-
-    <p class="small-note">
-
-        Persentase dihitung berdasarkan perbandingan
-        poin peserta dengan poin maksimal setiap kategori.
-
-    </p>
-
 </div>
 
+{{-- LAPORAN SELESAI SAMPAI ANALISIS POIN PENGETAHUAN --}}
+
 </body>
+
 </html>

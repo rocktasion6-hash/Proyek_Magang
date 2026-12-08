@@ -56,7 +56,11 @@
 
             </div>
 
-            {{-- TOMBOL KEMBALI --}}
+            <div class="flex flex-wrap gap-2">
+            <a href="{{ route('hrd.assessment.word', $assessment) }}"
+               class="inline-flex h-12 items-center justify-center rounded-lg bg-[#2c4a3e] px-5 text-sm font-semibold text-white hover:bg-[#3b6649]">
+                Unduh Word
+            </a>
             <a
                 href="{{ route('hrd.assessment.index') }}"
                 class="inline-flex h-12 shrink-0
@@ -72,8 +76,13 @@
             >
                 Kembali
             </a>
+            </div>
 
         </div>
+
+        @if (session('word_error'))
+            <p role="alert" class="mt-4 text-sm font-medium text-red-700">{{ session('word_error') }}</p>
+        @endif
 
         <div class="mt-6 border-t border-[#e3e8e3]"></div>
 

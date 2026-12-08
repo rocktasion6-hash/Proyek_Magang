@@ -33,102 +33,25 @@ class SoalController extends Controller
         5 => 50,
     ];
 
-    
-public function index(Request $request)
-{
-    // Validasi parameter filter
-    $validated = $request->validate([
-        'cari' => ['nullable', 'string', 'max:150'],
-        'departemen_id' => [
-            'nullable',
-            'integer',
-            'exists:departemens,id',
-        ],
-        'jabatan_id' => [
-            'nullable',
-            'integer',
-            'exists:jabatans,id',
-        ],
-    ]);
+    public function index(Request $request)
+    {
+        $search = $request->query('search', '');
+        $search = is_string($search) ? trim($search) : '';
 
-    // Pilihan filter aktif
-    $cari = trim($validated['cari'] ?? '');
-    $departemenTerpilih = $validated['departemen_id'] ?? null;
-    $jabatanTerpilih = $validated['jabatan_id'] ?? null;
+        $uploads = SoalUpload::with(['jabatan', 'departemen'])
+            ->withCount('soals')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where('nama_file', 'like', '%' . $search . '%');
+            })
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
 
-    // Daftar departemen
-    $departemens = Departemen::query()
-        ->orderBy('nama_departemen')
-        ->get(['id', 'nama_departemen']);
-
-    // Daftar jabatan yang memiliki file bank soal
-    // pada masing-masing departemen.
-    $jabatanFilters = SoalUpload::query()
-        ->join(
-            'jabatans',
-            'jabatans.id',
-            '=',
-            'soal_uploads.jabatan_id'
-        )
-        ->select(
-            'soal_uploads.departemen_id',
-            'jabatans.id',
-            'jabatans.nama_jabatan',
-            'jabatans.tipe_jabatan',
-            'jabatans.level_jabatan'
-        )
-        ->distinct()
-        ->orderBy('jabatans.nama_jabatan')
-        ->orderBy('jabatans.level_jabatan')
-        ->get();
-
-    // Query bank soal dengan filter opsional
-    $uploads = SoalUpload::query()
-        ->with(['jabatan', 'departemen'])
-        ->withCount('soals')
-
-        ->when($cari !== '', function ($query) use ($cari) {
-            $query->where(
-                'nama_file',
-                'like',
-                '%' . $cari . '%'
-            );
-        })
-
-        ->when(
-            $departemenTerpilih,
-            function ($query) use ($departemenTerpilih) {
-                $query->where(
-                    'departemen_id',
-                    $departemenTerpilih
-                );
-            }
-        )
-
-        ->when(
-            $jabatanTerpilih,
-            function ($query) use ($jabatanTerpilih) {
-                $query->where(
-                    'jabatan_id',
-                    $jabatanTerpilih
-                );
-            }
-        )
-
-        ->latest()
-        ->paginate(20)
-        ->withQueryString();
-
-    return view('hrd.soal.index', compact(
-        'uploads',
-        'departemens',
-        'jabatanFilters',
-        'cari',
-        'departemenTerpilih',
-        'jabatanTerpilih'
-    ));
-}
-
+        return view('hrd.soal.index', compact(
+            'uploads',
+            'search'
+        ));
+    }
 
     public function create()
     {
@@ -199,7 +122,7 @@ public function index(Request $request)
             ->orderBy('level_jabatan')
             ->get();
 
-        $bankJabatans = $jabatans->map(fn (Jabatan $jabatan): array => [
+        $bankJabatans = $jabatans->map(fn(Jabatan $jabatan): array => [
             'id' => (int) $jabatan->id,
             'nama' => $jabatan->nama_jabatan,
             'level' => $jabatan->tipe_jabatan === 'struktural' ? 1 : (int) $jabatan->level_jabatan,
@@ -242,18 +165,18 @@ public function index(Request $request)
                 ->where('tipe_jabatan', 'operasional')
                 ->whereBetween('level_jabatan', [1, (int) $jabatan->level_jabatan])
                 ->get()
-                ->filter(fn (Jabatan $kandidat): bool => $this->namaJabatanTanpaLevel($kandidat->nama_jabatan)
+                ->filter(fn(Jabatan $kandidat): bool => $this->namaJabatanTanpaLevel($kandidat->nama_jabatan)
                     === $this->namaJabatanTanpaLevel($jabatan->nama_jabatan))
                 ->groupBy('level_jabatan');
 
             $levelTidakValid = collect(range(1, (int) $jabatan->level_jabatan))
-                ->filter(fn (int $level): bool => $jabatanPerLevel->get($level)?->count() !== 1)
+                ->filter(fn(int $level): bool => $jabatanPerLevel->get($level)?->count() !== 1)
                 ->values();
 
             if ($levelTidakValid->isNotEmpty()) {
                 return back()->withInput()->withErrors([
                     'jabatan_id' => 'Jabatan harus memiliki tepat satu data untuk setiap level 1 sampai '
-                        .$jabatan->level_jabatan.'. Level bermasalah: '.$levelTidakValid->implode(', ').'.',
+                        . $jabatan->level_jabatan . '. Level bermasalah: ' . $levelTidakValid->implode(', ') . '.',
                 ]);
             }
 
@@ -268,7 +191,7 @@ public function index(Request $request)
             ? 'File Excel wajib dipilih untuk jabatan struktural ini.'
             : 'File Excel wajib dipilih untuk setiap level.';
         $request->validate([
-            'file_excel' => ['required', 'array:'.implode(',', $levelKeys), 'size:'.$levelTujuan],
+            'file_excel' => ['required', 'array:' . implode(',', $levelKeys), 'size:' . $levelTujuan],
             'file_excel.*' => ['required', 'file', 'mimes:xlsx,xls', 'max:5120'],
         ], [
             'file_excel.required' => $pesanPilihFile,
@@ -283,11 +206,11 @@ public function index(Request $request)
 
         foreach (range(1, $levelTujuan) as $level) {
             $jabatanLevel = $jabatanPerLevel->get($level)->first();
-            $labelBankSoal = $isJabatanStruktural ? 'Jabatan '.$jabatan->nama_jabatan : 'Level '.$level;
+            $labelBankSoal = $isJabatanStruktural ? 'Jabatan ' . $jabatan->nama_jabatan : 'Level ' . $level;
             try {
                 $rows = $this->bacaFile($files[$level]);
             } catch (\InvalidArgumentException $exception) {
-                $errors[] = "$labelBankSoal: ".$exception->getMessage();
+                $errors[] = "$labelBankSoal: " . $exception->getMessage();
                 continue;
             } catch (\Throwable $exception) {
                 report($exception);
@@ -308,13 +231,13 @@ public function index(Request $request)
                     $soalsBaru[] = $this->normalisasiBaris($row, (int) $jabatanLevel->id);
                 } catch (\InvalidArgumentException $exception) {
                     $no = $row['_baris'] ?? ($i + 2);
-                    $errors[] = "$labelBankSoal, baris Excel $no: ".$exception->getMessage();
+                    $errors[] = "$labelBankSoal, baris Excel $no: " . $exception->getMessage();
                 }
             }
 
             $sopJumlah = self::SOP_JUMLAH[$level] ?? 50;
             if (! $isJabatanStruktural && count($soalsBaru) > $sopJumlah) {
-                $errors[] = 'Level '.$level.': Jumlah soal ('.count($soalsBaru).") melebihi SOP ($sopJumlah soal).";
+                $errors[] = 'Level ' . $level . ': Jumlah soal (' . count($soalsBaru) . ") melebihi SOP ($sopJumlah soal).";
             }
 
             $soalsPerLevel[$level] = $soalsBaru;
@@ -364,7 +287,7 @@ public function index(Request $request)
         $jumlahSoal = array_sum(array_map('count', $soalsPerLevel));
 
         return redirect()->route('hrd.soal.index')
-            ->with('success', $jumlahSoal.' soal dari '.$levelTujuan.' file berhasil diupload untuk jabatan '.$jabatan->nama_jabatan.'.');
+            ->with('success', $jumlahSoal . ' soal dari ' . $levelTujuan . ' file berhasil diupload untuk jabatan ' . $jabatan->nama_jabatan . '.');
     }
 
     public function showUpload(SoalUpload $soalUpload)
@@ -392,7 +315,7 @@ public function index(Request $request)
         });
 
         return redirect()->route('hrd.soal.index')
-            ->with('success', 'File "'.$soalUpload->nama_file_tampilan.'" dan semua soalnya berhasil dihapus.');
+            ->with('success', 'File "' . $soalUpload->nama_file_tampilan . '" dan semua soalnya berhasil dihapus.');
     }
 
     public function show(Soal $soal)
@@ -420,41 +343,168 @@ public function index(Request $request)
         $validated = $request->validate([
             'jabatan_id' => ['required', 'exists:jabatans,id'],
             'pertanyaan' => ['required', 'string', 'min:5'],
-            'tipe_soal' => ['required', Rule::in(['pilihan_ganda', 'multi_jawaban', 'benar_salah'])],
+
+            'tipe_soal' => [
+                'required',
+                Rule::in([
+                    'pilihan_ganda',
+                    'multi_jawaban',
+                    'benar_salah',
+                ]),
+            ],
+
             'nama_prosedur' => ['nullable', 'string'],
             'nilai_point' => ['nullable', 'numeric', 'min:0'],
-            'pilihan' => ['required', 'array', 'min:2'],
-            'pilihan.*.teks_jawaban' => ['required', 'string'],
+
+            'pilihan' => ['required', 'array:0,1,2,3,4', 'min:2'],
+
+            'pilihan.*' => ['required', 'array'],
+            'pilihan.*.teks_jawaban' => ['nullable', 'string'],
+
+            'pilihan.0.teks_jawaban' => ['required', 'string'],
+            'pilihan.1.teks_jawaban' => ['required', 'string'],
+
             'jawaban_benar' => ['required', 'array', 'min:1'],
+            'jawaban_benar.*' => [
+                'required',
+                'integer',
+                'between:1,5',
+                'distinct',
+            ],
+        ], [
+            'pilihan.0.teks_jawaban.required' => 'Pilihan A wajib diisi.',
+            'pilihan.1.teks_jawaban.required' => 'Pilihan B wajib diisi.',
+            'jawaban_benar.required' => 'Silakan pilih kunci jawaban.',
         ]);
 
-        DB::transaction(function () use ($validated, $soal) {
+        // Ambil pilihan jawaban yang terisi saja.
+        $pilihanTerisi = array_filter(
+            $validated['pilihan'],
+            fn($pilihan) =>
+            trim((string) ($pilihan['teks_jawaban'] ?? '')) !== ''
+        );
+
+        $jawabanBenar = array_map(
+            'intval',
+            $validated['jawaban_benar']
+        );
+
+        // Minimal terdapat dua pilihan jawaban.
+        if (count($pilihanTerisi) < 2) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'pilihan' => 'Minimal dua pilihan jawaban harus diisi.',
+            ]);
+        }
+
+        // Pastikan kunci jawaban tidak menunjuk pilihan kosong.
+        foreach ($jawabanBenar as $nomor) {
+            if (!isset($pilihanTerisi[$nomor - 1])) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'jawaban_benar' => 'Pilihan yang ditandai benar tidak boleh kosong.',
+                ]);
+            }
+        }
+
+        // Validasi jumlah kunci jawaban pilihan ganda.
+        if (
+            $validated['tipe_soal'] === 'pilihan_ganda'
+            && count($jawabanBenar) !== 1
+        ) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'jawaban_benar' => 'Pilihan ganda harus memiliki satu jawaban benar.',
+            ]);
+        }
+
+        // Validasi jumlah kunci jawaban multi jawaban.
+        if (
+            $validated['tipe_soal'] === 'multi_jawaban'
+            && count($jawabanBenar) < 2
+        ) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'jawaban_benar' => 'Multi jawaban minimal memiliki dua jawaban benar.',
+            ]);
+        }
+
+        // Validasi soal benar atau salah.
+        if (
+            $validated['tipe_soal'] === 'benar_salah'
+            && (
+                count($jawabanBenar) !== 1
+                || count($pilihanTerisi) !== 2
+            )
+        ) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'jawaban_benar' => 'Soal Benar/Salah harus memiliki dua pilihan dan satu jawaban benar.',
+            ]);
+        }
+
+        DB::transaction(function () use (
+            $validated,
+            $soal,
+            $pilihanTerisi,
+            $jawabanBenar
+        ) {
+            // Melindungi riwayat jawaban assessment karyawan.
+            if ($soal->jawabans()->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'pertanyaan' => 'Soal sudah pernah dijawab oleh karyawan sehingga tidak dapat diubah.',
+                ]);
+            }
+
+            // Update informasi soal.
             $soal->update([
                 'jabatan_id' => $validated['jabatan_id'],
                 'pertanyaan' => $validated['pertanyaan'],
-                'tipe_prosedur' => Soal::tipeProsedurDariNama($validated['nama_prosedur'] ?? null),
+
+                'tipe_prosedur' => Soal::tipeProsedurDariNama(
+                    $validated['nama_prosedur'] ?? null
+                ),
+
                 'nama_prosedur' => $validated['nama_prosedur'] ?? null,
                 'nilai_point' => $validated['nilai_point'] ?? null,
                 'tipe_soal' => $validated['tipe_soal'],
             ]);
 
-            $soal->pilihanJawabans()->delete();
-
             $kodes = ['A', 'B', 'C', 'D', 'E'];
-            foreach ($validated['pilihan'] as $index => $pilihan) {
-                if (empty(trim($pilihan['teks_jawaban']))) {
-                    continue;
-                }
-                PilihanJawaban::create([
-                    'soal_id' => $soal->id,
-                    'kode' => $kodes[$index],
-                    'teks_jawaban' => $pilihan['teks_jawaban'],
-                    'is_benar' => in_array($index + 1, $validated['jawaban_benar']),
-                ]);
+            $kodeTersimpan = [];
+
+            // Update atau tambahkan pilihan yang terisi.
+            foreach ($pilihanTerisi as $index => $pilihan) {
+
+                $kode = $kodes[$index];
+
+                $kodeTersimpan[] = $kode;
+
+                $soal->pilihanJawabans()->updateOrCreate(
+                    [
+                        'kode' => $kode,
+                    ],
+                    [
+                        'teks_jawaban' => $pilihan['teks_jawaban'],
+
+                        'is_benar' => in_array(
+                            $index + 1,
+                            $jawabanBenar,
+                            true
+                        ),
+                    ]
+                );
             }
+
+            // Hapus hanya pilihan yang sudah dikosongkan.
+            $soal->pilihanJawabans()
+                ->whereNotIn('kode', $kodeTersimpan)
+                ->delete();
         });
 
-        return redirect()->route('hrd.soal.index')
+        if ($soal->upload_id) {
+            return redirect()
+                ->route('hrd.soal.upload.show', $soal->upload_id)
+                ->with('success', 'Soal berhasil diperbarui.');
+        }
+
+        return redirect()
+            ->route('hrd.soal.index')
             ->with('success', 'Soal berhasil diperbarui.');
     }
 
@@ -525,7 +575,7 @@ public function index(Request $request)
 
         $tipeSoal = $row['_tipe_soal'] ?? null;
         if (isset($row['_format_perusahaan']) && $tipeSoal === null) {
-            throw new \InvalidArgumentException('Tipe soal Mandarin tidak didukung: '.($row['_tipe_asli'] ?? ''));
+            throw new \InvalidArgumentException('Tipe soal Mandarin tidak didukung: ' . ($row['_tipe_asli'] ?? ''));
         }
         if ($tipeSoal === null && in_array($rawJawaban, ['0', '1'], true)) {
             $tipeSoal = 'benar_salah';
@@ -535,7 +585,7 @@ public function index(Request $request)
         // Tolak isi F–O, bukan membuangnya secara diam-diam.
         foreach (range('F', 'O') as $kode) {
             if (trim((string) ($row[strtolower($kode)] ?? '')) !== '') {
-                throw new \InvalidArgumentException('Pilihan '.$kode.' terisi; sistem saat ini hanya mendukung A–E.');
+                throw new \InvalidArgumentException('Pilihan ' . $kode . ' terisi; sistem saat ini hanya mendukung A–E.');
             }
         }
 
@@ -572,7 +622,8 @@ public function index(Request $request)
             }
             $tipeSoal ??= count($jawabanBenar) > 1 ? 'multi_jawaban' : 'pilihan_ganda';
             if (($tipeSoal === 'pilihan_ganda' && count($jawabanBenar) !== 1)
-                || ($tipeSoal === 'multi_jawaban' && count($jawabanBenar) < 2)) {
+                || ($tipeSoal === 'multi_jawaban' && count($jawabanBenar) < 2)
+            ) {
                 throw new \InvalidArgumentException('Jumlah kunci jawaban tidak sesuai tipe soal.');
             }
         }
@@ -596,11 +647,15 @@ public function index(Request $request)
             $sheet = $spreadsheet->getActiveSheet();
             $header = $sheet->rangeToArray('A3:Z3', null, true, true, true)[3];
             $kolomWajib = [
-                'B' => '知识点', 'C' => '题型', 'D' => '难度',
-                'E' => '分数', 'F' => '题目内容', 'V' => '正确答案',
+                'B' => '知识点',
+                'C' => '题型',
+                'D' => '难度',
+                'E' => '分数',
+                'F' => '题目内容',
+                'V' => '正确答案',
             ];
             foreach (range('A', 'O') as $i => $kode) {
-                $kolomWajib[chr(ord('G') + $i)] = '可选项'.$kode;
+                $kolomWajib[chr(ord('G') + $i)] = '可选项' . $kode;
             }
             $formatPerusahaan = true;
             foreach ($kolomWajib as $kolom => $judul) {
@@ -622,9 +677,9 @@ public function index(Request $request)
                     return [];
                 }
                 // Hanya baca A–Z; template memiliki kolom bantuan jauh di kanan.
-                foreach ($sheet->rangeToArray('A4:Z'.$akhir, null, true, true, true) as $nomor => $line) {
+                foreach ($sheet->rangeToArray('A4:Z' . $akhir, null, true, true, true) as $nomor => $line) {
                     $isi = array_slice($line, 0, 22); // A–V
-                    if (! array_filter($isi, fn ($v) => trim((string) $v) !== '')) {
+                    if (! array_filter($isi, fn($v) => trim((string) $v) !== '')) {
                         continue;
                     }
                     $tipeAsli = trim((string) ($line['C'] ?? ''));
@@ -663,14 +718,14 @@ public function index(Request $request)
             if ($akhir < 2) {
                 return [];
             }
-            foreach ($sheet->rangeToArray('A2:Z'.$akhir, null, true, true, true) as $nomor => $line) {
+            foreach ($sheet->rangeToArray('A2:Z' . $akhir, null, true, true, true) as $nomor => $line) {
                 $row = ['_baris' => $nomor];
                 foreach ($mapping as $kolom => $judul) {
                     $row[$judul] = $line[$kolom];
                 }
                 $isi = $row;
                 unset($isi['_baris']);
-                if (array_filter($isi, fn ($v) => trim((string) $v) !== '')) {
+                if (array_filter($isi, fn($v) => trim((string) $v) !== '')) {
                     $rows[] = $row;
                 }
             }

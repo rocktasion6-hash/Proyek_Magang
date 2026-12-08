@@ -1,425 +1,745 @@
-
 @extends('layouts.hrd')
 
 @section('title', 'Edit Soal')
 @section('page_title', 'Edit Soal')
+@section('page_description', 'Memperbarui informasi soal, pilihan jawaban, dan kunci jawaban.')
 
 @section('content')
 
 @php
-    $kodePilihan = ['A', 'B', 'C', 'D', 'E'];
+    /*
+    |--------------------------------------------------------------------------
+    | CLASS TAILWIND
+    |--------------------------------------------------------------------------
+    */
 
-    // Urutkan sesuai kode agar pilihan dan kunci tidak tertukar.
-    $pilihanTersimpan = $soal->pilihanJawabans->keyBy('kode');
+    $sectionClass = '
+        box-border w-full min-w-0 max-w-full
+        rounded-xl border border-[#e0e5df]
+        bg-white p-4 sm:p-5
+    ';
 
-    // Jika validasi gagal, gunakan kembali input sebelumnya.
-    $pilihanAwal = collect($kodePilihan)
-        ->map(function ($kode, $index) use ($pilihanTersimpan) {
-            return [
-                'teks_jawaban' => old(
-                    "pilihan.{$index}.teks_jawaban",
-                    $pilihanTersimpan->get($kode)?->teks_jawaban ?? ''
-                ),
-            ];
-        })
-        ->all();
+    $sectionTitleClass = '
+        relative flex min-h-[46px]
+        items-center rounded-lg
+        bg-[#f4f6f3]
+        py-3 pl-5 pr-4
+    ';
 
-    $kunciTersimpan = collect($kodePilihan)
-        ->filter(function ($kode) use ($pilihanTersimpan) {
-            return (bool) (
-                $pilihanTersimpan->get($kode)?->is_benar ?? false
-            );
-        })
-        ->map(function ($kode) use ($kodePilihan) {
-            return (string) (array_search($kode, $kodePilihan, true) + 1);
-        })
-        ->values()
-        ->all();
+    $sectionLineClass = '
+        absolute bottom-2 top-2 left-0
+        w-[5px] rounded-full bg-[#4c7b58]
+    ';
 
-    $kunciAwal = array_map(
+    $labelClass = '
+        mb-2 block text-sm
+        font-semibold text-[#304c3f]
+    ';
+
+    $inputClass = '
+        box-border block w-full min-w-0
+        rounded-lg border border-[#dce3dc]
+        bg-white px-3.5 py-2.5
+        text-sm leading-5 text-gray-800
+        outline-none placeholder:text-gray-400
+        transition-colors duration-200
+        focus:border-[#4c7b58]
+        focus:ring-2 focus:ring-[#4c7b58]/15
+    ';
+
+    $buttonClass = '
+        inline-flex h-10 shrink-0
+        cursor-pointer items-center justify-center
+        whitespace-nowrap rounded-lg
+        border px-5 text-sm font-semibold
+        transition-colors duration-200
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+    ';
+
+    $selectorClass = '
+        h-[18px] w-[18px] shrink-0
+        cursor-pointer accent-[#4c7b58]
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-[#4c7b58]
+    ';
+
+    $pilihanRowClass = '
+        min-w-0 rounded-lg border p-3
+        transition-colors duration-200
+        hover:border-[#c3d3c6]
+    ';
+
+    /*
+    |--------------------------------------------------------------------------
+    | TIPE SOAL
+    |--------------------------------------------------------------------------
+    */
+
+    $tipeSoal = old('tipe_soal', $soal->tipe_soal);
+
+    $isBenarSalah = $tipeSoal === 'benar_salah';
+
+    $isMultiJawaban = $tipeSoal === 'multi_jawaban';
+
+    /*
+    |--------------------------------------------------------------------------
+    | DATA PILIHAN JAWABAN
+    |--------------------------------------------------------------------------
+    |
+    | Jawaban diambil berdasarkan kode A, B, C, D, E.
+    | Tidak lagi bergantung pada urutan data atau JSON JavaScript.
+    |
+    */
+
+    $kodes = ['A', 'B', 'C', 'D', 'E'];
+
+    $pilihanDatabase = $soal->pilihanJawabans
+        ->keyBy('kode');
+
+    $adaOldInput = session()->hasOldInput('tipe_soal');
+
+    $kunciLama = array_map(
         'strval',
-        (array) old('jawaban_benar', $kunciTersimpan)
+        (array) old('jawaban_benar', [])
     );
 
-    $tipeAwal = old('tipe_soal', $soal->tipe_soal);
+    $pilihanLama = [];
+
+    foreach ($kodes as $index => $kode) {
+
+        $data = $pilihanDatabase->get($kode);
+
+        if ($adaOldInput) {
+
+            $teks = old(
+                'pilihan.'.$index.'.teks_jawaban',
+                ''
+            );
+
+            $isBenar = in_array(
+                (string) ($index + 1),
+                $kunciLama,
+                true
+            );
+
+        } else {
+
+            $teks = $data?->teks_jawaban ?? '';
+
+            $isBenar = (bool) ($data?->is_benar ?? false);
+
+        }
+
+        $pilihanLama[$index] = [
+            'kode' => $kode,
+            'teks_jawaban' => $teks,
+            'is_benar' => $isBenar,
+        ];
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | NAVIGASI KEMBALI
+    |--------------------------------------------------------------------------
+    */
+
+    $urlKembali = $soal->upload_id
+        ? route('hrd.soal.upload.show', $soal->upload_id)
+        : route('hrd.soal.index');
+
 @endphp
 
-<div class="mx-auto w-full max-w-5xl space-y-5">
+<div class="box-border mx-auto w-full min-w-0
+            max-w-[1100px] space-y-5">
 
-    {{-- ========================================== --}}
-    {{-- HEADER --}}
-    {{-- ========================================== --}}
-    <div class="flex flex-col gap-4 border-b border-[#dfe5df] pb-5
-                sm:flex-row sm:items-start sm:justify-between">
+    {{-- =========================================
+         NOTIFIKASI VALIDASI ERROR
+    ========================================= --}}
 
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-[#304c3f]">
-                Edit Soal
-            </h1>
-
-            <p class="mt-1 text-sm text-gray-500">
-                Perbarui informasi pertanyaan dan kunci jawaban soal.
-            </p>
-        </div>
-
-        <a
-            href="{{ route('hrd.soal.index') }}"
-            class="inline-flex h-12 shrink-0 items-center
-                   justify-center self-start rounded-lg
-                   border border-[#bfcbbf] bg-[#f4f6f3]
-                   px-7 text-sm font-semibold text-[#304c3f]
-                   transition-colors duration-200
-                   hover:border-[#4c7b58]
-                   hover:bg-[#4c7b58]
-                   hover:text-white"
-        >
-            Kembali
-        </a>
-    </div>
-
-    {{-- ========================================== --}}
-    {{-- PESAN VALIDASI --}}
-    {{-- ========================================== --}}
     @if ($errors->any())
-        <div class="rounded-xl border border-red-200
-                    bg-red-50 p-4 text-red-700">
 
-            <p class="mb-2 text-sm font-semibold">
-                Periksa kembali data soal.
+        <div class="rounded-lg border border-red-200
+                    bg-red-50 px-4 py-3
+                    text-sm text-red-700"
+             role="alert">
+
+            <p class="mb-2 font-semibold">
+                Periksa kembali data yang dimasukkan.
             </p>
 
-            <ul class="list-disc space-y-1 pl-5 text-sm">
+            <ul class="list-disc space-y-1 pl-5">
+
                 @foreach ($errors->all() as $error)
+
                     <li>{{ $error }}</li>
+
                 @endforeach
+
             </ul>
 
         </div>
+
     @endif
 
-    {{-- ========================================== --}}
-    {{-- FORM EDIT SOAL --}}
-    {{-- ========================================== --}}
+    {{-- =========================================
+         FORM EDIT SOAL
+    ========================================= --}}
+
     <form
-        id="form-edit-soal"
+        id="formEditSoal"
         method="POST"
         action="{{ route('hrd.soal.update', $soal) }}"
-        class="space-y-5"
-    >
+        class="w-full min-w-0 space-y-5">
 
         @csrf
         @method('PUT')
 
-        {{-- ====================================== --}}
-        {{-- INFORMASI SOAL --}}
-        {{-- ====================================== --}}
-        <section class="rounded-xl border border-[#dfe5df]
-                        bg-white p-5 sm:p-6">
+        {{-- =========================================
+             INFORMASI SOAL
+        ========================================= --}}
 
-            <div class="mb-5 overflow-hidden rounded-lg
-                        bg-[#f4f6f3]">
+        <section class="{{ $sectionClass }}">
 
-                <div class="rounded-l-md border-l-[5px]
-                            border-[#4c7b58] px-5 py-3">
+            <div class="{{ $sectionTitleClass }}
+                        flex-wrap justify-between gap-2">
 
-                    <h2 class="text-base font-bold text-[#304c3f]">
-                        Informasi Soal
-                    </h2>
+                <span
+                    aria-hidden="true"
+                    class="{{ $sectionLineClass }}">
+                </span>
 
-                </div>
+                <h2 class="text-base font-bold
+                           text-[#304c3f]">
+
+                    Informasi Soal
+
+                </h2>
+
+                <span class="text-xs font-medium
+                             text-gray-500">
+
+                    ID Soal: #{{ $soal->id }}
+
+                </span>
+
             </div>
 
-            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div class="mt-5 space-y-5">
 
-                {{-- JABATAN --}}
-                <div>
+                {{-- =========================================
+                     JABATAN
+                ========================================= --}}
+
+                <div class="min-w-0">
+
                     <label
                         for="jabatan_id"
-                        class="mb-2 block text-sm font-semibold
-                               text-[#304c3f]"
-                    >
+                        class="{{ $labelClass }}">
+
                         Jabatan
                         <span class="text-red-600">*</span>
+
                     </label>
 
                     <select
-                        id="jabatan_id"
                         name="jabatan_id"
+                        id="jabatan_id"
                         required
-                        class="h-11 w-full rounded-lg border
-                               border-[#dfe5df] bg-white px-4
-                               text-sm text-gray-800 outline-none
-                               focus:border-[#4c7b58]
-                               focus:ring-2 focus:ring-[#4c7b58]/10"
-                    >
+                        class="{{ $inputClass }}
+                               h-11 cursor-pointer">
+
                         <option value="">
-                            Pilih Jabatan
+                            -- Pilih Jabatan --
                         </option>
 
-                        @foreach ($jabatans as $jabatan)
-                            <option
-                                value="{{ $jabatan->id }}"
-                                @selected(
-                                    old(
-                                        'jabatan_id',
-                                        $soal->jabatan_id
-                                    ) == $jabatan->id
-                                )
-                            >
-                                {{ $jabatan->nama_jabatan }}
+                        @foreach ($jabatans as $j)
 
-                                {{ $jabatan->tipe_jabatan === 'struktural'
-                                    ? '(Struktural)'
-                                    : '(Level ' . $jabatan->level_jabatan . ')' }}
+                            <option
+                                value="{{ $j->id }}"
+                                @selected(old('jabatan_id', $soal->jabatan_id) == $j->id)>
+
+                                {{ $j->nama_jabatan }}
+
+                                {{ $j->tipe_jabatan === 'struktural'
+                                    ? ' (Jabatan Struktural)'
+                                    : ' (Level '.$j->level_jabatan.')' }}
+
                             </option>
+
                         @endforeach
+
                     </select>
 
-                    @error('jabatan_id')
-                        <p class="mt-1 text-xs text-red-600">
-                            {{ $message }}
-                        </p>
-                    @enderror
                 </div>
 
-                {{-- NAMA PROSEDUR --}}
-                <div>
+                {{-- =========================================
+                     NAMA PROSEDUR
+                ========================================= --}}
+
+                <div class="min-w-0">
+
                     <label
                         for="nama_prosedur"
-                        class="mb-2 block text-sm font-semibold
-                               text-[#304c3f]"
-                    >
+                        class="{{ $labelClass }}">
+
                         Nama Prosedur
+
                     </label>
 
                     <input
-                        id="nama_prosedur"
                         type="text"
                         name="nama_prosedur"
+                        id="nama_prosedur"
                         value="{{ old('nama_prosedur', $soal->nama_prosedur) }}"
-                        placeholder="Contoh: Prosedur Pengoperasian Conveyor"
-                        class="h-11 w-full rounded-lg border
-                               border-[#dfe5df] bg-white px-4
-                               text-sm text-gray-800 outline-none
-                               placeholder:text-gray-400
-                               focus:border-[#4c7b58]
-                               focus:ring-2 focus:ring-[#4c7b58]/10"
-                    >
+                        placeholder="Masukkan nama prosedur"
+                        class="{{ $inputClass }} h-11">
 
-                    @error('nama_prosedur')
-                        <p class="mt-1 text-xs text-red-600">
-                            {{ $message }}
-                        </p>
-                    @enderror
                 </div>
 
-                {{-- TIPE SOAL --}}
-                <div>
-                    <label
-                        for="tipe_soal"
-                        class="mb-2 block text-sm font-semibold
-                               text-[#304c3f]"
-                    >
-                        Tipe Soal
-                        <span class="text-red-600">*</span>
-                    </label>
+                {{-- =========================================
+                     TIPE SOAL DAN NILAI POIN
+                ========================================= --}}
 
-                    <select
-                        id="tipe_soal"
-                        name="tipe_soal"
-                        required
-                        class="h-11 w-full rounded-lg border
-                               border-[#dfe5df] bg-white px-4
-                               text-sm text-gray-800 outline-none
-                               focus:border-[#4c7b58]
-                               focus:ring-2 focus:ring-[#4c7b58]/10"
-                    >
-                        <option
-                            value="pilihan_ganda"
-                            @selected($tipeAwal === 'pilihan_ganda')
-                        >
-                            Pilihan Ganda
-                        </option>
+                <div class="grid min-w-0
+                            grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]
+                            gap-5">
 
-                        <option
-                            value="multi_jawaban"
-                            @selected($tipeAwal === 'multi_jawaban')
-                        >
-                            Multi Jawaban
-                        </option>
+                    {{-- TIPE SOAL --}}
 
-                        <option
-                            value="benar_salah"
-                            @selected($tipeAwal === 'benar_salah')
-                        >
-                            Benar / Salah
-                        </option>
-                    </select>
+                    <div class="min-w-0">
 
-                    @error('tipe_soal')
-                        <p class="mt-1 text-xs text-red-600">
-                            {{ $message }}
-                        </p>
-                    @enderror
+                        <label
+                            for="tipe_soal"
+                            class="{{ $labelClass }}">
+
+                            Tipe Soal
+                            <span class="text-red-600">*</span>
+
+                        </label>
+
+                        <select
+                            name="tipe_soal"
+                            id="tipe_soal"
+                            required
+                            class="{{ $inputClass }}
+                                   h-11 cursor-pointer">
+
+                            <option
+                                value="pilihan_ganda"
+                                @selected($tipeSoal === 'pilihan_ganda')>
+
+                                Pilihan Ganda
+
+                            </option>
+
+                            <option
+                                value="multi_jawaban"
+                                @selected($tipeSoal === 'multi_jawaban')>
+
+                                Multi Jawaban
+
+                            </option>
+
+                            <option
+                                value="benar_salah"
+                                @selected($tipeSoal === 'benar_salah')>
+
+                                Benar / Salah
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    {{-- NILAI POIN --}}
+
+                    <div class="min-w-0">
+
+                        <label
+                            for="nilai_point"
+                            class="{{ $labelClass }}">
+
+                            Nilai Poin
+
+                        </label>
+
+                        <input
+                            type="number"
+                            name="nilai_point"
+                            id="nilai_point"
+                            value="{{ old('nilai_point', $soal->nilai_point) }}"
+                            step="0.01"
+                            min="0"
+                            placeholder="Masukkan nilai poin"
+                            class="{{ $inputClass }} h-11">
+
+                    </div>
+
                 </div>
 
-                {{-- NILAI POIN --}}
-                <div>
-                    <label
-                        for="nilai_point"
-                        class="mb-2 block text-sm font-semibold
-                               text-[#304c3f]"
-                    >
-                        Nilai Poin
-                    </label>
+                {{-- =========================================
+                     PERTANYAAN
+                ========================================= --}}
 
-                    <input
-                        id="nilai_point"
-                        type="number"
-                        name="nilai_point"
-                        value="{{ old('nilai_point', $soal->nilai_point) }}"
-                        min="0"
-                        step="0.01"
-                        placeholder="Contoh: 1"
-                        class="h-11 w-full rounded-lg border
-                               border-[#dfe5df] bg-white px-4
-                               text-sm text-gray-800 outline-none
-                               focus:border-[#4c7b58]
-                               focus:ring-2 focus:ring-[#4c7b58]/10"
-                    >
+                <div class="min-w-0">
 
-                    @error('nilai_point')
-                        <p class="mt-1 text-xs text-red-600">
-                            {{ $message }}
-                        </p>
-                    @enderror
-                </div>
-
-                {{-- PERTANYAAN --}}
-                <div class="md:col-span-2">
                     <label
                         for="pertanyaan"
-                        class="mb-2 block text-sm font-semibold
-                               text-[#304c3f]"
-                    >
+                        class="{{ $labelClass }}">
+
                         Pertanyaan
                         <span class="text-red-600">*</span>
+
                     </label>
 
                     <textarea
-                        id="pertanyaan"
                         name="pertanyaan"
-                        rows="5"
-                        minlength="5"
+                        id="pertanyaan"
+                        rows="4"
                         required
-                        placeholder="Tuliskan pertanyaan..."
-                        class="w-full resize-y rounded-lg border
-                               border-[#dfe5df] bg-white px-4
-                               py-3 text-sm leading-6 text-gray-800
-                               outline-none
-                               placeholder:text-gray-400
-                               focus:border-[#4c7b58]
-                               focus:ring-2 focus:ring-[#4c7b58]/10"
-                    >{{ old('pertanyaan', $soal->pertanyaan) }}</textarea>
+                        placeholder="Masukkan pertanyaan soal"
+                        class="{{ $inputClass }}
+                               min-h-[110px]
+                               resize-y leading-6">{{ old('pertanyaan', $soal->pertanyaan) }}</textarea>
 
-                    @error('pertanyaan')
-                        <p class="mt-1 text-xs text-red-600">
-                            {{ $message }}
-                        </p>
-                    @enderror
                 </div>
 
             </div>
+
         </section>
 
-        {{-- ====================================== --}}
-        {{-- PILIHAN DAN KUNCI JAWABAN --}}
-        {{-- ====================================== --}}
-        <section class="rounded-xl border border-[#dfe5df]
-                        bg-white p-5 sm:p-6">
+        {{-- =========================================
+             PILIHAN JAWABAN
+        ========================================= --}}
 
-            <div class="mb-5 overflow-hidden rounded-lg
-                        bg-[#f4f6f3]">
+        <section class="{{ $sectionClass }}">
 
-                <div class="rounded-l-md border-l-[5px]
-                            border-[#4c7b58] px-5 py-3">
+            <div class="{{ $sectionTitleClass }}">
 
-                    <h2 class="text-base font-bold text-[#304c3f]">
-                        Pilihan dan Kunci Jawaban
-                    </h2>
+                <span
+                    aria-hidden="true"
+                    class="{{ $sectionLineClass }}">
+                </span>
 
-                </div>
+                <h2 class="text-base font-bold
+                           text-[#304c3f]">
+
+                    Pilihan Jawaban
+
+                </h2>
+
             </div>
+
+            {{-- KETERANGAN TIPE SOAL --}}
 
             <p
-                id="petunjuk-jawaban"
-                class="mb-5 text-sm leading-6 text-gray-500"
-            >
-                Semua pilihan wajib diisi dan pilih jawaban yang benar.
+                id="pilihanDescription"
+                class="mt-4 text-sm
+                       leading-relaxed text-gray-500">
+
+                @if ($isBenarSalah)
+
+                    Pilih Benar atau Salah sebagai kunci jawaban.
+
+                @elseif ($isMultiJawaban)
+
+                    Pilih minimal dua jawaban yang benar sebagai kunci jawaban.
+
+                @else
+
+                    Pilih satu jawaban yang benar sebagai kunci jawaban.
+
+                @endif
+
             </p>
 
-            {{-- PILIHAN DIBUAT OLEH JAVASCRIPT --}}
-            <div
+            {{-- =========================================
+                 PILIHAN GANDA DAN MULTI JAWABAN
+
+                 Langsung ditampilkan melalui Blade.
+            ========================================= --}}
+
+            <fieldset
                 id="pilihanContainer"
-                class="space-y-3"
-            ></div>
+                class="mt-4 min-w-0 space-y-3
+                       [&[hidden]]:!hidden"
+                @if ($isBenarSalah) hidden @endif
+                @disabled($isBenarSalah)>
 
-            {{-- CATATAN --}}
-            <div class="mt-5 rounded-lg border border-[#dfe5df]
-                        bg-[#f4f6f3] px-4 py-3">
+                @foreach ($pilihanLama as $index => $pilihan)
 
-                <p class="text-sm leading-6 text-[#526458]">
-                    <span class="font-semibold text-[#304c3f]">
-                        Ketentuan:
-                    </span>
+                    @php
+                        $checked = !$isBenarSalah
+                            && $pilihan['is_benar'];
+                    @endphp
 
-                    Pilihan Ganda wajib mengisi pilihan A–E
-                    dan memilih satu jawaban benar.
+                    <div
+                        data-pilihan-row
 
-                    Multi Jawaban wajib mengisi pilihan A–E
-                    dan memilih minimal dua jawaban benar.
+                        class="{{ $pilihanRowClass }}
+                               flex min-h-[62px] flex-wrap
+                               items-center gap-3
 
-                    Benar / Salah menggunakan dua pilihan
-                    otomatis dengan satu jawaban benar.
-                </p>
-            </div>
+                               {{ $checked
+                                    ? 'border-[#bfd7c3] bg-[#edf3ee]'
+                                    : 'border-[#e0e5df] bg-white' }}">
+
+                        {{-- RADIO BUTTON / CHECKBOX --}}
+
+                        <div class="flex shrink-0
+                                    items-center gap-3">
+
+                            <input
+                                type="{{ $isMultiJawaban ? 'checkbox' : 'radio' }}"
+
+                                id="jawaban_benar_{{ $index }}"
+
+                                name="jawaban_benar[]"
+
+                                value="{{ $index + 1 }}"
+
+                                data-jawaban-benar
+
+                                aria-label="Tandai pilihan {{ $pilihan['kode'] }} sebagai jawaban benar"
+
+                                @checked($checked)
+
+                                class="{{ $selectorClass }}">
+
+                            {{-- KODE JAWABAN --}}
+
+                            <label
+                                for="jawaban_benar_{{ $index }}"
+
+                                data-kode-jawaban
+
+                                class="w-5 cursor-pointer
+                                       text-sm font-bold
+
+                                       {{ $checked
+                                            ? 'text-[#304c3f]'
+                                            : 'text-gray-600' }}">
+
+                                {{ $pilihan['kode'] }}.
+
+                            </label>
+
+                        </div>
+
+                        {{-- INPUT TEKS JAWABAN --}}
+
+                        <div class="min-w-0 flex-1
+                                    basis-[160px]">
+
+                            <input
+                                type="text"
+
+                                name="pilihan[{{ $index }}][teks_jawaban]"
+
+                                value="{{ $isBenarSalah
+                                    ? ''
+                                    : $pilihan['teks_jawaban'] }}"
+
+                                placeholder="Pilihan {{ $pilihan['kode'] }}{{ $index >= 2 ? ' (opsional)' : '' }}"
+
+                                aria-label="Teks pilihan {{ $pilihan['kode'] }}"
+
+                                @if ($index < 2) required @endif
+
+                                class="{{ $inputClass }}">
+
+                        </div>
+
+                        {{-- LABEL JAWABAN BENAR --}}
+
+                        <div class="flex min-w-[64px]
+                                    items-center justify-end">
+
+                            <span
+                                data-benar-badge
+
+                                class="h-6 shrink-0
+                                       items-center justify-center
+                                       whitespace-nowrap rounded-md
+                                       bg-[#4c7b58] px-2.5
+                                       text-xs font-semibold
+                                       text-white
+
+                                       {{ $checked
+                                            ? 'inline-flex'
+                                            : 'hidden' }}">
+
+                                Benar
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                @endforeach
+
+            </fieldset>
+
+            {{-- =========================================
+                 PILIHAN BENAR / SALAH
+            ========================================= --}}
+
+            <fieldset
+                id="benarSalahContainer"
+
+                class="mt-4 min-w-0
+                       [&[hidden]]:!hidden"
+
+                @if (!$isBenarSalah) hidden @endif
+                @disabled(!$isBenarSalah)>
+
+                <input
+                    type="hidden"
+                    name="pilihan[0][teks_jawaban]"
+                    value="Benar">
+
+                <input
+                    type="hidden"
+                    name="pilihan[1][teks_jawaban]"
+                    value="Salah">
+
+                <div class="grid min-w-0
+                            grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))]
+                            gap-3">
+
+                    @foreach (['Benar', 'Salah'] as $index => $jawaban)
+
+                        @php
+                            $checked = $isBenarSalah
+                                && ($pilihanLama[$index]['is_benar'] ?? false);
+                        @endphp
+
+                        <label
+                            data-pilihan-row
+
+                            class="{{ $pilihanRowClass }}
+                                   flex min-h-[60px]
+                                   cursor-pointer items-center
+                                   gap-3
+
+                                   {{ $checked
+                                        ? 'border-[#bfd7c3] bg-[#edf3ee]'
+                                        : 'border-[#e0e5df] bg-white' }}">
+
+                            <input
+                                type="radio"
+                                name="jawaban_benar[]"
+                                value="{{ $index + 1 }}"
+                                data-jawaban-benar
+                                @checked($checked)
+                                required
+                                class="{{ $selectorClass }}">
+
+                            <span
+                                data-kode-jawaban
+
+                                class="flex-1 text-sm
+                                       font-semibold
+
+                                       {{ $checked
+                                            ? 'text-[#304c3f]'
+                                            : 'text-gray-600' }}">
+
+                                {{ $jawaban }}
+
+                            </span>
+
+                            <span
+                                data-benar-badge
+
+                                class="h-6 shrink-0
+                                       items-center justify-center
+                                       whitespace-nowrap
+                                       rounded-md bg-[#4c7b58]
+                                       px-2.5 text-xs
+                                       font-semibold text-white
+
+                                       {{ $checked
+                                            ? 'inline-flex'
+                                            : 'hidden' }}">
+
+                                Kunci Jawaban
+
+                            </span>
+
+                        </label>
+
+                    @endforeach
+
+                </div>
+
+            </fieldset>
+
+            {{-- KETERANGAN PILIHAN OPSIONAL --}}
+
+            <p
+                id="pilihanOptionalInfo"
+
+                class="mt-3 text-xs
+                       leading-relaxed text-gray-500
+                       [&[hidden]]:!hidden"
+
+                @if ($isBenarSalah) hidden @endif>
+
+                Pilihan A dan B wajib diisi.
+                Pilihan C, D, dan E dapat dikosongkan
+                jika tidak diperlukan.
+
+            </p>
 
         </section>
 
-        {{-- ====================================== --}}
-        {{-- TOMBOL AKSI --}}
-        {{-- ====================================== --}}
-        <div class="flex flex-col-reverse gap-3
-                    rounded-xl border border-[#dfe5df]
-                    bg-white p-5
-                    sm:flex-row sm:items-center
-                    sm:justify-end">
+        {{-- =========================================
+             TOMBOL AKSI
+        ========================================= --}}
+
+        <div class="flex w-full flex-wrap
+                    items-center justify-end gap-3">
+
+            {{-- TOMBOL BATAL --}}
 
             <a
-                href="{{ route('hrd.soal.index') }}"
-                class="inline-flex h-11 min-w-[140px]
-                       items-center justify-center rounded-lg
-                       border border-red-300 bg-white
-                       px-6 text-sm font-semibold text-red-700
-                       transition-colors duration-200
-                       hover:border-red-700
-                       hover:bg-red-700
-                       hover:text-white"
-            >
+                href="{{ $urlKembali }}"
+
+                class="{{ $buttonClass }}
+                       min-w-[100px]
+                       border-[#f0b4b4]
+                       bg-white text-[#b91c1c]
+                       hover:border-[#b91c1c]
+                       hover:bg-[#b91c1c]
+                       hover:text-white
+                       focus-visible:outline-red-600">
+
                 Batal
+
             </a>
+
+            {{-- TOMBOL SIMPAN --}}
 
             <button
                 type="submit"
-                id="btn-simpan-soal"
-                class="inline-flex h-11 min-w-[180px]
-                       items-center justify-center rounded-lg
-                       bg-[#4c7b58] px-6
-                       text-sm font-semibold text-white
-                       transition-colors duration-200
-                       hover:bg-[#304c3f]"
-            >
+
+                class="{{ $buttonClass }}
+                       min-w-[160px]
+                       border-[#4c7b58]
+                       bg-[#4c7b58] text-white
+                       hover:border-[#2c4a3e]
+                       hover:bg-[#2c4a3e]
+                       focus-visible:outline-[#4c7b58]">
+
                 Simpan Perubahan
+
             </button>
 
         </div>
@@ -428,334 +748,377 @@
 
 </div>
 
-{{-- ============================================== --}}
-{{-- JAVASCRIPT EDIT SOAL --}}
-{{-- ============================================== --}}
+{{-- =========================================
+     JAVASCRIPT INTERAKSI PILIHAN JAWABAN
+
+     Tidak lagi membentuk HTML pilihan jawaban.
+     Hanya mengatur tipe dan warna jawaban.
+========================================= --}}
+
 <script>
-document.addEventListener('DOMContentLoaded', function () {
 
-    const tipeSelect = document.getElementById('tipe_soal');
-    const container = document.getElementById('pilihanContainer');
-    const petunjuk = document.getElementById('petunjuk-jawaban');
-    const form = document.getElementById('form-edit-soal');
+    (() => {
 
-    // Data soal yang sudah tersimpan.
-    const pilihanAwal = {{ \Illuminate\Support\Js::from($pilihanAwal) }};
-    const kunciAwal = {{ \Illuminate\Support\Js::from($kunciAwal) }};
-
-    const kodePilihan = ['A', 'B', 'C', 'D', 'E'];
-
-    // ==========================================
-    // AMBIL DATA DARI FORM SEBELUM DIRERENDER
-    // ==========================================
-    function ambilDataForm() {
-        const teksPilihan = [];
-        const kunci = [];
-
-        container.querySelectorAll(
-            '[data-teks-pilihan]'
-        ).forEach(input => {
-            teksPilihan[Number(input.dataset.index)] =
-                input.value;
-        });
-
-        container.querySelectorAll(
-            'input[name="jawaban_benar[]"]:checked'
-        ).forEach(input => {
-            kunci.push(String(input.value));
-        });
-
-        return {
-            pilihan: teksPilihan,
-            kunci: kunci
-        };
-    }
-
-    // ==========================================
-    // BUAT SATU BARIS PILIHAN JAWABAN
-    // ==========================================
-    function buatBarisPilihan(
-        index,
-        tipe,
-        teks,
-        checked
-    ) {
-        const kode = kodePilihan[index];
-
-        const baris = document.createElement('div');
-
-        baris.className =
-            'flex flex-col gap-3 rounded-lg ' +
-            'border border-[#dfe5df] bg-[#fafbf9] ' +
-            'p-4 sm:flex-row sm:items-center';
-
-        // Kode A, B, C, D, E.
-        const kodeLabel = document.createElement('span');
-
-        kodeLabel.className =
-            'w-6 shrink-0 text-sm font-bold text-[#304c3f]';
-
-        kodeLabel.textContent = `${kode}.`;
-
-        // Wrapper isi pilihan.
-        const isi = document.createElement('div');
-
-        isi.className =
-            'flex min-w-0 flex-1 items-center gap-3';
-
-        isi.append(kodeLabel);
-
-        // Input nilai pilihan.
-        const teksInput = document.createElement('input');
-
-        teksInput.name =
-            `pilihan[${index}][teks_jawaban]`;
-
-        teksInput.value = teks;
-
-        teksInput.dataset.teksPilihan = 'true';
-        teksInput.dataset.index = String(index);
-
-        // Semua pilihan yang dikirim wajib terisi.
-        teksInput.required = true;
-
-        if (tipe === 'benar_salah') {
-
-            // Benar / Salah otomatis, tanpa input teks.
-            teksInput.type = 'hidden';
-
-            const labelJawaban = document.createElement('span');
-
-            labelJawaban.className =
-                'text-sm font-medium text-gray-800';
-
-            labelJawaban.textContent = teks;
-
-            isi.append(labelJawaban, teksInput);
-
-        } else {
-
-            teksInput.type = 'text';
-
-            teksInput.placeholder =
-                `Masukkan jawaban ${kode}`;
-
-            teksInput.className =
-                'h-11 min-w-0 flex-1 rounded-lg ' +
-                'border border-[#dfe5df] bg-white ' +
-                'px-4 text-sm text-gray-800 ' +
-                'outline-none placeholder:text-gray-400 ' +
-                'focus:border-[#4c7b58]';
-
-            isi.append(teksInput);
-        }
-
-        // Kunci jawaban.
-        const labelKunci = document.createElement('label');
-
-        labelKunci.className =
-            'flex shrink-0 cursor-pointer items-center ' +
-            'gap-2 text-xs font-semibold text-[#304c3f]';
-
-        const inputKunci = document.createElement('input');
-
-        inputKunci.type =
-            tipe === 'multi_jawaban'
-                ? 'checkbox'
-                : 'radio';
-
-        inputKunci.name = 'jawaban_benar[]';
-        inputKunci.value = String(index + 1);
-
-        inputKunci.checked = checked;
-
-        inputKunci.className =
-            'h-4 w-4 shrink-0 accent-[#4c7b58]';
-
-        labelKunci.append(
-            inputKunci,
-            document.createTextNode('Jawaban Benar')
+        const form = document.getElementById(
+            'formEditSoal'
         );
 
-        baris.append(isi, labelKunci);
+        const tipeSoal = document.getElementById(
+            'tipe_soal'
+        );
 
-        return baris;
-    }
+        const pilihanContainer = document.getElementById(
+            'pilihanContainer'
+        );
 
-    // ==========================================
-    // RENDER PILIHAN JAWABAN
-    // ==========================================
-    function renderPilihan(
-        gunakanDataAwal = false,
-        dataSebelumnya = null
-    ) {
-        const tipe = tipeSelect.value;
+        const benarSalahContainer = document.getElementById(
+            'benarSalahContainer'
+        );
 
-        container.replaceChildren();
+        const description = document.getElementById(
+            'pilihanDescription'
+        );
 
-        const jumlahPilihan =
-            tipe === 'benar_salah' ? 2 : 5;
+        const optionalInfo = document.getElementById(
+            'pilihanOptionalInfo'
+        );
 
-        if (tipe === 'multi_jawaban') {
-            petunjuk.textContent =
-                'Isi semua pilihan A–E dan centang minimal dua jawaban benar.';
-        } else if (tipe === 'benar_salah') {
-            petunjuk.textContent =
-                'Pilih satu kunci jawaban: Benar atau Salah.';
-        } else {
-            petunjuk.textContent =
-                'Isi semua pilihan A–E dan pilih tepat satu jawaban benar.';
+        if (
+            !form ||
+            !tipeSoal ||
+            !pilihanContainer ||
+            !benarSalahContainer
+        ) {
+            return;
         }
 
-        const sumberPilihan = gunakanDataAwal
-            ? pilihanAwal.map(pilihan =>
-                pilihan.teks_jawaban ?? ''
-            )
-            : (dataSebelumnya?.pilihan ?? []);
+        /* =========================================
+           MENGATUR WARNA PILIHAN JAWABAN
+        ========================================= */
 
-        const sumberKunci = gunakanDataAwal
-            ? kunciAwal
-            : (dataSebelumnya?.kunci ?? []);
+        function updatePilihanStyle() {
 
-        for (let i = 0; i < jumlahPilihan; i++) {
+            const rows = form.querySelectorAll(
+                '[data-pilihan-row]'
+            );
 
-            let teksJawaban = '';
+            rows.forEach((row) => {
 
-            if (tipe === 'benar_salah') {
-                teksJawaban = i === 0 ? 'Benar' : 'Salah';
+                const selector = row.querySelector(
+                    '[data-jawaban-benar]'
+                );
+
+                const badge = row.querySelector(
+                    '[data-benar-badge]'
+                );
+
+                const kode = row.querySelector(
+                    '[data-kode-jawaban]'
+                );
+
+                const isBenar = Boolean(
+                    selector?.checked
+                );
+
+                /*
+                 * Warna background dan border.
+                 */
+
+                row.classList.toggle(
+                    'bg-white',
+                    !isBenar
+                );
+
+                row.classList.toggle(
+                    'border-[#e0e5df]',
+                    !isBenar
+                );
+
+                row.classList.toggle(
+                    'bg-[#edf3ee]',
+                    isBenar
+                );
+
+                row.classList.toggle(
+                    'border-[#bfd7c3]',
+                    isBenar
+                );
+
+                /*
+                 * Label jawaban benar.
+                 */
+
+                if (badge) {
+
+                    badge.classList.toggle(
+                        'hidden',
+                        !isBenar
+                    );
+
+                    badge.classList.toggle(
+                        'inline-flex',
+                        isBenar
+                    );
+
+                }
+
+                /*
+                 * Warna kode jawaban.
+                 */
+
+                if (kode) {
+
+                    kode.classList.toggle(
+                        'text-gray-600',
+                        !isBenar
+                    );
+
+                    kode.classList.toggle(
+                        'text-[#304c3f]',
+                        isBenar
+                    );
+
+                }
+
+            });
+
+        }
+
+        /* =========================================
+           MENGATUR TIPE SOAL
+        ========================================= */
+
+        function updateTipeSoal() {
+
+            const tipe = tipeSoal.value;
+
+            const isBenarSalah =
+                tipe === 'benar_salah';
+
+            const isMultiJawaban =
+                tipe === 'multi_jawaban';
+
+            /*
+             * Hanya input dari tipe soal aktif
+             * yang dikirim ke controller.
+             */
+
+            pilihanContainer.disabled = true;
+
+            benarSalahContainer.disabled = true;
+
+            pilihanContainer.hidden = isBenarSalah;
+
+            benarSalahContainer.hidden = !isBenarSalah;
+
+            optionalInfo.hidden = isBenarSalah;
+
+            /* =====================================
+               TIPE BENAR / SALAH
+            ===================================== */
+
+            if (isBenarSalah) {
+
+                benarSalahContainer.disabled = false;
+
+                description.textContent =
+                    'Pilih Benar atau Salah sebagai kunci jawaban.';
+
+                updatePilihanStyle();
+
+                return;
+
+            }
+
+            /* =====================================
+               PILIHAN GANDA DAN MULTI JAWABAN
+            ===================================== */
+
+            const selectors =
+                pilihanContainer.querySelectorAll(
+                    '[data-jawaban-benar]'
+                );
+
+            /*
+             * Simpan status jawaban sebelum
+             * jenis input diubah.
+             */
+
+            const checkedSelectors =
+                Array.from(selectors).filter(
+                    (input) => input.checked
+                );
+
+            /*
+             * Jika Multi Jawaban memiliki beberapa
+             * kunci lalu diubah menjadi Pilihan Ganda,
+             * kosongkan kunci agar dipilih ulang.
+             */
+
+            if (
+                !isMultiJawaban &&
+                checkedSelectors.length > 1
+            ) {
+
+                selectors.forEach((input) => {
+
+                    input.checked = false;
+
+                });
+
+            }
+
+            selectors.forEach((input) => {
+
+                input.type = isMultiJawaban
+                    ? 'checkbox'
+                    : 'radio';
+
+            });
+
+            pilihanContainer.disabled = false;
+
+            if (isMultiJawaban) {
+
+                description.textContent =
+                    'Pilih minimal dua jawaban yang benar sebagai kunci jawaban.';
+
             } else {
-                teksJawaban = sumberPilihan[i] ?? '';
+
+                description.textContent =
+                    'Pilih satu jawaban yang benar sebagai kunci jawaban.';
+
             }
 
-            const checked = sumberKunci.includes(
-                String(i + 1)
-            );
+            updatePilihanStyle();
 
-            const baris = buatBarisPilihan(
-                i,
-                tipe,
-                teksJawaban,
-                checked
-            );
-
-            container.append(baris);
         }
-    }
 
-    // ==========================================
-    // KETIKA TIPE SOAL DIGANTI
-    // ==========================================
-    tipeSelect.addEventListener('change', function () {
+        /* =========================================
+           EVENT PERUBAHAN TIPE SOAL
+        ========================================= */
 
-        const dataSebelumnya = ambilDataForm();
-
-        // Pertahankan teks saat berpindah
-        // antara PG dan Multi Jawaban.
-        // Untuk Benar/Salah, pilihan otomatis.
-        renderPilihan(
-            false,
-            dataSebelumnya
-        );
-    });
-
-    // ==========================================
-    // VALIDASI SEBELUM SUBMIT
-    // ==========================================
-    form.addEventListener('submit', function (event) {
-
-        const tipe = tipeSelect.value;
-
-        const pilihan = Array.from(
-            container.querySelectorAll(
-                '[data-teks-pilihan]'
-            )
+        tipeSoal.addEventListener(
+            'change',
+            updateTipeSoal
         );
 
-        const kunci = Array.from(
-            container.querySelectorAll(
-                'input[name="jawaban_benar[]"]:checked'
-            )
-        );
+        /* =========================================
+           EVENT PERUBAHAN KUNCI JAWABAN
+        ========================================= */
 
-        // Semua pilihan yang dikirim wajib diisi.
-        const pilihanKosong = pilihan.find(
-            input => !input.value.trim()
-        );
+        form.addEventListener('change', (event) => {
 
-        if (pilihanKosong) {
-            event.preventDefault();
+            if (
+                event.target.matches(
+                    '[data-jawaban-benar]'
+                )
+            ) {
 
-            alert(
-                'Semua pilihan jawaban wajib diisi.'
-            );
+                updatePilihanStyle();
 
-            if (pilihanKosong.type !== 'hidden') {
-                pilihanKosong.focus();
             }
 
-            return;
-        }
+        });
 
-        // Validasi jumlah pilihan.
-        if (
-            tipe !== 'benar_salah' &&
-            pilihan.length !== 5
-        ) {
-            event.preventDefault();
+        /* =========================================
+           VALIDASI SEBELUM MENYIMPAN
+        ========================================= */
 
-            alert(
-                'Pilihan Ganda dan Multi Jawaban harus memiliki pilihan A sampai E.'
-            );
+        form.addEventListener('submit', (event) => {
 
-            return;
-        }
+            const tipe = tipeSoal.value;
 
-        if (
-            tipe === 'benar_salah' &&
-            pilihan.length !== 2
-        ) {
-            event.preventDefault();
+            const container =
+                tipe === 'benar_salah'
+                    ? benarSalahContainer
+                    : pilihanContainer;
 
-            alert(
-                'Tipe Benar/Salah harus memiliki dua pilihan.'
-            );
+            const jawabanBenar =
+                container.querySelectorAll(
+                    '[data-jawaban-benar]:checked'
+                );
 
-            return;
-        }
+            /*
+             * Wajib memilih kunci jawaban.
+             */
 
-        // Validasi kunci jawaban.
-        if (tipe === 'multi_jawaban') {
+            if (jawabanBenar.length === 0) {
 
-            if (kunci.length < 2) {
                 event.preventDefault();
 
                 alert(
-                    'Multi Jawaban harus memiliki minimal dua jawaban benar.'
+                    'Silakan pilih kunci jawaban terlebih dahulu.'
                 );
 
                 return;
+
             }
 
-        } else {
+            /*
+             * Multi Jawaban minimal dua kunci.
+             */
 
-            if (kunci.length !== 1) {
+            if (
+                tipe === 'multi_jawaban' &&
+                jawabanBenar.length < 2
+            ) {
+
                 event.preventDefault();
 
                 alert(
-                    'Pilih tepat satu jawaban benar.'
+                    'Multi Jawaban minimal memiliki dua jawaban benar.'
                 );
 
                 return;
+
             }
-        }
-    });
 
-    // ==========================================
-    // TAMPILKAN DATA TERSIMPAN
-    // ==========================================
-    renderPilihan(true);
+            /*
+             * Pilihan Ganda dan Multi Jawaban:
+             * kunci tidak boleh menunjuk jawaban kosong.
+             */
 
-});
+            if (tipe !== 'benar_salah') {
+
+                for (const selector of jawabanBenar) {
+
+                    const row = selector.closest(
+                        '[data-pilihan-row]'
+                    );
+
+                    const input = row.querySelector(
+                        'input[type="text"]'
+                    );
+
+                    if (!input || !input.value.trim()) {
+
+                        event.preventDefault();
+
+                        alert(
+                            'Pilihan yang ditandai benar tidak boleh kosong.'
+                        );
+
+                        input?.focus();
+
+                        return;
+
+                    }
+
+                }
+
+            }
+
+        });
+
+        /* =========================================
+           INISIALISASI HALAMAN
+        ========================================= */
+
+        updateTipeSoal();
+
+    })();
+
 </script>
 
 @endsection

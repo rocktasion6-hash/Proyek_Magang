@@ -14,640 +14,947 @@
         @yield('title', 'HRD')
     </title>
 
-    <!-- Tailwind CSS -->
+    {{-- TAILWIND CSS --}}
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Alpine.js -->
+
+    {{-- ALPINE JS --}}
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    <style>
-        [x-cloak] {
-            display: none !important;
-        }
-
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #fdfdfc;
-            color: #111827;
-            overflow-x: hidden;
-        }
-
-        .app {
-            display: flex;
-            min-height: 100vh;
-            width: 100%;
-        }
-
-        /* ==========================================
-           SIDEBAR (TERSEMBUNYI AWALNYA)
-        ========================================== */
-
-        .sidebar {
-            width: 260px;
-            background: #2c4a3e;
-            color: #fdfdfc;
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            overflow-y: auto;
-            z-index: 1000;
-            transform: translateX(-100%);
-            transition: transform 0.22s ease;
-            border-right: 1px solid rgba(253, 253, 252, 0.14);
-        }
-
-        .sidebar.is-open {
-            transform: translateX(0);
-        }
-
-        .brand {
-            padding: 20px;
-            border-bottom: 1px solid rgba(253, 253, 252, 0.14);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .brand h2 {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 700;
-            color: #fdfdfc;
-        }
-
-        .brand p {
-            margin: 4px 0 0;
-            color: #f4f6f4;
-            font-size: 12px;
-            opacity: 0.85;
-        }
-
-        .close-sidebar-btn {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: #4a7c59;
-            color: #fdfdfc;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: 700;
-            line-height: 1;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .close-sidebar-btn:hover {
-            background: #e3b535;
-            color: #111827;
-        }
-
-        .menu-title {
-            padding: 16px 20px 6px;
-            color: #e3b535;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }
-
-        .menu {
-            padding: 0 12px 8px;
-        }
-
-        .menu a {
-            display: block;
-            padding: 10px 12px;
-            color: #f4f6f4;
-            text-decoration: none;
-            border-radius: 8px;
-            margin-bottom: 3px;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .menu a:hover {
-            background: #4a7c59;
-            color: #fdfdfc;
-        }
-
-        .menu a.active {
-            background: #4a7c59;
-            color: #fdfdfc;
-            font-weight: 700;
-            border-left: 3px solid #e3b535;
-        }
-
-        .logout-section {
-            margin-top: 16px;
-            padding: 14px 12px 20px;
-            border-top: 1px solid rgba(253, 253, 252, 0.14);
-        }
-
-        .logout-button {
-            width: 100%;
-            padding: 10px 12px;
-            background: #991b1b;
-            color: #fdfdfc;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .logout-button:hover {
-            background: #7f1d1d;
-        }
-
-        /* ==========================================
-           MAIN CONTENT (MENYESUAIKAN KE SAMPING)
-        ========================================== */
-
-        .main {
-            margin-left: 0;
-            width: 100%;
-            min-height: 100vh;
-            background: #fdfdfc;
-            transition: margin-left 0.22s ease, width 0.22s ease;
-        }
-
-        @media (min-width: 701px) {
-            .app.sidebar-open .main {
-                margin-left: 260px;
-                width: calc(100% - 260px);
-            }
-        }
-
-        @media (max-width: 700px) {
-            .sidebar {
-                width: 230px;
-            }
-            .app.sidebar-open .main {
-                margin-left: 230px;
-                width: calc(100% - 230px);
-            }
-        }
-
-        .topbar {
-            height: 68px;
-            background: #ffffff;
-            border-bottom: 1px solid #e5e7eb;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 20px;
-            position: sticky;
-            top: 0;
-            z-index: 900;
-            gap: 12px;
-        }
-
-        .topbar-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .hamburger-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            background: #f4f6f4;
-            color: #2c4a3e;
-            border: 1px solid #e2e8e4;
-            cursor: pointer;
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            flex-shrink: 0;
-        }
-
-        .hamburger-btn:hover {
-            background: #2c4a3e;
-            color: #fdfdfc;
-            border-color: #2c4a3e;
-        }
-
-        .hamburger-line {
-            width: 16px;
-            height: 2px;
-            background: currentColor;
-            display: block;
-        }
-
-        .page-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: #2c4a3e;
-        }
-
-        /* ==========================================
-           USER DROPDOWN
-        ========================================== */
-
-        .hrd-account-wrap {
-            position: relative;
-            display: inline-block;
-        }
-
-        .hrd-account-trigger {
-            display: inline-flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            padding: 8px 16px;
-            border-radius: 12px;
-            border: 1px solid #233c32;
-            background: #ffffff;
-            color: #111827;
-            cursor: pointer;
-            text-align: left;
-            transition: background-color 0.15s ease;
-        }
-
-        .hrd-account-trigger:hover {
-            background: #f9fafb;
-        }
-
-        .hrd-account-info {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-        }
-
-        .hrd-account-name {
-            display: block;
-            font-size: 14.5px;
-            font-weight: 700;
-            color: #111827;
-            line-height: 1.2;
-        }
-
-        .hrd-account-role {
-            display: block;
-            margin-top: 2px;
-            font-size: 12.5px;
-            font-weight: 400;
-            color: #4b5563;
-            line-height: 1.2;
-        }
-
-        .hrd-caret {
-            font-size: 9px;
-            color: #111827;
-            line-height: 1;
-            margin-top: 3px;
-        }
-
-        .hrd-dropdown-menu {
-            position: absolute;
-            top: calc(100% + 6px);
-            right: 0;
-            left: 0;
-            width: 100%;
-            background: #ffffff;
-            border: 1px solid #d1d5db;
-            border-radius: 14px;
-            padding: 8px;
-            z-index: 50;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
-        }
-
-        .hrd-btn-logout {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            padding: 9px 14px;
-            border-radius: 10px;
-            border: 1px solid #8f1919;
-            background: #fffafa;
-            color: #8f1919;
-            font-size: 14.5px;
-            font-weight: 700;
-            cursor: pointer;
-            line-height: 1.25;
-            white-space: nowrap;
-            transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
-        }
-
-        .hrd-btn-logout:hover,
-        .hrd-btn-logout:active {
-            background: #8f1919;
-            border-color: #8f1919;
-            color: #ffffff;
-        }
-
-        .content {
-            padding: 24px;
-        }
-
-        /* ==========================================
-           GLOBAL COMPONENT
-        ========================================== */
-
-        .card {
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 20px;
-            border: 1px solid #e5e7eb;
-        }
-
-        .alert {
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .alert-success {
-            background: #f4f6f4;
-            color: #2c4a3e;
-            border: 1px solid #4a7c59;
-        }
-
-        .alert-error {
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-        }
-    </style>
 
     @stack('styles')
 
 </head>
 
-<body>
+<body class="
+    m-0 box-border overflow-x-hidden
+    bg-[#fdfdfc] text-[#111827]
+    [font-family:Arial,sans-serif]
 
-<div id="hrd-app" class="app">
+    [&_[x-cloak]]:!hidden
 
-    {{-- ================================================= --}}
-    {{-- SIDEBAR --}}
-    {{-- ================================================= --}}
+    [&_:where(.card)]:mb-5
+    [&_:where(.card)]:rounded-xl
+    [&_:where(.card)]:border
+    [&_:where(.card)]:border-[#e5e7eb]
+    [&_:where(.card)]:bg-white
+    [&_:where(.card)]:p-5
 
-    <aside id="hrd-sidebar" class="sidebar">
+    [&_:where(.alert)]:mb-5
+    [&_:where(.alert)]:rounded-lg
+    [&_:where(.alert)]:px-4
+    [&_:where(.alert)]:py-3
+    [&_:where(.alert)]:text-[14px]
+    [&_:where(.alert)]:font-medium
 
-        <div class="brand">
+    [&_:where(.alert-success)]:border
+    [&_:where(.alert-success)]:border-[#4a7c59]
+    [&_:where(.alert-success)]:bg-[#f4f6f4]
+    [&_:where(.alert-success)]:text-[#2c4a3e]
+
+    [&_:where(.alert-error)]:border
+    [&_:where(.alert-error)]:border-[#fecaca]
+    [&_:where(.alert-error)]:bg-[#fef2f2]
+    [&_:where(.alert-error)]:text-[#991b1b]
+">
+
+@php
+
+    /*
+    |--------------------------------------------------------------------------
+    | CLASS TAILWIND MENU SIDEBAR
+    |--------------------------------------------------------------------------
+    */
+
+    $menuTitleClass = '
+        menu-title
+        px-5 pt-4 pb-1.5
+        text-[11px] font-bold uppercase
+        tracking-[0.06em]
+        text-[#e3b535]
+    ';
+
+    $menuContainerClass = '
+        menu px-3 pb-2
+    ';
+
+    $menuLinkClass = '
+        block mb-[3px]
+        rounded-lg px-3 py-2.5
+        text-[14px] font-medium
+        no-underline text-[#f4f6f4]
+        hover:bg-[#4a7c59]
+        hover:text-[#fdfdfc]
+    ';
+
+    $menuActiveClass = '
+        active
+        !bg-[#4a7c59]
+        !text-[#fdfdfc]
+        !font-bold
+        border-l-[3px]
+        border-[#e3b535]
+    ';
+
+@endphp
+
+<div id="hrd-app"
+     class="app group flex min-h-screen w-full">
+
+    {{-- ==========================================
+         SIDEBAR
+    ========================================== --}}
+
+    <aside
+        id="hrd-sidebar"
+
+        class="
+            sidebar
+            fixed bottom-0 left-0 top-0
+            z-[1000]
+
+            w-[230px]
+            min-[701px]:w-[260px]
+
+            -translate-x-full
+            [&.is-open]:translate-x-0
+
+            overflow-y-auto
+
+            border-r
+            border-[#fdfdfc]/[0.14]
+
+            bg-[#2c4a3e]
+            text-[#fdfdfc]
+
+            transition-transform
+            duration-[220ms]
+            ease-[ease]
+        "
+    >
+
+        {{-- ==========================================
+             BRAND SIDEBAR
+        ========================================== --}}
+
+        <div class="
+            brand
+            flex items-center justify-between
+            gap-3 border-b
+            border-[#fdfdfc]/[0.14]
+            p-5
+        ">
+
             <div>
-                <h2>SIM Penilaian</h2>
-                <p>Panel HRD</p>
+
+                <h2 class="
+                    m-0 text-[18px]
+                    font-bold text-[#fdfdfc]
+                ">
+
+                    SIM Penilaian
+
+                </h2>
+
+                <p class="
+                    m-0 mt-1
+                    text-[12px]
+                    text-[#f4f6f4]
+                    opacity-[0.85]
+                ">
+
+                    Panel HRD
+
+                </p>
+
             </div>
+
+            {{-- TOMBOL TUTUP SIDEBAR --}}
+
             <button
                 type="button"
-                class="close-sidebar-btn"
+
                 onclick="toggleSidebar(false)"
+
                 aria-label="Tutup menu"
+
+                class="
+                    close-sidebar-btn
+                    inline-flex h-8 w-8
+                    shrink-0 cursor-pointer
+                    items-center justify-center
+
+                    rounded-lg border-0
+
+                    bg-[#4a7c59]
+                    text-[16px] font-bold
+                    leading-none text-[#fdfdfc]
+
+                    hover:bg-[#e3b535]
+                    hover:text-[#111827]
+                "
             >
+
                 &times;
+
             </button>
+
         </div>
 
-        <div class="menu-title">
+        {{-- ==========================================
+             MENU UTAMA
+        ========================================== --}}
+
+        <div class="{{ $menuTitleClass }}">
+
             Utama
+
         </div>
 
-        <div class="menu">
+        <div class="{{ $menuContainerClass }}">
+
+            {{-- DASHBOARD --}}
+
             <a
                 href="{{ route('hrd.dashboard') }}"
-                class="{{ request()->routeIs('hrd.dashboard') ? 'active' : '' }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.dashboard')
+                        ? $menuActiveClass
+                        : '' }}
+                "
             >
+
                 Dashboard
+
             </a>
+
         </div>
 
-        <div class="menu-title">
+        {{-- ==========================================
+             DATA MASTER
+        ========================================== --}}
+
+        <div class="{{ $menuTitleClass }}">
+
             Data Master
+
         </div>
 
-        <div class="menu">
+        <div class="{{ $menuContainerClass }}">
+
+            {{-- MANAJEMEN KARYAWAN --}}
+
             <a
                 href="{{ route('hrd.karyawan.index') }}"
-                class="{{ request()->routeIs('hrd.karyawan.*') ? 'active' : '' }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.karyawan.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
             >
+
                 Manajemen Karyawan
+
             </a>
+
+            {{-- MANAJEMEN DEPARTEMEN --}}
 
             <a
                 href="{{ route('hrd.departemen.index') }}"
-                class="{{ request()->routeIs('hrd.departemen.*') ? 'active' : '' }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.departemen.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
             >
+
                 Manajemen Departemen
+
             </a>
+
+            {{-- MANAJEMEN JABATAN --}}
 
             <a
                 href="{{ route('hrd.jabatan.index') }}"
-                class="{{ request()->routeIs('hrd.jabatan.*') ? 'active' : '' }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.jabatan.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
             >
+
                 Manajemen Jabatan
+
             </a>
+
+            {{-- MANAJEMEN SKILL --}}
 
             <a
                 href="{{ route('hrd.skill.index') }}"
-                class="{{ request()->routeIs('hrd.skill.*') ? 'active' : '' }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.skill.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
             >
+
                 Manajemen Skill
+
             </a>
+
         </div>
 
-        <div class="menu-title">
+        {{-- ==========================================
+             PENILAIAN
+        ========================================== --}}
+
+        <div class="{{ $menuTitleClass }}">
+
             Penilaian
+
         </div>
 
-        <div class="menu">
+        <div class="{{ $menuContainerClass }}">
+
+            {{-- BANK SOAL --}}
+
             <a
                 href="{{ route('hrd.soal.index') }}"
-                class="{{ request()->routeIs('hrd.soal.*') ? 'active' : '' }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.soal.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
             >
+
                 Bank Soal
+
             </a>
+
+            {{-- ASSESSMENT --}}
 
             <a
                 href="{{ route('hrd.assessment.index') }}"
-                class="{{ request()->routeIs('hrd.assessment.*') ? 'active' : '' }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.assessment.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
             >
+
                 Assessment
+
             </a>
+
+            {{-- HASIL PENILAIAN --}}
 
             <a
                 href="{{ route('hrd.hasil-assessment.index') }}"
-                class="{{ request()->routeIs('hrd.hasil-assessment.*') ? 'active' : '' }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.hasil-assessment.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
             >
+
                 Hasil Penilaian
+
             </a>
+
         </div>
 
-        <div class="menu-title">
+        {{-- ==========================================
+             PENGEMBANGAN
+        ========================================== --}}
+
+        <div class="{{ $menuTitleClass }}">
+
             Pengembangan
+
         </div>
 
-        <div class="menu">
+        <div class="{{ $menuContainerClass }}">
+
+            {{-- KENAIKAN JABATAN --}}
+
             <a
                 href="{{ route('hrd.kenaikan-jabatan.index') }}"
-                class="{{ request()->routeIs('hrd.kenaikan-jabatan.*') ? 'active' : '' }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.kenaikan-jabatan.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
             >
+
                 Kenaikan Jabatan
+
             </a>
+
+            {{-- PEMINDAHAN JABATAN --}}
 
             <a
                 href="{{ route('hrd.pemindahan-jabatan.index') }}"
-                class="{{ request()->routeIs('hrd.pemindahan-jabatan.*') ? 'active' : '' }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.pemindahan-jabatan.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
             >
+
                 Pemindahan Jabatan
+
             </a>
+
+            {{-- PENINGKATAN SKILL --}}
 
             <a
                 href="{{ route('hrd.peningkatan-skill.index') }}"
-                class="{{ request()->routeIs('hrd.peningkatan-skill.*') ? 'active' : '' }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.peningkatan-skill.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
             >
+
                 Peningkatan Skill
+
             </a>
+
         </div>
 
-       <div class="menu-title">
-    Riwayat &amp; Laporan
-</div>
+        {{-- ==========================================
+             RIWAYAT DAN LAPORAN
+        ========================================== --}}
 
-<div class="menu">
+        <div class="{{ $menuTitleClass }}">
 
-    <a
-        href="{{ route('hrd.riwayat.index') }}"
-        class="{{ request()->routeIs('hrd.riwayat.*') ? 'active' : '' }}"
-    >
-        Riwayat
-    </a>
+            Riwayat &amp; Laporan
 
-    <a
-        href="{{ route('hrd.laporan.index') }}"
-        class="{{ request()->routeIs('hrd.laporan.*') ? 'active' : '' }}"
-    >
-        Laporan &amp; Analitik
-    </a>
+        </div>
 
-    <a
-        href="{{ route('hrd.blockchain.index') }}"
-        class="{{ request()->routeIs('hrd.blockchain.*') ? 'active' : '' }}"
-    >
-        Blockchain Explorer
-    </a>
+        <div class="{{ $menuContainerClass }}">
 
-</div>
+            {{-- RIWAYAT --}}
 
-{{-- ========================================== --}}
-{{-- MONITORING SISTEM --}}
-{{-- ========================================== --}}
+            <a
+                href="{{ route('hrd.riwayat.index') }}"
 
-<div class="menu-title">
-    Sistem
-</div>
+                class="
+                    {{ $menuLinkClass }}
 
-<div class="menu">
+                    {{ request()->routeIs('hrd.riwayat.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
+            >
 
-    <a
-        href="{{ route('hrd.monitoring.index') }}"
-        class="{{ request()->routeIs('hrd.monitoring.*') ? 'active' : '' }}"
-    >
-        Monitoring Sistem
-    </a>
+                Riwayat
 
-</div>
-       
+            </a>
 
-        <div class="logout-section">
-            <form method="POST" action="{{ route('logout') }}">
+            {{-- LAPORAN DAN ANALITIK --}}
+
+            <a
+                href="{{ route('hrd.laporan.index') }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.laporan.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
+            >
+
+                Laporan &amp; Analitik
+
+            </a>
+
+            {{-- BLOCKCHAIN EXPLORER --}}
+
+            <a
+                href="{{ route('hrd.blockchain.index') }}"
+
+                class="
+                    {{ $menuLinkClass }}
+
+                    {{ request()->routeIs('hrd.blockchain.*')
+                        ? $menuActiveClass
+                        : '' }}
+                "
+            >
+
+                Blockchain Explorer
+
+            </a>
+
+        </div>
+
+        {{-- ==========================================
+             LOGOUT SIDEBAR
+        ========================================== --}}
+
+        <div class="
+            logout-section
+            mt-4 border-t
+            border-[#fdfdfc]/[0.14]
+            px-3 pt-3.5 pb-5
+        ">
+
+            <form
+                method="POST"
+                action="{{ route('logout') }}"
+            >
+
                 @csrf
-                <button type="submit" class="logout-button">
+
+                <button
+                    type="submit"
+
+                    class="
+                        logout-button
+                        w-full cursor-pointer
+                        rounded-lg border-0
+                        bg-[#991b1b]
+                        px-3 py-2.5
+
+                        text-[14px]
+                        font-semibold
+                        text-[#fdfdfc]
+
+                        hover:bg-[#7f1d1d]
+                    "
+                >
+
                     Keluar
+
                 </button>
+
             </form>
+
         </div>
 
     </aside>
 
-    {{-- ================================================= --}}
-    {{-- MAIN --}}
-    {{-- ================================================= --}}
+    {{-- ==========================================
+         MAIN CONTENT
 
-    <main class="main">
+         Lebar konten mengikuti kondisi sidebar.
+         Sidebar tertutup : 100%
+         Sidebar terbuka  : 100% - lebar sidebar
+    ========================================== --}}
 
-        <header class="topbar">
+    <main class="
+        main
+        ml-0 min-h-screen
+        w-full
+        bg-[#fdfdfc]
 
-            <div class="topbar-left">
+        transition-[margin-left,width]
+        duration-[220ms]
+        ease-[ease]
+
+        group-[.sidebar-open]:ml-[230px]
+        group-[.sidebar-open]:w-[calc(100%_-_230px)]
+
+        min-[701px]:group-[.sidebar-open]:ml-[260px]
+        min-[701px]:group-[.sidebar-open]:w-[calc(100%_-_260px)]
+    ">
+
+        {{-- ==========================================
+             NAVBAR / TOPBAR
+        ========================================== --}}
+
+        <header class="
+            topbar
+            sticky top-0 z-[900]
+
+            flex h-[68px]
+            items-center justify-between
+            gap-3
+
+            border-b
+            border-[#e5e7eb]
+
+            bg-white
+            px-5
+        ">
+
+            {{-- ==========================================
+                 NAVBAR BAGIAN KIRI
+            ========================================== --}}
+
+            <div class="
+                topbar-left
+                flex items-center gap-3
+            ">
+
+                {{-- TOMBOL HAMBURGER --}}
+
                 <button
                     type="button"
-                    class="hamburger-btn"
+
                     onclick="toggleSidebar()"
+
                     aria-label="Buka menu navigasi"
+
+                    class="
+                        hamburger-btn
+
+                        inline-flex
+                        h-10 w-10
+                        shrink-0
+                        cursor-pointer
+
+                        flex-col
+                        items-center
+                        justify-center
+                        gap-1
+
+                        rounded-lg
+                        border
+                        border-[#e2e8e4]
+
+                        bg-[#f4f6f4]
+                        text-[#2c4a3e]
+
+                        hover:border-[#2c4a3e]
+                        hover:bg-[#2c4a3e]
+                        hover:text-[#fdfdfc]
+                    "
                 >
-                    <span class="hamburger-line"></span>
-                    <span class="hamburger-line"></span>
-                    <span class="hamburger-line"></span>
+
+                    <span class="
+                        hamburger-line
+                        block h-0.5 w-4
+                        bg-current
+                    "></span>
+
+                    <span class="
+                        hamburger-line
+                        block h-0.5 w-4
+                        bg-current
+                    "></span>
+
+                    <span class="
+                        hamburger-line
+                        block h-0.5 w-4
+                        bg-current
+                    "></span>
+
                 </button>
 
-                <div class="page-title">
-                    @yield('page_title', 'Dashboard HRD')
+                {{-- ==========================================
+                     JUDUL DAN DESKRIPSI HALAMAN
+                ========================================== --}}
+
+                <div class="
+                    flex min-w-0 flex-col
+                    justify-center gap-1
+                ">
+
+                    {{-- JUDUL HALAMAN --}}
+
+                    <div class="
+                        page-title
+                        text-[18px]
+                        font-bold
+                        leading-tight
+                        text-[#2c4a3e]
+                    ">
+
+                        @yield('page_title', 'Dashboard HRD')
+
+                    </div>
+
+                    {{-- DESKRIPSI HALAMAN --}}
+
+                    @hasSection('page_description')
+
+                        <p class="
+                            m-0
+                            text-xs
+                            font-normal
+                            leading-relaxed
+                            text-gray-500
+                        ">
+
+                            @yield('page_description')
+
+                        </p>
+
+                    @endif
+
                 </div>
+
             </div>
 
-            <!-- User Dropdown Menu di Pojok Kanan Atas -->
-            <div class="hrd-account-wrap" x-data="{ open: false }" @keydown.escape.window="open = false">
+            {{-- ==========================================
+                 NAVBAR BAGIAN KANAN
+                 DROPDOWN AKUN HRD
+            ========================================== --}}
+
+            <div
+                x-data="{ open: false }"
+
+                @keydown.escape.window="open = false"
+
+                class="
+                    hrd-account-wrap
+                    relative inline-block
+                "
+            >
+
+                {{-- TOMBOL AKUN --}}
+
                 <button
                     type="button"
+
                     @click="open = !open"
+
                     :aria-expanded="open.toString()"
-                    class="hrd-account-trigger"
+
+                    class="
+                        hrd-account-trigger
+
+                        inline-flex
+                        cursor-pointer
+                        items-center
+                        justify-between
+                        gap-4
+
+                        rounded-xl
+                        border
+                        border-[#233c32]
+
+                        bg-white
+                        px-4 py-2
+
+                        text-left
+                        text-[#111827]
+
+                        transition-[background-color]
+                        duration-150
+                        ease-[ease]
+
+                        hover:bg-[#f9fafb]
+                    "
                 >
-                    <span class="hrd-account-info">
-                        <span class="hrd-account-name">{{ auth()->user()->name }}</span>
-                        <span class="hrd-account-role">HRD</span>
+
+                    {{-- INFORMASI AKUN --}}
+
+                    <span class="
+                        hrd-account-info
+                        flex flex-col items-end
+                    ">
+
+                        {{-- NAMA AKUN --}}
+
+                        <span class="
+                            hrd-account-name
+                            block
+                            text-[14.5px]
+                            font-bold
+                            leading-[1.2]
+                            text-[#111827]
+                        ">
+
+                            {{ auth()->user()->name }}
+
+                        </span>
+
+                        {{-- ROLE AKUN --}}
+
+                        <span class="
+                            hrd-account-role
+                            mt-0.5 block
+                            text-[12.5px]
+                            font-normal
+                            leading-[1.2]
+                            text-[#4b5563]
+                        ">
+
+                            HRD
+
+                        </span>
+
                     </span>
-                    <span class="hrd-caret" aria-hidden="true">&#9662;</span>
+
+                    {{-- ICON DROPDOWN --}}
+
+                    <span
+                        aria-hidden="true"
+
+                        class="
+                            hrd-caret
+                            mt-[3px]
+                            text-[9px]
+                            leading-none
+                            text-[#111827]
+                        "
+                    >
+
+                        &#9662;
+
+                    </span>
+
                 </button>
 
-                <!-- Dropdown Box (Muncul saat ditekan, berisi tombol Logout) -->
+                {{-- ==========================================
+                     DROPDOWN LOGOUT
+                ========================================== --}}
+
                 <div
-                    x-show="open"
+                    :class="{ 'hidden': !open }"
+
                     @click.outside="open = false"
-                    x-cloak
-                    class="hrd-dropdown-menu"
+
+                    class="
+                        hrd-dropdown-menu
+                        hidden
+                        absolute
+                        left-0 right-0
+                        top-[calc(100%_+_6px)]
+
+                        z-50
+                        w-full
+
+                        rounded-[14px]
+                        border
+                        border-[#d1d5db]
+
+                        bg-white
+                        p-2
+
+                        shadow-[0_6px_16px_rgba(0,0,0,0.1)]
+                    "
+
                     role="menu"
                 >
-                    <form method="POST" action="{{ route('logout') }}">
+
+                    <form
+                        method="POST"
+                        action="{{ route('logout') }}"
+                    >
+
                         @csrf
-                        <button type="submit" class="hrd-btn-logout">
+
+                        <button
+                            type="submit"
+
+                            class="
+                                hrd-btn-logout
+
+                                flex w-full
+                                cursor-pointer
+                                items-center
+                                justify-center
+
+                                whitespace-nowrap
+                                rounded-[10px]
+                                border
+                                border-[#8f1919]
+
+                                bg-[#fffafa]
+                                px-3.5 py-[9px]
+
+                                text-[14.5px]
+                                font-bold
+                                leading-[1.25]
+                                text-[#8f1919]
+
+                                transition-[background-color,color,border-color]
+                                duration-[120ms]
+                                ease-[ease]
+
+                                hover:border-[#8f1919]
+                                hover:bg-[#8f1919]
+                                hover:text-white
+
+                                active:border-[#8f1919]
+                                active:bg-[#8f1919]
+                                active:text-white
+                            "
+                        >
+
                             Logout
+
                         </button>
+
                     </form>
+
                 </div>
+
             </div>
 
         </header>
 
-        <section class="content">
+        {{-- ==========================================
+             ISI HALAMAN
+        ========================================== --}}
+
+        <section class="content p-6">
+
+            {{-- ==========================================
+                 NOTIFIKASI BERHASIL
+            ========================================== --}}
 
             @if(session('success'))
+
                 <div class="alert alert-success">
+
                     {{ session('success') }}
+
                 </div>
+
             @endif
 
+            {{-- ==========================================
+                 NOTIFIKASI ERROR
+            ========================================== --}}
+
             @if(session('error'))
+
                 <div class="alert alert-error">
+
                     {{ session('error') }}
+
                 </div>
+
             @endif
+
+            {{-- KONTEN SETIAP HALAMAN --}}
 
             @yield('content')
 
@@ -657,27 +964,54 @@
 
 </div>
 
+{{-- ==========================================
+     JAVASCRIPT SIDEBAR
+========================================== --}}
+
 <script>
+
     function toggleSidebar(forceState = null) {
+
         const app = document.getElementById('hrd-app');
+
         const sidebar = document.getElementById('hrd-sidebar');
+
         const isOpen = sidebar.classList.contains('is-open');
-        const shouldOpen = forceState !== null ? forceState : !isOpen;
+
+        const shouldOpen = forceState !== null
+            ? forceState
+            : !isOpen;
 
         if (shouldOpen) {
+
             sidebar.classList.add('is-open');
+
             app.classList.add('sidebar-open');
+
         } else {
+
             sidebar.classList.remove('is-open');
+
             app.classList.remove('sidebar-open');
+
         }
+
     }
 
+    /*
+     * Menutup sidebar ketika tombol Escape ditekan.
+     */
+
     document.addEventListener('keydown', function (event) {
+
         if (event.key === 'Escape') {
+
             toggleSidebar(false);
+
         }
+
     });
+
 </script>
 
 @stack('scripts')

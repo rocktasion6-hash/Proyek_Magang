@@ -353,7 +353,7 @@ private function filterKategoriAssessment(
     /**
      * Menampilkan form tambah assessment.
      */
-    public function create(): View
+    public function create(?Assessment $sumber = null): View
     {
         $departemens = Departemen::orderBy('nama_departemen')->get();
 
@@ -440,7 +440,43 @@ private function filterKategoriAssessment(
         $tipeProsedurs = self::TIPE_PROSEDURS;
         $tipeSoals = self::TIPE_SOALS;
 
+        $bankAwal = [];
+        $konfigurasiAwal = [];
+        if ($sumber?->exists) {
+            $sumber->load('konfigurasiSoals', 'jabatan', 'soalUpload.jabatan');
+            $soalSumber = $sumber->soals()->with('jabatan')->orderByPivot('nomor_soal')->get();
+            $konfigurasiAwal = $sumber->konfigurasiSoals->sortBy('id')->values()->toArray();
+            $hitung = [];
+            $bankPerLevel = [];
+            foreach ($soalSumber as $soal) {
+                $level = $sumber->jabatan?->tipe_jabatan === 'struktural' ? 1 : (int) $soal->jabatan?->level_jabatan;
+                if ($level < 1 || $level > 5) {
+                    continue;
+                }
+                if ($soal->upload_id) {
+                    $bankPerLevel[$level][$soal->upload_id] = true;
+                }
+                $prosedur = Soal::tipeProsedurDariNama($soal->nama_prosedur);
+                $tipe = $soal->tipe_soal === 'pilihan_tunggal' ? 'pilihan_ganda' : $soal->tipe_soal;
+                $key = "$level|$prosedur|$tipe";
+                $hitung[$key] ??= ['level_soal' => $level, 'tipe_prosedur' => $prosedur,
+                    'tipe_soal' => $tipe, 'jumlah_soal' => 0];
+                $hitung[$key]['jumlah_soal']++;
+            }
+            if ($sumber->soalUpload) {
+                $level = $sumber->jabatan?->tipe_jabatan === 'struktural' ? 1 : (int) $sumber->soalUpload->jabatan?->level_jabatan;
+                $bankPerLevel[$level][$sumber->soal_upload_id] = true;
+            }
+            foreach ($bankPerLevel as $level => $ids) {
+                if (count($ids) === 1) {
+                    $bankAwal[$level] = array_key_first($ids);
+                }
+            }
+            $konfigurasiAwal = $konfigurasiAwal ?: array_values($hitung);
+        }
+
         return view('hrd.assessment.create', compact(
+            'sumber', 'bankAwal', 'konfigurasiAwal',
             'departemens',
             'jabatans',
             'karyawans',
@@ -456,6 +492,7 @@ private function filterKategoriAssessment(
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'sumber_id' => ['nullable', 'integer', 'exists:assessments,id'],
             'nama_assessment' => ['required', 'string', 'max:255'],
             'departemen_id' => ['required', 'exists:departemens,id'],
             'jabatan_id' => ['required', 'exists:jabatans,id'],
@@ -714,6 +751,10 @@ private function filterKategoriAssessment(
 
         DB::transaction(function () use ($validated, $jabatan, $soalUpload, $soalPools, $karyawansPeserta) {
 
+            $nomorSumber = isset($validated['sumber_id'])
+                ? AssessmentSoal::where('assessment_id', $validated['sumber_id'])->orderBy('nomor_soal')->pluck('soal_id')->all()
+                : [];
+
             $assessment = Assessment::create([
                 'nama_assessment' => $validated['nama_assessment'],
                 'jabatan_id' => $jabatan->id,
@@ -740,17 +781,20 @@ private function filterKategoriAssessment(
                     'jumlah_soal' => $k['jumlah_soal'],
                 ]);
 
-                $soalAcak = Soal::whereIn('id', $soalPools[$k['level_soal']][$k['tipe_prosedur']][$k['tipe_soal']] ?? [])
-                    ->where('tipe_soal', $k['tipe_soal'])
-                    ->where('status', true)
-                    ->inRandomOrder()
-                    ->limit($k['jumlah_soal'])
-                    ->get();
+                $pool = $soalPools[$k['level_soal']][$k['tipe_prosedur']][$k['tipe_soal']];
+                $jumlah = (int) $k['jumlah_soal'];
+                $terpilih = array_slice(array_intersect($nomorSumber, $pool), 0, $jumlah);
+                $kurang = $jumlah - count($terpilih);
+                if ($kurang > 0) {
+                    $cadangan = array_values(array_diff($pool, $terpilih));
+                    shuffle($cadangan);
+                    $terpilih = array_merge($terpilih, array_slice($cadangan, 0, $kurang));
+                }
 
-                foreach ($soalAcak as $soal) {
+                foreach ($terpilih as $soalId) {
                     AssessmentSoal::create([
                         'assessment_id' => $assessment->id,
-                        'soal_id' => $soal->id,
+                        'soal_id' => $soalId,
                         'nomor_soal' => $nomorSoal++,
                     ]);
                 }
