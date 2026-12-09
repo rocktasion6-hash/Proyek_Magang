@@ -1,29 +1,16 @@
-
 @extends('layouts.hrd')
 
 @section('title', 'Manajemen Skill')
-@section('page_title', 'Manajemen Skill')
+@section('page_title')
+    <h1 class="leading-tight">Manajemen Skill</h1>
+    <p class="mt-1 text-xs font-normal leading-snug text-gray-600">
+        Jalur peningkatan skill karyawan operasional (Level 2 – Level 5).
+    </p>
+@endsection
 
 @section('content')
 
 <div id="msSkillPage" class="m-0 box-border w-full max-w-none">
-
-    {{-- ======================================
-         HEADER
-    ====================================== --}}
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
-
-        <div>
-            <h1 class="mb-1 text-2xl font-bold text-[#2C4A3E]">
-                Manajemen Skill
-            </h1>
-
-            <p class="text-[14.5px] text-[#4B5563]">
-                Jalur peningkatan skill karyawan operasional (Level 2 – Level 5).
-            </p>
-        </div>
-
-    </div>
 
     {{-- ======================================
          INFORMASI ALUR SKILL
@@ -64,22 +51,24 @@
     {{-- ======================================
          FILTER PENCARIAN
     ====================================== --}}
-    <div class="mb-5 rounded-[10px] border border-[#E2E8E4] bg-white px-[22px] py-[18px]">
+    <section class="overflow-hidden rounded-xl border border-[#e2e8e4] bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#e2e8e4] px-5 py-4">
+            <h2 class="text-base font-semibold text-[#304c3f]">Daftar Skill</h2>
 
         <form
             method="GET"
             action="{{ route('hrd.skill.index') }}"
-            class="flex flex-wrap items-center gap-3"
+            class="flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full"
         >
 
             {{-- INPUT PENCARIAN --}}
             <input
                 type="text"
-                name="search"
+                name="search" aria-label="Cari nama jabatan"
                 value="{{ request('search') }}"
                 placeholder="Cari nama jabatan..."
                 autocomplete="off"
-                class="box-border h-11 min-w-[280px] flex-[1_1_280px] rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-[#111827] outline-none focus:border-[#4A7C59] focus:outline-none focus:ring-0"
+                class="box-border h-11 w-64 min-w-0 max-sm:w-full rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-[#111827] outline-none focus:border-[#4A7C59] focus:outline-none focus:ring-0"
             >
 
             {{-- TOMBOL CARI --}}
@@ -102,6 +91,9 @@
 
             @endif
 
+            <span class="inline-flex items-center gap-2 px-2 text-xs text-gray-600">
+                Total Jabatan <strong class="rounded-md bg-[#e8ede9] px-3 py-1.5 text-[#304c3f]">{{ $jabatans->total() }}</strong>
+            </span>
         </form>
 
     </div>
@@ -109,7 +101,7 @@
     {{-- ======================================
          TABEL MANAJEMEN SKILL
     ====================================== --}}
-    <div class="w-full overflow-x-auto rounded-[10px] border border-[#E2E8E4] bg-white">
+    <div class="w-full overflow-x-auto">
 
         <table class="w-full min-w-[860px] border-collapse text-left">
 
@@ -193,13 +185,17 @@
                         {{-- AKSI --}}
                         <td class="px-4 py-3.5 text-center">
 
-                            <a
-                                href="{{ route('hrd.jabatan.show', $jabatan) }}"
-                                class="inline-flex box-border items-center justify-center whitespace-nowrap rounded-[7px] border-[1.5px] border-[#CBD5E1] bg-[#F4F6F4] px-3.5 py-[7px] text-[13.5px] font-bold leading-[1.2] text-[#2C4A3E] no-underline transition-[background-color,border-color,color] duration-200 ease-in-out hover:border-[#4A7C59] hover:bg-[#4A7C59] hover:text-[#FDFDFC] active:border-[#4A7C59] active:bg-[#4A7C59] active:text-[#FDFDFC]"
-                            >
-                                Detail Jabatan
-                            </a>
-
+                            <button type="button" popovertarget="aksi-skill-{{ $jabatan->id }}"
+                                    aria-label="Kelola {{ $jabatan->nama_jabatan }}"
+                                    class="kelola-skill inline-flex h-10 items-center gap-2 rounded-lg bg-[#4c7b58] px-3.5 text-sm font-semibold text-white hover:bg-[#3b6649]">
+                                Kelola
+                                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                            <div popover="auto" id="aksi-skill-{{ $jabatan->id }}" class="menu-skill text-left">
+                                <a class="block rounded-md bg-[#edf3ee] px-3 py-2.5 text-sm font-semibold text-[#304c3f] hover:bg-[#e2ebe4]" href="{{ route('hrd.jabatan.create') }}">Tambah Jabatan</a>
+                                <a class="block rounded-md px-3 py-2.5 text-sm text-[#304c3f] hover:bg-[#edf3ee]" href="{{ route('hrd.jabatan.show', $jabatan) }}">Detail Jabatan</a>
+                                <a class="block rounded-md px-3 py-2.5 text-sm text-[#304c3f] hover:bg-[#edf3ee]" href="{{ route('hrd.jabatan.edit', $jabatan) }}">Edit Jabatan</a>
+                            </div>
                         </td>
 
                     </tr>
@@ -228,16 +224,60 @@
             </tbody>
 
         </table>
-
     </div>
+    </section>
 
     {{-- ======================================
          PAGINATION
     ====================================== --}}
     <div class="mt-[18px]">
-        {{ $jabatans->links() }}
+        {{ $jabatans->withQueryString()->links() }}
     </div>
 
 </div>
 
+<style>
+    body:has(#msSkillPage) .topbar { height: auto; min-height: 68px; padding-block: .5rem; }
+    body:has(#msSkillPage) .hamburger-btn { flex-shrink: 0; }
+    .menu-skill {
+        position: fixed; inset: auto; margin: 0; width: min(13rem, calc(100vw - 16px));
+        padding: .3rem; border: 1px solid #d9e2db; border-radius: .625rem;
+        background: white; box-shadow: 0 6px 18px rgb(25 49 36 / 13%); overflow-y: auto;
+    }
+    .kelola-skill:has(+ :popover-open) svg { transform: rotate(180deg); }
+    @media (prefers-reduced-motion: no-preference) {
+        .kelola-skill svg { transition: transform 150ms ease; }
+        .menu-skill:popover-open { animation: buka-menu-skill 150ms ease-out; }
+        @keyframes buka-menu-skill { from { opacity: 0; transform: translateY(-4px); } }
+    }
+</style>
+<script>
+    (() => {
+        let active = null;
+        function positionMenu() {
+            if (!active) return;
+            const { button, menu } = active;
+            const rect = button.getBoundingClientRect();
+            const width = document.documentElement.clientWidth;
+            const below = window.innerHeight - rect.bottom - 14;
+            const above = below < 50 && rect.top > 64;
+            menu.style.maxHeight = Math.max(0, above ? rect.top - 14 : below) + 'px';
+            menu.style.left = Math.max(8, Math.min(rect.left, width - menu.offsetWidth - 8)) + 'px';
+            menu.style.top = (above ? rect.top - menu.offsetHeight - 6 : rect.bottom + 6) + 'px';
+        }
+        document.querySelectorAll('.kelola-skill').forEach(button => {
+            const menu = document.getElementById(button.getAttribute('popovertarget'));
+            menu.addEventListener('beforetoggle', event => {
+                if (event.newState === 'open') {
+                    active = { button, menu };
+                    requestAnimationFrame(positionMenu);
+                } else if (active?.menu === menu) {
+                    active = null;
+                }
+            });
+        });
+        window.addEventListener('resize', positionMenu);
+        window.addEventListener('scroll', positionMenu, true);
+    })();
+</script>
 @endsection

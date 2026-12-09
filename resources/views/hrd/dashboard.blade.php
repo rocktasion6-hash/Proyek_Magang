@@ -2,9 +2,19 @@
 @extends('layouts.hrd')
 
 @section('title', 'Dashboard HRD')
-@section('page_title', 'Dashboard')
+@section('page_title')
+    <h1 class="leading-tight">Dashboard</h1>
+    <p class="mt-0.5 text-xs font-normal leading-snug text-[#526557] sm:text-[13px]">
+        Ringkasan data karyawan, jabatan, skill, dan aktivitas penilaian.
+    </p>
+@endsection
 
 @section('content')
+<style>
+    body:has(#hrdDashboard) .topbar { height: auto; min-height: 68px; padding-block: .5rem; }
+    body:has(#hrdDashboard) .topbar-left { min-width: 0; }
+    body:has(#hrdDashboard) .hamburger-btn { flex-shrink: 0; }
+</style>
 
 @php
     $totalKaryawanAman = max((int) $totalKaryawan, 0);
@@ -21,40 +31,23 @@
 <div id="hrdDashboard" class="w-full max-w-none space-y-6 text-[#26352C]">
 
     {{-- ======================================
-         HEADER DASHBOARD
-    ====================================== --}}
-    <div class="flex flex-col gap-4 rounded-xl border border-[#D5E2D4] border-l-[5px] border-l-[#438452] bg-[#EDF3EB] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:py-6">
-
-        <div>
-            <h1 class="mb-1.5 text-2xl font-bold leading-tight text-[#214B38]">
-                Dashboard HRD
-            </h1>
-
-            <p class="text-sm leading-relaxed text-[#526557]">
-                Ringkasan data karyawan, jabatan, skill,
-                dan aktivitas penilaian.
-            </p>
-        </div>
-
-        <div class="self-start whitespace-nowrap rounded-lg border border-[#CEDDCC] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#214B38]">
-            {{ now()->translatedFormat('d F Y') }}
-        </div>
-
-    </div>
-
-    {{-- ======================================
          RINGKASAN DATA
     ====================================== --}}
     <section>
 
-        <div class="mb-4 border-l-4 border-[#438452] pl-3.5">
-            <h2 class="text-[17px] font-bold text-[#214B38]">
-                Ringkasan Data
-            </h2>
-
-            <p class="mt-1 text-[13px] text-[#6B756D]">
-                Informasi utama yang tercatat dalam sistem HRD.
-            </p>
+        <div class="mb-4 flex items-start justify-between gap-3 sm:items-center">
+            <div class="min-w-0 border-l-4 border-[#438452] pl-3.5">
+                <h2 class="text-[17px] font-bold text-[#214B38]">
+                    Ringkasan Data
+                </h2>
+    
+                <p class="mt-1 text-[13px] text-[#6B756D]">
+                    Informasi utama yang tercatat dalam sistem HRD.
+                </p>
+            </div>
+            <time datetime="{{ now()->toDateString() }}" class="shrink-0 whitespace-nowrap rounded-lg border border-[#CEDDCC] bg-white px-3 py-2 text-xs font-semibold text-[#214B38] sm:px-4 sm:py-2.5 sm:text-[13px]">
+                {{ now()->translatedFormat('d F Y') }}
+            </time>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

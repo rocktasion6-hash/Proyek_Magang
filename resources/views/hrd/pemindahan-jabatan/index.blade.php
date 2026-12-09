@@ -1,37 +1,14 @@
-
 @extends('layouts.hrd')
 
 @section('title', 'Pemindahan Jabatan')
-@section('page_title', 'Pemindahan Jabatan')
+@section('page_title')
+    <h1 class="leading-tight">Pemindahan Jabatan</h1>
+    <p class="mt-1 text-xs font-normal leading-snug text-gray-600">Manajemen proses pemindahan jabatan karyawan.</p>
+@endsection
 
 @section('content')
 
 <div id="pjPage" class="m-0 box-border w-full max-w-none">
-
-    {{-- ======================================
-         HEADER HALAMAN
-    ====================================== --}}
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
-
-        <div>
-            <h1 class="mb-1 text-2xl font-bold leading-[1.25] text-[#214B38]">
-                Pemindahan Jabatan
-            </h1>
-
-            <p class="text-[14.5px] leading-[1.45] text-[#4B5563]">
-                Manajemen proses pemindahan jabatan karyawan.
-            </p>
-        </div>
-
-        {{-- TOMBOL BUAT PENGAJUAN --}}
-        <a
-            href="{{ route('hrd.pemindahan-jabatan.create') }}"
-            class="inline-flex box-border items-center justify-center whitespace-nowrap rounded-lg border border-[#438452] bg-[#438452] px-[18px] py-[11px] text-[14.5px] font-semibold leading-[1.2] text-white no-underline transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42] hover:text-white active:border-[#356C42] active:bg-[#356C42]"
-        >
-            + Buat Pengajuan
-        </a>
-
-    </div>
 
     {{-- ======================================
          PESAN BERHASIL
@@ -64,25 +41,27 @@
     {{-- ======================================
          FILTER PENGAJUAN
     ====================================== --}}
-    <div class="mb-5 rounded-[10px] border border-[#E2E8E4] bg-white px-4 py-[18px] sm:px-[22px]">
+    <section class="overflow-hidden rounded-xl border border-[#e2e8e4] bg-white">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#e2e8e4] px-5 py-4">
+        <h2 class="text-base font-semibold text-[#304c3f]">Daftar Pengajuan</h2>
 
         <form
             method="GET"
-            class="flex flex-wrap items-center gap-3"
+            class="flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full"
         >
 
             {{-- INPUT PENCARIAN --}}
             <input
                 type="text"
-                name="search"
+                name="search" aria-label="Cari nama atau NIK"
                 placeholder="Cari nama / NIK..."
                 value="{{ request('search') }}"
-                class="box-border h-11 min-w-0 flex-[1_1_280px] rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-[#111827] outline-none transition-colors duration-200 placeholder:text-[#9CA3AF] focus:border-[#438452] focus:ring-0"
+                class="box-border h-11 min-w-0 w-60 max-sm:w-full rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-[#111827] outline-none transition-colors duration-200 placeholder:text-[#9CA3AF] focus:border-[#438452] focus:ring-0"
             >
 
             {{-- FILTER STATUS --}}
             <select
-                name="status"
+                name="status" aria-label="Filter status pengajuan"
                 class="box-border h-11 min-w-[200px] rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-[#111827] outline-none transition-colors duration-200 focus:border-[#438452] focus:ring-0 max-sm:w-full max-sm:min-w-0"
             >
 
@@ -128,6 +107,12 @@
                 Filter
             </button>
 
+            @if(request()->filled('search') || request()->filled('status'))
+                <a href="{{ route('hrd.pemindahan-jabatan.index') }}" class="inline-flex h-11 items-center rounded-lg border border-[#cbd5e1] px-4 text-sm font-semibold text-[#304c3f] hover:bg-[#f4f6f4]">Reset</a>
+            @endif
+            <span class="inline-flex items-center gap-2 text-xs text-gray-600">
+                Total Pengajuan <strong class="rounded-md bg-[#e8ede9] px-3 py-1.5 text-[#304c3f]">{{ $pengajuans->total() }}</strong>
+            </span>
         </form>
 
     </div>
@@ -135,7 +120,7 @@
     {{-- ======================================
          TABEL PEMINDAHAN JABATAN
     ====================================== --}}
-    <div class="w-full overflow-x-auto rounded-[10px] border border-[#E2E8E4] bg-white">
+    <div class="w-full overflow-x-auto">
 
         <table class="w-full min-w-[1100px] border-collapse text-left">
 
@@ -271,12 +256,16 @@
                         {{-- AKSI DETAIL --}}
                         <td class="px-4 py-3.5 text-center">
 
-                            <a
-                                href="{{ route('hrd.pemindahan-jabatan.show', $pengajuan) }}"
-                                class="inline-flex box-border items-center justify-center whitespace-nowrap rounded-[7px] border border-[#438452] bg-[#F5F6EF] px-[13px] py-[7px] text-[13.5px] font-bold leading-[1.2] text-[#214B38] no-underline transition-colors duration-200 hover:border-[#438452] hover:bg-[#438452] hover:text-white active:border-[#438452] active:bg-[#438452] active:text-white"
-                            >
-                                Detail
-                            </a>
+                            <button type="button" popovertarget="aksi-pengajuan-{{ $pengajuan->id }}"
+                                    aria-label="Kelola {{ $pengajuan->karyawan->nama }}"
+                                    class="kelola-pengajuan inline-flex h-10 items-center gap-2 rounded-lg bg-[#4c7b58] px-3.5 text-sm font-semibold text-white hover:bg-[#3b6649]">
+                                Kelola
+                                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                            <div popover="auto" id="aksi-pengajuan-{{ $pengajuan->id }}" class="menu-pengajuan text-left">
+                                <a class="block rounded-md bg-[#edf3ee] px-3 py-2.5 text-sm font-semibold text-[#304c3f] hover:bg-[#e2ebe4]" href="{{ route('hrd.pemindahan-jabatan.create') }}">Buat Pengajuan</a>
+                                <a class="block rounded-md px-3 py-2.5 text-sm text-[#304c3f] hover:bg-[#edf3ee]" href="{{ route('hrd.pemindahan-jabatan.show', $pengajuan) }}">Detail Pengajuan</a>
+                            </div>
 
                         </td>
 
@@ -290,6 +279,7 @@
                             class="px-4 py-9 text-center text-[14.5px] text-[#6B7280]"
                         >
                             Belum ada pengajuan pemindahan jabatan.
+                            <a href="{{ route('hrd.pemindahan-jabatan.create') }}" class="ml-2 font-semibold text-[#3b6649] underline">Buat Pengajuan</a>
                         </td>
                     </tr>
 
@@ -298,16 +288,60 @@
             </tbody>
 
         </table>
-
     </div>
+    </section>
 
     {{-- ======================================
          PAGINATION
     ====================================== --}}
     <div class="mt-5">
-        {{ $pengajuans->links() }}
+        {{ $pengajuans->withQueryString()->links() }}
     </div>
 
 </div>
 
+<style>
+    body:has(#pjPage) .topbar { height: auto; min-height: 68px; padding-block: .5rem; }
+    body:has(#pjPage) .hamburger-btn { flex-shrink: 0; }
+    .menu-pengajuan {
+        position: fixed; inset: auto; margin: 0; width: min(13rem, calc(100vw - 16px));
+        padding: .3rem; border: 1px solid #d9e2db; border-radius: .625rem;
+        background: white; box-shadow: 0 6px 18px rgb(25 49 36 / 13%); overflow-y: auto;
+    }
+    .kelola-pengajuan:has(+ :popover-open) svg { transform: rotate(180deg); }
+    @media (prefers-reduced-motion: no-preference) {
+        .kelola-pengajuan svg { transition: transform 150ms ease; }
+        .menu-pengajuan:popover-open { animation: buka-menu-pengajuan 150ms ease-out; }
+        @keyframes buka-menu-pengajuan { from { opacity: 0; transform: translateY(-4px); } }
+    }
+</style>
+<script>
+    (() => {
+        let active = null;
+        function positionMenu() {
+            if (!active) return;
+            const { button, menu } = active;
+            const rect = button.getBoundingClientRect();
+            const width = document.documentElement.clientWidth;
+            const below = window.innerHeight - rect.bottom - 14;
+            const above = below < 50 && rect.top > 64;
+            menu.style.maxHeight = Math.max(0, above ? rect.top - 14 : below) + 'px';
+            menu.style.left = Math.max(8, Math.min(rect.left, width - menu.offsetWidth - 8)) + 'px';
+            menu.style.top = (above ? rect.top - menu.offsetHeight - 6 : rect.bottom + 6) + 'px';
+        }
+        document.querySelectorAll('.kelola-pengajuan').forEach(button => {
+            const menu = document.getElementById(button.getAttribute('popovertarget'));
+            menu.addEventListener('beforetoggle', event => {
+                if (event.newState === 'open') {
+                    active = { button, menu };
+                    requestAnimationFrame(positionMenu);
+                } else if (active?.menu === menu) {
+                    active = null;
+                }
+            });
+        });
+        window.addEventListener('resize', positionMenu);
+        window.addEventListener('scroll', positionMenu, true);
+    })();
+</script>
 @endsection

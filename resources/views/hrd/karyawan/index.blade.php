@@ -1,37 +1,14 @@
-
 @extends('layouts.hrd')
 
 @section('title', 'Manajemen Karyawan')
-@section('page_title', 'Manajemen Karyawan')
+@section('page_title')
+    <h1 class="leading-tight">Manajemen Karyawan</h1>
+    <p class="mt-1 text-xs font-normal leading-snug text-gray-600">Mengelola data karyawan perusahaan.</p>
+@endsection
 
 @section('content')
 
-<div class="w-full max-w-none">
-
-    {{-- ======================================
-         HEADER
-    ====================================== --}}
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
-
-        <div>
-            <h1 class="mb-1 text-2xl font-bold text-[#214B38]">
-                Manajemen Karyawan
-            </h1>
-
-            <p class="text-[14.5px] text-gray-600">
-                Mengelola data karyawan perusahaan.
-            </p>
-        </div>
-
-        {{-- TOMBOL TAMBAH - HIJAU --}}
-        <a
-            href="{{ route('hrd.karyawan.create') }}"
-            class="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#438452] bg-[#438452] px-[18px] py-[11px] text-[14.5px] font-semibold leading-tight text-white no-underline transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42] hover:text-white"
-        >
-            + Tambah Karyawan
-        </a>
-
-    </div>
+<div id="daftar-karyawan" class="w-full max-w-none">
 
     {{-- ======================================
          PESAN BERHASIL
@@ -50,12 +27,14 @@
     {{-- ======================================
          FILTER KARYAWAN
     ====================================== --}}
-    <div class="mb-5 rounded-xl border border-[#E2E8E4] bg-white px-4 py-[18px] sm:px-[22px]">
+    <section class="overflow-hidden rounded-xl border border-[#E2E8E4] bg-white">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8E4] px-5 py-4">
+        <h2 class="text-base font-bold text-[#304c3f]">Daftar Karyawan</h2>
 
         <form
             method="GET"
             action="{{ route('hrd.karyawan.index') }}"
-            class="flex flex-wrap items-center gap-3"
+            class="flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full"
         >
 
             {{-- PENCARIAN --}}
@@ -64,13 +43,13 @@
                 name="search"
                 placeholder="Cari nama atau NIK..."
                 value="{{ request('search') }}"
-                class="h-11 min-w-0 flex-[1_1_280px] rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-gray-900 outline-none transition-colors focus:border-[#438452] focus:ring-2 focus:ring-[#438452]/20"
+                class="h-11 min-w-0 w-56 max-sm:w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-gray-900 outline-none transition-colors focus:border-[#438452] focus:ring-2 focus:ring-[#438452]/20"
             >
 
             {{-- FILTER DEPARTEMEN --}}
             <select
                 name="departemen_id"
-                class="h-11 min-w-[200px] rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-gray-900 outline-none transition-colors focus:border-[#438452] focus:ring-2 focus:ring-[#438452]/20 max-sm:w-full max-sm:min-w-0"
+                class="h-11 min-w-[150px] rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-gray-900 outline-none transition-colors focus:border-[#438452] focus:ring-2 focus:ring-[#438452]/20 max-sm:w-full max-sm:min-w-0"
             >
                 <option value="">
                     Semua Departemen
@@ -90,7 +69,7 @@
             <select
                 name="status"
                 id="filterStatus"
-                class="h-11 min-w-[200px] rounded-lg border px-3.5 text-[14.5px] outline-none transition-colors focus:border-[#438452] focus:ring-2 focus:ring-[#438452]/20 max-sm:w-full max-sm:min-w-0
+                class="h-11 min-w-[150px] rounded-lg border px-3.5 text-[14.5px] outline-none transition-colors focus:border-[#438452] focus:ring-2 focus:ring-[#438452]/20 max-sm:w-full max-sm:min-w-0
                     {{ request('status') === 'aktif'
                         ? 'border-[#438452] bg-[#F5F6EF] font-semibold text-[#214B38]'
                         : (request('status') === 'nonaktif'
@@ -124,7 +103,7 @@
                 Filter
             </button>
 
-            {{-- TOMBOL RESET - AKSEN HIJAU --}}
+            {{-- Reset filter --}}
             @if(
                 request()->filled('search') ||
                 request()->filled('departemen_id') ||
@@ -138,19 +117,21 @@
                 </a>
             @endif
 
+            <span class="inline-flex items-center gap-2 px-2 text-xs text-gray-600">
+                Total Karyawan <strong class="rounded-md bg-[#e8ede9] px-3 py-1.5 text-[#304c3f]">{{ $karyawans->total() }}</strong>
+            </span>
         </form>
-
     </div>
 
     {{-- ======================================
          TABEL KARYAWAN
     ====================================== --}}
-    <div class="w-full overflow-x-auto rounded-xl border border-[#E2E8E4] bg-white">
+    <div class="w-full overflow-x-auto">
 
         <table class="w-full min-w-[960px] border-collapse text-left">
 
             <thead>
-                <tr class="border-b border-[#D8E0DA] bg-[#F5F6EF]">
+                <tr class="border-b border-[#D8E0DA] bg-[#f4f6f3]">
 
                     <th class="w-16 px-4 py-3.5 text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
                         No
@@ -225,28 +206,17 @@
 
                         {{-- STATUS --}}
                         <td class="px-4 py-3.5">
+                            @php
+                                $aktif = $karyawan->status === 'aktif';
+                            @endphp
 
-                            @if($karyawan->status === 'aktif')
-
-                                {{-- STATUS AKTIF - HIJAU --}}
-                                <span class="inline-flex whitespace-nowrap rounded-md border border-[#438452] bg-[#438452] px-3 py-1 text-[12.5px] font-bold leading-tight text-white">
-                                    Aktif
+                            <span class="inline-flex items-center gap-2 whitespace-nowrap text-[13px] font-medium {{ $aktif ? 'text-[#42674e]' : 'text-gray-600' }}">
+                                <span aria-hidden="true"
+                                      class="inline-flex h-[26px] w-[48px] shrink-0 items-center rounded-full p-[3px] {{ $aktif ? 'justify-end bg-[#507b5e]' : 'justify-start bg-gray-400' }}">
+                                    <span class="block h-5 w-5 rounded-full bg-white shadow-sm"></span>
                                 </span>
-
-                            @elseif($karyawan->status === 'nonaktif')
-
-                                <span class="inline-flex whitespace-nowrap rounded-md border border-red-800 bg-red-800 px-3 py-1 text-[12.5px] font-bold leading-tight text-white">
-                                    Nonaktif
-                                </span>
-
-                            @else
-
-                                <span class="inline-flex whitespace-nowrap rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-[12.5px] font-bold leading-tight text-gray-700">
-                                    {{ ucfirst($karyawan->status) }}
-                                </span>
-
-                            @endif
-
+                                {{ ucfirst($karyawan->status ?? '') ?: '—' }}
+                            </span>
                         </td>
 
                         {{-- AKSI --}}
@@ -254,21 +224,17 @@
 
                             <div class="inline-flex items-center gap-2">
 
-                                {{-- DETAIL - AKSEN HIJAU --}}
-                                <a
-                                    href="{{ route('hrd.karyawan.show', $karyawan) }}"
-                                    class="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#438452] bg-[#F5F6EF] px-[13px] py-[7px] text-[13.5px] font-bold leading-tight text-[#214B38] no-underline transition-colors duration-200 hover:bg-[#438452] hover:text-white"
-                                >
-                                    Detail
-                                </a>
-
-                                {{-- EDIT - KUNING --}}
-                                <a
-                                    href="{{ route('hrd.karyawan.edit', $karyawan) }}"
-                                    class="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#E8C94E] bg-[#E8C94E] px-[13px] py-[7px] text-[13.5px] font-bold leading-tight text-[#214B38] no-underline transition-colors duration-200 hover:border-[#D4B83B] hover:bg-[#D4B83B] hover:text-[#214B38]"
-                                >
-                                    Edit
-                                </a>
+                                <button type="button" popovertarget="aksi-karyawan-{{ $karyawan->id }}"
+                                        aria-label="Kelola {{ $karyawan->nama }}"
+                                        class="kelola-karyawan inline-flex h-10 items-center gap-2 rounded-lg bg-[#4c7b58] px-3.5 text-sm font-semibold text-white hover:bg-[#3b6649]">
+                                    Kelola
+                                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                                <div popover="auto" id="aksi-karyawan-{{ $karyawan->id }}" class="menu-karyawan">
+                                    <a class="block rounded-md bg-[#edf3ee] px-3 py-2.5 text-sm font-semibold text-[#304c3f] hover:bg-[#e2ebe4]" href="{{ route('hrd.karyawan.create') }}">Tambah Karyawan</a>
+                                    <a class="block rounded-md px-3 py-2.5 text-sm text-[#304c3f] hover:bg-[#edf3ee]" href="{{ route('hrd.karyawan.show', $karyawan) }}">Detail Karyawan</a>
+                                    <a class="block rounded-md px-3 py-2.5 text-sm text-[#304c3f] hover:bg-[#edf3ee]" href="{{ route('hrd.karyawan.edit', $karyawan) }}">Edit Karyawan</a>
+                                </div>
 
                                 {{-- HAPUS - TETAP MERAH --}}
                                 <form
@@ -282,7 +248,7 @@
 
                                     <button
                                         type="submit"
-                                        class="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border border-red-200 bg-white px-[13px] py-[7px] text-[13.5px] font-bold leading-tight text-red-800 transition-colors duration-200 hover:border-red-800 hover:bg-red-800 hover:text-white"
+                                        class="inline-flex h-10 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border border-red-200 bg-white px-[13px] py-[7px] text-[13.5px] font-bold leading-tight text-red-800 transition-colors duration-200 hover:border-red-800 hover:bg-red-800 hover:text-white"
                                     >
                                         Hapus
                                     </button>
@@ -303,6 +269,7 @@
                             class="px-4 py-9 text-center text-[14.5px] text-gray-500"
                         >
                             Belum ada data karyawan.
+                            <a class="ml-2 font-semibold text-[#3b6649] underline" href="{{ route('hrd.karyawan.create') }}">Tambah Karyawan</a>
                         </td>
                     </tr>
 
@@ -311,8 +278,8 @@
             </tbody>
 
         </table>
-
     </div>
+    </section>
 
     {{-- ======================================
          PAGINATION
@@ -322,6 +289,51 @@
     </div>
 
 </div>
+
+<style>
+    body:has(#daftar-karyawan) .topbar { height: auto; min-height: 68px; padding-block: .5rem; }
+    body:has(#daftar-karyawan) .hamburger-btn { flex-shrink: 0; }
+    .menu-karyawan {
+        position: fixed; inset: auto; margin: 0; width: min(13rem, calc(100vw - 16px));
+        padding: .3rem; border: 1px solid #d9e2db; border-radius: .625rem;
+        background: white; box-shadow: 0 6px 18px rgb(25 49 36 / 13%); overflow-y: auto;
+    }
+    .kelola-karyawan:has(+ :popover-open) svg { transform: rotate(180deg); }
+    @media (prefers-reduced-motion: no-preference) {
+        .kelola-karyawan svg { transition: transform 150ms ease; }
+        .menu-karyawan:popover-open { animation: buka-menu-karyawan 150ms ease-out; }
+        @keyframes buka-menu-karyawan { from { opacity: 0; transform: translateY(-4px); } }
+    }
+</style>
+<script>
+    (() => {
+        let active = null;
+        function positionMenu() {
+            if (!active) return;
+            const { button, menu } = active;
+            const rect = button.getBoundingClientRect();
+            const width = document.documentElement.clientWidth;
+            const below = window.innerHeight - rect.bottom - 14;
+            const above = below < 50 && rect.top > 64;
+            menu.style.maxHeight = Math.max(0, above ? rect.top - 14 : below) + 'px';
+            menu.style.left = Math.max(8, Math.min(rect.left, width - menu.offsetWidth - 8)) + 'px';
+            menu.style.top = (above ? rect.top - menu.offsetHeight - 6 : rect.bottom + 6) + 'px';
+        }
+        document.querySelectorAll('.kelola-karyawan').forEach(button => {
+            const menu = document.getElementById(button.getAttribute('popovertarget'));
+            menu.addEventListener('beforetoggle', event => {
+                if (event.newState === 'open') {
+                    active = { button, menu };
+                    requestAnimationFrame(positionMenu);
+                } else if (active?.menu === menu) {
+                    active = null;
+                }
+            });
+        });
+        window.addEventListener('resize', positionMenu);
+        window.addEventListener('scroll', positionMenu, true);
+    })();
+</script>
 
 {{-- ======================================
      SCRIPT FILTER STATUS
