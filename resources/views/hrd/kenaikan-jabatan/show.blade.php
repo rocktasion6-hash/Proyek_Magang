@@ -1,396 +1,1067 @@
-
 @extends('layouts.hrd')
 
 @section('title', 'Detail Kenaikan Jabatan')
 @section('page_title', 'Detail Kenaikan Jabatan')
+@section('page_description', 'Informasi pengajuan, hasil assessment, dan keputusan kenaikan jabatan karyawan.')
 
 @section('content')
 
-<div id="dkjPage" class="m-0 box-border w-full max-w-none">
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | DATA PENGAJUAN
+    |--------------------------------------------------------------------------
+    */
 
-    {{-- ======================================
-         INFORMASI KENAIKAN JABATAN
-    ====================================== --}}
-    <div class="mb-5 box-border w-full rounded-[10px] border border-[#D8E0DA] bg-white p-5 min-[769px]:px-9 min-[769px]:py-7">
+    $karyawan = $pengajuan->karyawan;
+    $jabatanAsal = $pengajuan->jabatanAsal;
+    $jabatanTujuan = $pengajuan->jabatanTujuan;
+    $hasilAssessment = $pengajuan->hasilAssessment;
 
-        {{-- HEADER --}}
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] pb-4">
+    $status = $pengajuan->status;
 
-            <div>
-                <h1 class="mb-1 text-2xl font-bold leading-[1.25] text-[#214B38]">
-                    Detail Kenaikan Jabatan
-                </h1>
+    $bisaDiproses = in_array(
+        $status,
+        ['diajukan', 'diproses'],
+        true
+    );
 
-                <p class="text-sm leading-[1.45] text-[#4B5563]">
-                    Informasi pengajuan, hasil assessment, dan keputusan kenaikan jabatan karyawan.
-                </p>
+    $statusLabels = [
+        'diajukan' => 'Diajukan',
+        'diproses' => 'Diproses',
+        'disetujui' => 'Disetujui',
+        'ditolak' => 'Ditolak',
+    ];
+
+    $statusClasses = [
+        'diajukan' => 'border-[#ead79c] bg-[#fdf6df] text-[#806719]',
+        'diproses' => 'border-blue-200 bg-blue-50 text-blue-700',
+        'disetujui' => 'border-[#d3e3d6] bg-[#edf3ee] text-[#4c7b58]',
+        'ditolak' => 'border-red-200 bg-red-50 text-red-700',
+    ];
+
+    $namaStatus = $statusLabels[$status]
+        ?? (ucfirst($status ?? '') ?: '-');
+
+    $warnaStatus = $statusClasses[$status]
+        ?? 'border-gray-200 bg-gray-100 text-gray-600';
+
+    $isLulus = $hasilAssessment?->status === 'lulus';
+
+    $formatTanggal = function ($tanggal, $format = 'd-m-Y') {
+        return $tanggal
+            ? \Carbon\Carbon::parse($tanggal)->format($format)
+            : '-';
+    };
+
+    $formatNilai = function ($nilai) {
+        return $nilai !== null
+            ? number_format($nilai, 2)
+            : '-';
+    };
+
+    $formatUrutan = function ($jabatan) {
+        if (!$jabatan) {
+            return '-';
+        }
+
+        if ($jabatan->tipe_jabatan === 'struktural') {
+            return 'Urutan ' . ($jabatan->urutan_struktural ?? '-');
+        }
+
+        return 'Operasional';
+    };
+
+    /*
+    |--------------------------------------------------------------------------
+    | CLASS TAILWIND
+    |--------------------------------------------------------------------------
+    */
+
+    $sectionClass = '
+        box-border w-full min-w-0 max-w-full
+        rounded-xl border border-[#e0e5df]
+        bg-white p-4 sm:p-5
+    ';
+
+    $sectionTitleClass = '
+        relative flex min-h-[46px]
+        flex-wrap items-center justify-between
+        gap-3 rounded-lg bg-[#f4f6f3]
+        py-3 pl-5 pr-4
+    ';
+
+    $sectionLineClass = '
+        absolute bottom-2 top-2 left-0
+        w-[5px] rounded-full bg-[#4c7b58]
+    ';
+
+    $fieldRowClass = '
+        grid min-w-0 grid-cols-1
+        items-start gap-2 py-3.5
+        sm:grid-cols-[160px_minmax(0,1fr)]
+        sm:gap-4
+    ';
+
+    $fieldLabelClass = '
+        text-sm font-medium text-gray-500
+    ';
+
+    $fieldValueClass = '
+        min-w-0 text-sm font-semibold
+        leading-relaxed text-gray-800
+        [overflow-wrap:anywhere]
+    ';
+
+    $buttonClass = '
+        inline-flex h-10 shrink-0
+        cursor-pointer items-center justify-center
+        gap-2 whitespace-nowrap rounded-lg
+        border px-4 text-sm font-semibold
+        no-underline transition-colors duration-200
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+    ';
+
+    $greenButtonClass = '
+        border-[#4c7b58] bg-[#4c7b58]
+        text-white
+        hover:border-[#2c4a3e]
+        hover:bg-[#2c4a3e]
+        focus-visible:outline-[#4c7b58]
+    ';
+
+    $outlineButtonClass = '
+        border-[#dce3dc] bg-white
+        text-[#304c3f]
+        hover:border-[#4c7b58]
+        hover:bg-[#f4f6f3]
+        focus-visible:outline-[#4c7b58]
+    ';
+
+    $yellowButtonClass = '
+        border-[#e3b535] bg-[#e3b535]
+        text-[#304c3f]
+        hover:border-[#d2a52d]
+        hover:bg-[#d2a52d]
+        focus-visible:outline-[#e3b535]
+    ';
+
+    $redButtonClass = '
+        border-red-300 bg-white text-red-600
+        hover:border-red-600 hover:bg-red-50
+        focus-visible:outline-red-600
+    ';
+
+    $badgeClass = '
+        inline-flex items-center justify-center
+        whitespace-nowrap rounded-md border
+        px-3 py-1.5 text-xs font-semibold
+    ';
+
+    $textareaClass = '
+        box-border block min-h-[120px]
+        w-full min-w-0 resize-y
+        rounded-lg border border-[#dce3dc]
+        bg-white px-3.5 py-3
+        text-sm leading-7 text-gray-800
+        outline-none placeholder:text-gray-400
+        transition-colors duration-200
+        focus:border-[#4c7b58]
+        focus:ring-2 focus:ring-[#4c7b58]/15
+    ';
+
+    $errorInputClass = '
+        !border-red-400
+        focus:!border-red-500
+        focus:!ring-red-100
+    ';
+
+    $errorTextClass = '
+        mt-1.5 text-xs font-medium
+        leading-relaxed text-red-600
+    ';
+@endphp
+
+<div id="dkjPage"
+     class="box-border w-full min-w-0 max-w-full space-y-5">
+
+    {{-- =========================================
+         PESAN BERHASIL
+    ========================================= --}}
+
+    @if (session('success'))
+        <div role="status"
+             class="flex items-center gap-3 rounded-lg
+                    border border-[#d3e3d6]
+                    border-l-4 border-l-[#4c7b58]
+                    bg-[#edf3ee] px-4 py-3.5
+                    text-sm font-medium text-[#304c3f]">
+
+            <svg aria-hidden="true"
+                 class="h-5 w-5 shrink-0 text-[#4c7b58]"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 3 3 5-6"/>
+            </svg>
+
+            {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- =========================================
+         PESAN ERROR
+    ========================================= --}}
+
+    @if (session('error'))
+        <div role="alert"
+             class="flex items-center gap-3 rounded-lg
+                    border border-red-200
+                    border-l-4 border-l-red-600
+                    bg-red-50 px-4 py-3.5
+                    text-sm font-medium text-red-700">
+
+            <svg aria-hidden="true"
+                 class="h-5 w-5 shrink-0"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round">
+
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 8v4M12 16h.01"/>
+            </svg>
+
+            {{ session('error') }}
+        </div>
+    @endif
+
+    {{-- =========================================
+         PESAN ERROR VALIDASI
+    ========================================= --}}
+
+    @if ($errors->any())
+        <div role="alert"
+             class="rounded-lg border border-red-200
+                    border-l-4 border-l-red-600
+                    bg-red-50 px-4 py-3.5">
+
+            <p class="text-sm font-semibold text-red-700">
+                Terjadi kesalahan
+            </p>
+
+            <ul class="mt-2 list-disc space-y-1 pl-5
+                       text-sm leading-relaxed text-red-700">
+
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+
+            </ul>
+        </div>
+    @endif
+
+    {{-- =========================================
+         INFORMASI PENGAJUAN
+    ========================================= --}}
+
+    <section class="{{ $sectionClass }}">
+
+        {{-- JUDUL BAGIAN --}}
+
+        <div class="{{ $sectionTitleClass }}">
+
+            <span aria-hidden="true"
+                  class="{{ $sectionLineClass }}">
+            </span>
+
+            <h2 class="text-base font-bold text-[#304c3f]">
+                Informasi Pengajuan
+            </h2>
+
+            <div class="flex flex-wrap items-center gap-2">
+
+                {{-- STATUS PENGAJUAN --}}
+
+                <span class="{{ $badgeClass }} {{ $warnaStatus }}">
+                    {{ $namaStatus }}
+                </span>
+
+                {{-- TOMBOL KEMBALI --}}
+
+                <a href="{{ route('hrd.kenaikan-jabatan.index') }}"
+                   class="{{ $buttonClass }} {{ $outlineButtonClass }}">
+                   
+                    Kembali
+                </a>
+
             </div>
-
-            {{-- TOMBOL KEMBALI --}}
-            <a
-                href="{{ route('hrd.kenaikan-jabatan.index') }}"
-                class="inline-flex box-border items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#C6D2C9] bg-[#F5F6EF] px-[18px] py-2.5 text-sm font-semibold text-[#214B38] no-underline transition-colors duration-200 hover:border-[#438452] hover:bg-[#438452] hover:text-white"
-            >
-                <span aria-hidden="true">&larr;</span>
-                Kembali
-            </a>
 
         </div>
 
-        {{-- ======================================
-             PESAN BERHASIL
-        ====================================== --}}
-        @if(session('success'))
+        <p class="mb-4 mt-4 text-sm leading-relaxed text-gray-500">
+            Informasi karyawan dan perubahan jabatan
+            berdasarkan pengajuan kenaikan jabatan.
+        </p>
 
-            <div
-                role="status"
-                class="mb-5 rounded-lg border border-[#D1DBD4] border-l-4 border-l-[#438452] bg-[#F5F6EF] px-4 py-[13px] text-[14.5px] font-medium text-[#214B38]"
-            >
-                {{ session('success') }}
-            </div>
+        {{-- =========================================
+             INFORMASI KARYAWAN DAN JABATAN
+        ========================================= --}}
 
-        @endif
+        <div class="grid min-w-0 grid-cols-1
+                    gap-4 xl:grid-cols-2">
 
-        {{-- ======================================
-             PESAN ERROR
-        ====================================== --}}
-        @if(session('error'))
+            {{-- =========================================
+                 INFORMASI KARYAWAN
+            ========================================= --}}
 
-            <div
-                role="alert"
-                class="mb-5 rounded-lg border border-[#FECACA] border-l-4 border-l-[#991B1B] bg-[#FEF2F2] px-4 py-[13px] text-[14.5px] font-medium text-[#991B1B]"
-            >
-                {{ session('error') }}
-            </div>
+            <div class="min-w-0 rounded-xl
+                        border border-[#e0e5df]
+                        bg-white p-4">
 
-        @endif
+                <div class="{{ $sectionTitleClass }}">
 
-        {{-- ======================================
-             DATA DETAIL PENGAJUAN
-        ====================================== --}}
-        <div class="grid grid-cols-1 min-[769px]:grid-cols-[220px_minmax(0,1fr)] min-[769px]:border-t min-[769px]:border-[#EDF0EE]">
-
-            {{-- STATUS --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                Status
-            </div>
-
-            <div class="border-b border-[#EDF0EE] pb-3 min-[769px]:py-[13px]">
-
-                @if($pengajuan->status === 'diajukan')
-
-                    <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-[#E8C94E] bg-[#FFF9DF] px-3 py-1 text-[12.5px] font-bold text-[#7A5B12]">
-                        Diajukan
+                    <span aria-hidden="true"
+                          class="{{ $sectionLineClass }}">
                     </span>
 
-                @elseif($pengajuan->status === 'diproses')
+                    <h3 class="text-sm font-bold text-[#304c3f]">
+                        Informasi Karyawan
+                    </h3>
 
-                    <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-blue-200 bg-blue-50 px-3 py-1 text-[12.5px] font-bold text-blue-700">
-                        Diproses
+                </div>
+
+                <dl class="mt-2 divide-y divide-[#e8ece8]">
+
+                    {{-- NAMA KARYAWAN --}}
+
+                    <div class="{{ $fieldRowClass }}">
+
+                        <dt class="{{ $fieldLabelClass }}">
+                            Nama Karyawan
+                        </dt>
+
+                        <dd class="{{ $fieldValueClass }}">
+                            {{ $karyawan?->nama ?? '-' }}
+                        </dd>
+
+                    </div>
+
+                    {{-- NIK --}}
+
+                    <div class="{{ $fieldRowClass }}">
+
+                        <dt class="{{ $fieldLabelClass }}">
+                            NIK
+                        </dt>
+
+                        <dd class="{{ $fieldValueClass }}">
+                            {{ $karyawan?->nik ?? '-' }}
+                        </dd>
+
+                    </div>
+
+                    {{-- DEPARTEMEN --}}
+
+                    <div class="{{ $fieldRowClass }}">
+
+                        <dt class="{{ $fieldLabelClass }}">
+                            Departemen
+                        </dt>
+
+                        <dd class="{{ $fieldValueClass }}">
+                            {{ $karyawan?->departemen?->nama_departemen ?? '-' }}
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+            </div>
+
+            {{-- =========================================
+                 INFORMASI PERUBAHAN JABATAN
+            ========================================= --}}
+
+            <div class="min-w-0 rounded-xl
+                        border border-[#e0e5df]
+                        bg-white p-4">
+
+                <div class="{{ $sectionTitleClass }}">
+
+                    <span aria-hidden="true"
+                          class="{{ $sectionLineClass }}">
                     </span>
 
-                @elseif($pengajuan->status === 'disetujui')
+                    <h3 class="text-sm font-bold text-[#304c3f]">
+                        Informasi Jabatan
+                    </h3>
 
-                    <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-[#438452] bg-[#438452] px-3 py-1 text-[12.5px] font-bold text-white">
-                        Disetujui
-                    </span>
+                </div>
 
-                @elseif($pengajuan->status === 'ditolak')
+                <dl class="mt-2 divide-y divide-[#e8ece8]">
 
-                    <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-red-200 bg-red-50 px-3 py-1 text-[12.5px] font-bold text-red-800">
-                        Ditolak
-                    </span>
+                    {{-- JABATAN ASAL --}}
 
-                @else
+                    <div class="{{ $fieldRowClass }}">
 
-                    <span class="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-[12.5px] font-bold text-gray-700">
-                        {{ ucfirst($pengajuan->status) }}
-                    </span>
+                        <dt class="{{ $fieldLabelClass }}">
+                            Jabatan Asal
+                        </dt>
 
-                @endif
+                        <dd class="min-w-0">
 
-            </div>
+                            <p class="{{ $fieldValueClass }}">
+                                {{ $jabatanAsal?->nama_jabatan ?? '-' }}
+                            </p>
 
-            {{-- KARYAWAN --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                Karyawan
-            </div>
+                            <p class="mt-1 text-xs text-gray-500">
+                                {{ $formatUrutan($jabatanAsal) }}
+                            </p>
 
-            <div class="break-words border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#111827] min-[769px]:py-[13px]">
-                {{ $pengajuan->karyawan->nama }}
-            </div>
+                        </dd>
 
-            {{-- NIK --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                NIK
-            </div>
+                    </div>
 
-            <div class="break-words border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#111827] min-[769px]:py-[13px]">
-                {{ $pengajuan->karyawan->nik }}
-            </div>
+                    {{-- JABATAN TUJUAN --}}
 
-            {{-- DEPARTEMEN --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                Departemen
-            </div>
+                    <div class="{{ $fieldRowClass }}">
 
-            <div class="break-words border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#111827] min-[769px]:py-[13px]">
-                {{ $pengajuan->karyawan->departemen->nama_departemen }}
-            </div>
+                        <dt class="{{ $fieldLabelClass }}">
+                            Jabatan Tujuan
+                        </dt>
 
-            {{-- JABATAN SAAT INI --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                Jabatan Saat Ini
-            </div>
+                        <dd class="min-w-0">
 
-            <div class="break-words border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#111827] min-[769px]:py-[13px]">
+                            <p class="text-sm font-semibold
+                                      leading-relaxed text-[#304c3f]
+                                      [overflow-wrap:anywhere]">
 
-                {{ $pengajuan->jabatanAsal->nama_jabatan }}
+                                {{ $jabatanTujuan?->nama_jabatan ?? '-' }}
 
-                @if($pengajuan->jabatanAsal->tipe_jabatan === 'struktural')
+                            </p>
 
-                    (Urutan {{ $pengajuan->jabatanAsal->urutan_struktural }})
+                            <span class="{{ $badgeClass }}
+                                         mt-1.5 border-[#d3e3d6]
+                                         bg-[#edf3ee] text-[#4c7b58]">
 
-                @else
+                                {{ $formatUrutan($jabatanTujuan) }}
 
-                    (Operasional)
+                            </span>
 
-                @endif
+                        </dd>
+
+                    </div>
+
+                </dl>
 
             </div>
 
-            {{-- JABATAN TUJUAN --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                Jabatan Tujuan
-            </div>
+        </div>
 
-            <div class="break-words border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#111827] min-[769px]:py-[13px]">
+    </section>
 
-                {{ $pengajuan->jabatanTujuan->nama_jabatan }}
-                (Urutan {{ $pengajuan->jabatanTujuan->urutan_struktural }})
+    {{-- =========================================
+         HASIL ASSESSMENT
+    ========================================= --}}
 
-            </div>
+    <section class="{{ $sectionClass }}">
+
+        <div class="{{ $sectionTitleClass }}">
+
+            <span aria-hidden="true"
+                  class="{{ $sectionLineClass }}">
+            </span>
+
+            <h2 class="text-base font-bold text-[#304c3f]">
+                Hasil Assessment
+            </h2>
+
+            {{-- STATUS ASSESSMENT --}}
+
+            @if ($hasilAssessment?->status === 'lulus')
+
+                <span class="{{ $badgeClass }}
+                             border-[#d3e3d6]
+                             bg-[#edf3ee] text-[#4c7b58]">
+
+                    <svg aria-hidden="true"
+                         class="mr-1.5 h-3.5 w-3.5"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <path d="m5 12 4 4L19 6"/>
+                    </svg>
+
+                    Lulus
+                </span>
+
+            @elseif ($hasilAssessment?->status === 'tidak_lulus')
+
+                <span class="{{ $badgeClass }}
+                             border-red-200
+                             bg-red-50 text-red-700">
+
+                    Tidak Lulus
+
+                </span>
+
+            @else
+
+                <span class="{{ $badgeClass }}
+                             border-gray-200
+                             bg-gray-100 text-gray-600">
+
+                    {{ ucfirst(str_replace(
+                        '_',
+                        ' ',
+                        $hasilAssessment?->status ?? ''
+                    )) ?: '-' }}
+
+                </span>
+
+            @endif
+
+        </div>
+
+        <p class="mb-4 mt-4 text-sm leading-relaxed text-gray-500">
+            Hasil ujian yang digunakan sebagai dasar
+            pengajuan kenaikan jabatan karyawan.
+        </p>
+
+        {{-- =========================================
+             RINGKASAN NILAI ASSESSMENT
+        ========================================= --}}
+
+        <div class="grid min-w-0 grid-cols-1
+                    gap-3 sm:grid-cols-3">
 
             {{-- NILAI ASSESSMENT --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                Nilai Assessment
-            </div>
 
-            <div class="border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#214B38] min-[769px]:py-[13px]">
+            <div class="rounded-xl border p-4
+                        {{ $isLulus
+                            ? 'border-[#d3e3d6] bg-[#edf3ee]'
+                            : ($hasilAssessment?->status === 'tidak_lulus'
+                                ? 'border-red-200 bg-red-50'
+                                : 'border-[#e0e5df] bg-white') }}">
 
-                <strong class="font-bold">
-                    {{ number_format($pengajuan->hasilAssessment->nilai_akhir, 2) }}
-                </strong>
+                <p class="text-xs font-medium text-gray-500">
+                    Nilai Assessment
+                </p>
+
+                <p class="mt-2 text-3xl font-bold tabular-nums
+                          {{ $isLulus
+                              ? 'text-[#4c7b58]'
+                              : ($hasilAssessment?->status === 'tidak_lulus'
+                                  ? 'text-red-700'
+                                  : 'text-gray-600') }}">
+
+                    {{ $formatNilai($hasilAssessment?->nilai_akhir) }}
+
+                </p>
 
             </div>
 
             {{-- STANDAR NILAI --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                Standar Nilai
-            </div>
 
-            <div class="border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#111827] min-[769px]:py-[13px]">
+            <div class="rounded-xl border
+                        border-[#e0e5df] bg-white p-4">
 
-                {{ number_format($pengajuan->hasilAssessment->standar_nilai, 2) }}
+                <p class="text-xs font-medium text-gray-500">
+                    Standar Nilai
+                </p>
 
-            </div>
+                <p class="mt-2 text-3xl font-bold
+                          tabular-nums text-[#304c3f]">
 
-            {{-- STATUS ASSESSMENT --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                Status Assessment
-            </div>
+                    {{ $formatNilai($hasilAssessment?->standar_nilai) }}
 
-            <div class="border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#111827] min-[769px]:py-[13px]">
-
-                {{ ucfirst(
-                    str_replace(
-                        '_',
-                        ' ',
-                        $pengajuan->hasilAssessment->status
-                    )
-                ) }}
+                </p>
 
             </div>
 
             {{-- TANGGAL UJIAN --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                Tanggal Ujian
+
+            <div class="rounded-xl border
+                        border-[#e0e5df] bg-white p-4">
+
+                <p class="text-xs font-medium text-gray-500">
+                    Tanggal Ujian
+                </p>
+
+                <p class="mt-2 text-base font-bold
+                          tabular-nums text-[#304c3f]">
+
+                    {{ $formatTanggal($hasilAssessment?->tanggal_ujian) }}
+
+                </p>
+
+                @if ($hasilAssessment?->tanggal_ujian)
+
+                    <p class="mt-1 text-xs text-gray-500">
+
+                        {{ $formatTanggal(
+                            $hasilAssessment->tanggal_ujian,
+                            'H:i'
+                        ) }}
+
+                    </p>
+
+                @endif
+
             </div>
 
-            <div class="border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#111827] min-[769px]:py-[13px]">
+        </div>
 
-                {{ \Carbon\Carbon::parse(
-                    $pengajuan->hasilAssessment->tanggal_ujian
-                )->format('d-m-Y H:i') }}
+    </section>
+
+    {{-- =========================================
+         DETAIL PENGAJUAN DAN KEPUTUSAN
+    ========================================= --}}
+
+    <section class="{{ $sectionClass }}">
+
+        <div class="{{ $sectionTitleClass }}">
+
+            <span aria-hidden="true"
+                  class="{{ $sectionLineClass }}">
+            </span>
+
+            <h2 class="text-base font-bold text-[#304c3f]">
+                Detail Pengajuan dan Keputusan
+            </h2>
+
+        </div>
+
+        <p class="mb-3 mt-4 text-sm leading-relaxed text-gray-500">
+            Informasi waktu pengajuan, keputusan,
+            dan catatan terkait kenaikan jabatan.
+        </p>
+
+        <dl class="divide-y divide-[#e8ece8]">
+
+            {{-- STATUS --}}
+
+            <div class="{{ $fieldRowClass }} !items-center">
+
+                <dt class="{{ $fieldLabelClass }}">
+                    Status Pengajuan
+                </dt>
+
+                <dd>
+
+                    <span class="{{ $badgeClass }} {{ $warnaStatus }}">
+                        {{ $namaStatus }}
+                    </span>
+
+                </dd>
 
             </div>
 
             {{-- TANGGAL PENGAJUAN --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                Tanggal Pengajuan
-            </div>
 
-            <div class="border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#111827] min-[769px]:py-[13px]">
+            <div class="{{ $fieldRowClass }}">
 
-                {{ \Carbon\Carbon::parse(
-                    $pengajuan->tanggal_pengajuan
-                )->format('d-m-Y') }}
+                <dt class="{{ $fieldLabelClass }}">
+                    Tanggal Pengajuan
+                </dt>
+
+                <dd class="{{ $fieldValueClass }} tabular-nums">
+
+                    {{ $formatTanggal($pengajuan->tanggal_pengajuan) }}
+
+                </dd>
 
             </div>
 
             {{-- TANGGAL KEPUTUSAN --}}
-            @if($pengajuan->tanggal_keputusan)
 
-                <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                    Tanggal Keputusan
-                </div>
+            @if ($pengajuan->tanggal_keputusan)
 
-                <div class="border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#111827] min-[769px]:py-[13px]">
+                <div class="{{ $fieldRowClass }}">
 
-                    {{ \Carbon\Carbon::parse(
-                        $pengajuan->tanggal_keputusan
-                    )->format('d-m-Y') }}
+                    <dt class="{{ $fieldLabelClass }}">
+                        Tanggal Keputusan
+                    </dt>
+
+                    <dd class="{{ $fieldValueClass }} tabular-nums">
+
+                        {{ $formatTanggal($pengajuan->tanggal_keputusan) }}
+
+                    </dd>
 
                 </div>
 
             @endif
 
             {{-- CATATAN --}}
-            <div class="pb-1 pt-3 text-sm font-bold text-[#4B5563] min-[769px]:border-b min-[769px]:border-[#EDF0EE] min-[769px]:py-[13px] min-[769px]:pr-4">
-                Catatan
+
+            <div class="{{ $fieldRowClass }}">
+
+                <dt class="{{ $fieldLabelClass }}">
+                    Catatan
+                </dt>
+
+                <dd class="min-w-0">
+
+                    @if (filled($pengajuan->catatan))
+
+                        <p class="m-0 whitespace-pre-line
+                                  text-sm leading-7 text-gray-700
+                                  text-left sm:text-justify
+                                  [overflow-wrap:anywhere]">{{ trim($pengajuan->catatan) }}</p>
+
+                    @else
+
+                        <p class="text-sm italic text-gray-400">
+                            Tidak ada catatan.
+                        </p>
+
+                    @endif
+
+                </dd>
+
             </div>
 
-            <div class="break-words border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-[#111827] min-[769px]:py-[13px]">
-                {{ $pengajuan->catatan ?: '-' }}
+        </dl>
+
+        {{-- =========================================
+             INFORMASI KEPUTUSAN
+        ========================================= --}}
+
+        @if ($status === 'disetujui')
+
+            <div class="mt-4 flex items-start gap-3
+                        rounded-lg border border-[#d3e3d6]
+                        bg-[#edf3ee] px-4 py-3.5">
+
+                <svg aria-hidden="true"
+                     class="mt-0.5 h-5 w-5 shrink-0 text-[#4c7b58]"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m8 12 3 3 5-6"/>
+                </svg>
+
+                <div class="min-w-0">
+
+                    <p class="text-sm font-semibold text-[#304c3f]">
+                        Pengajuan Disetujui
+                    </p>
+
+                    <p class="mt-1 text-xs leading-relaxed text-gray-600">
+
+                        Pengajuan kenaikan jabatan dari
+
+                        <strong class="font-semibold">
+                            {{ $jabatanAsal?->nama_jabatan ?? '-' }}
+                        </strong>
+
+                        menuju
+
+                        <strong class="font-semibold">
+                            {{ $jabatanTujuan?->nama_jabatan ?? '-' }}
+                        </strong>
+
+                        telah disetujui.
+
+                    </p>
+
+                </div>
+
             </div>
 
-        </div>
+        @elseif ($status === 'ditolak')
 
-        {{-- ======================================
-             TOMBOL PROSES DAN PERSETUJUAN
-        ====================================== --}}
-        @if(in_array($pengajuan->status, ['diajukan', 'diproses']))
+            <div class="mt-4 flex items-start gap-3
+                        rounded-lg border border-red-200
+                        bg-red-50 px-4 py-3.5">
 
-            <div class="mt-7 flex flex-wrap items-center gap-3 border-t border-[#E5E7EB] pt-[22px]">
+                <svg aria-hidden="true"
+                     class="mt-0.5 h-5 w-5 shrink-0 text-red-600"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round">
 
-                {{-- PROSES PENGAJUAN --}}
-                @if($pengajuan->status === 'diajukan')
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m9 9 6 6m0-6-6 6"/>
+                </svg>
 
-                    <form
-                        method="POST"
-                        action="{{ route('hrd.kenaikan-jabatan.process', $pengajuan) }}"
-                    >
-                        @csrf
+                <div class="min-w-0">
 
-                        <button
-                            type="submit"
-                            class="inline-flex box-border cursor-pointer items-center justify-center rounded-lg border border-[#E8C94E] bg-[#E8C94E] px-6 py-3 text-[14.5px] font-bold text-[#214B38] transition-colors duration-200 hover:border-[#D4B83B] hover:bg-[#D4B83B]"
-                        >
-                            Proses Pengajuan
-                        </button>
+                    <p class="text-sm font-semibold text-red-700">
+                        Pengajuan Ditolak
+                    </p>
 
-                    </form>
+                    <p class="mt-1 text-xs leading-relaxed text-red-600">
+                        Pengajuan kenaikan jabatan ini tidak disetujui.
+                        Lihat catatan pengajuan untuk informasi terkait.
+                    </p>
 
-                @endif
-
-                {{-- SETUJUI PENGAJUAN --}}
-                <form
-                    method="POST"
-                    action="{{ route('hrd.kenaikan-jabatan.approve', $pengajuan) }}"
-                    onsubmit="return confirm('Yakin ingin menyetujui kenaikan jabatan ini?')"
-                >
-                    @csrf
-
-                    <button
-                        type="submit"
-                        class="inline-flex box-border cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#438452] bg-[#438452] px-6 py-3 text-[14.5px] font-bold text-white transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42]"
-                    >
-                        <span aria-hidden="true">&#10003;</span>
-                        Setujui
-                    </button>
-
-                </form>
+                </div>
 
             </div>
 
         @endif
 
-    </div>
+        {{-- =========================================
+             TOMBOL PROSES DAN PERSETUJUAN
+        ========================================= --}}
 
-    {{-- ======================================
-         FORM TOLAK PENGAJUAN
-    ====================================== --}}
-    @if(in_array($pengajuan->status, ['diajukan', 'diproses']))
+        @if ($bisaDiproses)
 
-        <div class="mb-5 box-border w-full rounded-[10px] border border-[#D8E0DA] bg-white p-5 min-[769px]:px-9 min-[769px]:py-7">
+            <div class="mt-5 border-t border-[#e8ece8] pt-5">
 
-            {{-- HEADER PENOLAKAN --}}
-            <div class="mb-5 border-b border-[#E5E7EB] pb-4">
+                <div class="mb-4 flex items-start gap-2.5
+                            rounded-lg border border-[#ead79c]
+                            bg-[#fdf9eb] px-4 py-3">
 
-                <h2 class="mb-1 text-lg font-bold leading-[1.3] text-[#214B38]">
-                    Tolak Pengajuan
-                </h2>
+                    <svg aria-hidden="true"
+                         class="mt-0.5 h-4 w-4 shrink-0 text-[#a18124]"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round">
 
-                <p class="text-sm leading-[1.45] text-[#4B5563]">
-                    Berikan alasan penolakan sebelum menolak pengajuan kenaikan jabatan.
-                </p>
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 8v4M12 16h.01"/>
+                    </svg>
 
-            </div>
-
-            <form
-                method="POST"
-                action="{{ route('hrd.kenaikan-jabatan.reject', $pengajuan) }}"
-            >
-                @csrf
-
-                {{-- ALASAN PENOLAKAN --}}
-                <div class="mb-[22px]">
-
-                    <label
-                        for="catatan_penolakan"
-                        class="mb-2 block text-[14.5px] font-bold text-[#111827]"
-                    >
-                        Masukkan alasan penolakan:
-
-                        <span class="text-red-700">*</span>
-                    </label>
-
-                    <textarea
-                        id="catatan_penolakan"
-                        name="catatan"
-                        required
-                        rows="4"
-                        placeholder="Contoh: Belum memenuhi kebutuhan jabatan."
-                        class="box-border min-h-[110px] w-full resize-y rounded-lg border-[1.5px] border-[#CBD5E1] bg-white px-[15px] py-3 text-[15px] leading-[1.45] text-[#111827] outline-none transition-colors duration-200 placeholder:text-[#9CA3AF] focus:border-[#438452] focus:ring-0"
-                    ></textarea>
-
-                    @error('catatan')
-
-                        <span class="mt-[7px] block text-[13px] font-semibold text-[#991B1B]">
-                            {{ $message }}
-                        </span>
-
-                    @enderror
+                    <p class="text-xs leading-relaxed text-gray-600">
+                        Pastikan informasi karyawan, hasil assessment,
+                        dan jabatan tujuan sudah sesuai sebelum
+                        menyetujui pengajuan.
+                    </p>
 
                 </div>
 
-                {{-- TOMBOL TOLAK --}}
-                <div class="flex flex-wrap items-center gap-3 border-t border-[#E5E7EB] pt-[22px]">
+                <div class="flex flex-wrap items-center
+                            justify-end gap-2.5">
 
-                    <button
-                        type="submit"
-                        onclick="return confirm('Yakin ingin menolak pengajuan ini?')"
-                        class="inline-flex box-border cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#991B1B] bg-[#991B1B] px-6 py-3 text-[14.5px] font-bold text-white transition-colors duration-200 hover:border-[#7F1D1D] hover:bg-[#7F1D1D]"
-                    >
-                        <span aria-hidden="true">&times;</span>
+                    {{-- PROSES PENGAJUAN --}}
+
+                    @if ($status === 'diajukan')
+
+                        <form method="POST"
+                              action="{{ route(
+                                  'hrd.kenaikan-jabatan.process',
+                                  $pengajuan
+                              ) }}">
+
+                            @csrf
+
+                            <button type="submit"
+                                    class="{{ $buttonClass }}
+                                           {{ $yellowButtonClass }}
+                                           min-w-[150px]">
+
+                                <svg aria-hidden="true"
+                                     class="h-4 w-4 shrink-0"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="M12 7v5l3 2"/>
+                                </svg>
+
+                                Proses Pengajuan
+
+                            </button>
+
+                        </form>
+
+                    @endif
+
+                    {{-- SETUJUI PENGAJUAN --}}
+
+                    <form method="POST"
+                          action="{{ route(
+                              'hrd.kenaikan-jabatan.approve',
+                              $pengajuan
+                          ) }}"
+                          onsubmit="return confirm(
+                              'Yakin ingin menyetujui kenaikan jabatan ini?'
+                          )">
+
+                        @csrf
+
+                        <button type="submit"
+                                class="{{ $buttonClass }}
+                                       {{ $greenButtonClass }}
+                                       min-w-[150px]">
+
+                            <svg aria-hidden="true"
+                                 class="h-4 w-4 shrink-0"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+
+                                <path d="m5 12 4 4L19 6"/>
+                            </svg>
+
+                            Setujui Pengajuan
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        @endif
+
+    </section>
+
+    {{-- =========================================
+         FORM TOLAK PENGAJUAN
+    ========================================= --}}
+
+    @if ($bisaDiproses)
+
+        <section class="{{ $sectionClass }}">
+
+            {{-- JUDUL BAGIAN --}}
+
+            <div class="{{ $sectionTitleClass }}">
+
+                <span aria-hidden="true"
+                      class="{{ $sectionLineClass }}">
+                </span>
+
+                <h2 class="text-base font-bold text-[#304c3f]">
+                    Tolak Pengajuan
+                </h2>
+
+            </div>
+
+            <p class="mb-5 mt-4 text-sm leading-relaxed text-gray-500">
+                Berikan alasan penolakan sebelum menolak
+                pengajuan kenaikan jabatan karyawan.
+            </p>
+
+            {{-- FORM PENOLAKAN --}}
+
+            <form method="POST"
+                  action="{{ route(
+                      'hrd.kenaikan-jabatan.reject',
+                      $pengajuan
+                  ) }}"
+                  onsubmit="return confirm(
+                      'Yakin ingin menolak pengajuan ini?'
+                  )">
+
+                @csrf
+
+                {{-- ALASAN PENOLAKAN --}}
+
+                <div class="min-w-0">
+
+                    <label for="catatan_penolakan"
+                           class="mb-2 block text-sm
+                                  font-semibold text-gray-700">
+
+                        Alasan Penolakan
+
+                        <span class="text-red-600">*</span>
+
+                    </label>
+
+                    <textarea id="catatan_penolakan"
+                              name="catatan"
+                              required
+                              rows="4"
+                              placeholder="Masukkan alasan penolakan pengajuan..."
+
+                              @error('catatan')
+                                  aria-invalid="true"
+                                  aria-describedby="errorCatatanPenolakan"
+                              @enderror
+
+                              class="{{ $textareaClass }}
+                                     {{ $errors->has('catatan')
+                                         ? $errorInputClass : '' }}">{{ old('catatan') }}</textarea>
+
+                    @error('catatan')
+
+                        <p id="errorCatatanPenolakan"
+                           class="{{ $errorTextClass }}">
+
+                            {{ $message }}
+
+                        </p>
+
+                    @enderror
+
+                    <small class="mt-1.5 block text-xs
+                                  leading-relaxed text-gray-500">
+
+                        Tuliskan alasan penolakan secara jelas
+                        sebagai catatan keputusan pengajuan.
+
+                    </small>
+
+                </div>
+
+                {{-- TOMBOL TOLAK PENGAJUAN --}}
+
+                <div class="mt-5 flex flex-wrap
+                            items-center justify-end
+                            gap-2.5 border-t
+                            border-[#e8ece8] pt-5">
+
+                    <button type="submit"
+                            class="{{ $buttonClass }}
+                                   {{ $redButtonClass }}
+                                   min-w-[150px]">
+
+                        <svg aria-hidden="true"
+                             class="h-4 w-4 shrink-0"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round">
+
+                            <path d="m6 6 12 12M18 6 6 18"/>
+                        </svg>
+
                         Tolak Pengajuan
+
                     </button>
 
                 </div>
 
             </form>
 
-        </div>
+        </section>
 
     @endif
 

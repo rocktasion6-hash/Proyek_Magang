@@ -23,40 +23,58 @@ $isLulus = $hasilAssessment->status === 'lulus';
 
 /*
 |--------------------------------------------------------------------------
-| INFORMASI JABATAN PENINGKATAN SKILL
+| INFORMASI JABATAN BERDASARKAN RIWAYAT ASSESSMENT
 |--------------------------------------------------------------------------
 */
 
-$jabatanTarget = $assessment->jabatan;
+$jabatanAwal = '-';
+$jabatanTujuan = $assessment->jabatan?->nama_jabatan ?? '-';
 
-$jabatanAwal = $karyawan->jabatan?->nama_jabatan ?? '-';
-$jabatanTujuan = $jabatanTarget?->nama_jabatan ?? '-';
+// Prioritas: pengajuan yang disetujui untuk hasil assessment ini.
+// Jabatan asal disimpan sebelum jabatan aktif karyawan diperbarui.
+$pengajuanJabatan = $hasilAssessment
+    ->pengajuanPengembangans()
+    ->with(['jabatanAsal', 'jabatanTujuan'])
+    ->where('karyawan_id', $karyawan->id)
+    ->whereIn('jenis_pengajuan', [
+        'pemindahan_jabatan',
+        'peningkatan_skill',
+        'kenaikan_jabatan',
+    ])
+    ->where('status', 'disetujui')
+    ->orderBy('id')
+    ->first();
 
-$levelTujuan = (int) ($jabatanTarget?->level_jabatan ?? 0);
+if ($pengajuanJabatan) {
+    $jabatanAwal = $pengajuanJabatan->jabatanAsal?->nama_jabatan ?? '-';
+    $jabatanTujuan = $pengajuanJabatan->jabatanTujuan?->nama_jabatan
+        ?? $jabatanTujuan;
+} else {
+    // Assessment tidak lulus atau belum disetujui:
+    // cari jabatan yang ditempati pada saat ujian dimulai.
+    $waktuUjian = $peserta->waktu_mulai
+        ?? $hasilAssessment->waktu_mulai
+        ?? $hasilAssessment->tanggal_ujian;
 
-// Mengambil nama dasar jabatan.
-$namaDasar = trim(preg_replace(
-    '/\s*(?:[-–—]\s*)?(?:\(\s*)?\b(?:level|lev\.?)\s*\d+\s*\)?\s*$/iu',
-    '',
-    $jabatanTujuan
-));
+    if ($waktuUjian) {
+        $waktuUjian = \Carbon\Carbon::parse($waktuUjian);
+        $tanggalUjian = $waktuUjian->toDateString();
 
-// Menentukan jenjang peningkatan skill.
-if (
-    $assessment->getRawOriginal('kategori') === 'peningkatan_skill' &&
-    $jabatanTarget?->tipe_jabatan === 'operasional' &&
-    $levelTujuan >= 1 &&
-    $levelTujuan <= 5
-) {
-    $jabatanAwal = match ($levelTujuan) {
-        1 => 'Crew',
-        2 => $namaDasar,
-        3, 4, 5 => $namaDasar . ' Lev ' . ($levelTujuan - 1),
-    };
+        $riwayatJabatan = $karyawan->riwayatJabatans()
+            ->with('jabatan')
+            ->whereDate('tanggal_mulai', '<=', $tanggalUjian)
+            ->where('created_at', '<=', $waktuUjian)
+            ->where(function ($query) use ($tanggalUjian) {
+                $query->whereNull('tanggal_selesai')
+                    ->orWhereDate('tanggal_selesai', '>=', $tanggalUjian);
+            })
+            ->orderByDesc('tanggal_mulai')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->first();
 
-    $jabatanTujuan = $levelTujuan === 1
-        ? $namaDasar
-        : $namaDasar . ' Lev ' . $levelTujuan;
+        $jabatanAwal = $riwayatJabatan?->jabatan?->nama_jabatan ?? '-';
+    }
 }
 
 $kategoriLabels = [

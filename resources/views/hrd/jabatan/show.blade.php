@@ -1,461 +1,913 @@
-
 @extends('layouts.hrd')
 
 @section('title', 'Detail Jabatan')
 @section('page_title', 'Detail Jabatan')
+@section('page_description', 'Informasi jabatan, standar nilai, daftar karyawan, dan assessment terkait.')
 
 @section('content')
 
-<div id="djJabatanPage" class="m-0 box-border w-full max-w-none">
+@php
 
-    {{-- =====================================================
+    /*
+    |--------------------------------------------------------------------------
+    | DATA JABATAN
+    |--------------------------------------------------------------------------
+    */
+
+    $isStruktural = $jabatan->tipe_jabatan === 'struktural';
+
+    $isCrew = mb_strtolower(trim($jabatan->nama_jabatan)) === 'crew';
+
+    $karyawans = $jabatan->karyawans;
+
+    $assessments = $jabatan->assessments;
+
+    $totalKaryawan = $karyawans->count();
+
+    $totalAssessment = $assessments->count();
+
+    $labelUrutan = [
+        1 => 'Wakil Foreman',
+        2 => 'Foreman',
+        3 => 'Wakil Supervisor',
+        4 => 'Supervisor',
+        5 => 'Wakil General Manager',
+        6 => 'Manager',
+    ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | CLASS TAILWIND
+    |--------------------------------------------------------------------------
+    */
+
+    $sectionClass = '
+        box-border w-full min-w-0 max-w-full
+        rounded-xl border border-[#e0e5df]
+        bg-white p-4 sm:p-5
+    ';
+
+    $sectionTitleClass = '
+        relative flex min-h-[46px]
+        flex-wrap items-center justify-between
+        gap-3 rounded-lg bg-[#f4f6f3]
+        py-3 pl-5 pr-4
+    ';
+
+    $sectionLineClass = '
+        absolute bottom-2 top-2 left-0
+        w-[5px] rounded-full bg-[#4c7b58]
+    ';
+
+    $buttonClass = '
+        inline-flex h-10 shrink-0
+        cursor-pointer items-center justify-center
+        gap-2 whitespace-nowrap rounded-lg
+        border px-4 text-sm font-semibold
+        no-underline transition-colors duration-200
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+    ';
+
+    $outlineButtonClass = '
+        border-[#dce3dc] bg-white
+        text-[#304c3f]
+        hover:border-[#4c7b58]
+        hover:bg-[#f4f6f3]
+        focus-visible:outline-[#4c7b58]
+    ';
+
+    $yellowButtonClass = '
+        border-[#e3b535] bg-[#e3b535]
+        text-[#304c3f]
+        hover:border-[#d2a52d]
+        hover:bg-[#d2a52d]
+        focus-visible:outline-[#e3b535]
+    ';
+
+    $inputClass = '
+        box-border block h-10 w-full min-w-0
+        rounded-lg border border-[#dce3dc]
+        bg-white px-3 text-sm text-gray-800
+        outline-none placeholder:text-gray-400
+        transition-colors duration-200
+        focus:border-[#4c7b58]
+        focus:ring-2 focus:ring-[#4c7b58]/15
+    ';
+
+    $fieldRowClass = '
+        grid min-w-0 grid-cols-1
+        items-start gap-2 py-4
+        sm:grid-cols-[200px_minmax(0,1fr)]
+        sm:gap-5
+    ';
+
+    $fieldLabelClass = '
+        text-sm font-medium text-gray-500
+    ';
+
+    $fieldValueClass = '
+        min-w-0 text-sm font-semibold
+        leading-relaxed text-gray-800
+        [overflow-wrap:anywhere]
+    ';
+
+    $tableHeaderClass = '
+        px-4 py-3.5 text-xs
+        font-bold text-[#304c3f]
+        align-middle whitespace-nowrap
+    ';
+
+    $tableBodyClass = '
+        px-4 py-4 text-sm
+        leading-relaxed align-middle
+        text-gray-700
+    ';
+
+    $tableWrapperClass = '
+        w-full min-w-0 overflow-x-auto
+        rounded-lg border border-[#e0e5df]
+        [scrollbar-width:thin]
+        [scrollbar-color:#c4d0c7_#f4f6f3]
+    ';
+
+    $greenBadgeClass = '
+        inline-flex items-center justify-center
+        whitespace-nowrap rounded-md
+        border border-[#d3e3d6]
+        bg-[#edf3ee] px-3 py-1.5
+        text-xs font-semibold text-[#4c7b58]
+    ';
+
+    $yellowBadgeClass = '
+        inline-flex items-center justify-center
+        whitespace-nowrap rounded-md
+        border border-[#ead79c]
+        bg-[#fdf6df] px-3 py-1.5
+        text-xs font-semibold text-[#806719]
+    ';
+
+    $countClass = '
+        rounded-md bg-[#e8eee9]
+        px-3 py-1.5 text-xs
+        font-semibold tabular-nums
+        text-[#304c3f]
+    ';
+
+@endphp
+
+<div id="djJabatanPage"
+     class="box-border w-full min-w-0
+            max-w-full space-y-5">
+
+    {{-- =========================================
+         PESAN BERHASIL
+    ========================================= --}}
+
+    @if (session('success'))
+
+        <div role="status"
+             class="flex items-center gap-3
+                    rounded-lg border
+                    border-[#d3e3d6]
+                    border-l-4 border-l-[#4c7b58]
+                    bg-[#edf3ee] px-4 py-3.5
+                    text-sm font-medium
+                    text-[#304c3f]">
+
+            <svg
+                aria-hidden="true"
+                class="h-5 w-5 shrink-0 text-[#4c7b58]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 3 3 5-6"/>
+
+            </svg>
+
+            {{ session('success') }}
+
+        </div>
+
+    @endif
+
+    {{-- =========================================
          INFORMASI JABATAN
-    ===================================================== --}}
-    <div class="mb-5 box-border w-full max-w-none rounded-[10px] border border-[#D8E0DA] bg-white p-5 md:px-9 md:py-7">
+    ========================================= --}}
 
-        {{-- HEADER --}}
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
+    <section class="{{ $sectionClass }}">
 
-            <div>
-                <h1 class="mb-1 text-2xl font-bold leading-tight text-[#2C4A3E]">
-                    Detail Jabatan
-                </h1>
+        {{-- JUDUL BAGIAN DAN TOMBOL AKSI --}}
 
-                <p class="text-sm leading-[1.45] text-gray-600">
-                    Informasi lengkap tipe, hierarki, standar nilai, dan kebutuhan jabatan.
-                </p>
-            </div>
+        <div class="{{ $sectionTitleClass }}">
 
-            <div class="flex flex-wrap items-center gap-2.5">
+            <span
+                aria-hidden="true"
+                class="{{ $sectionLineClass }}">
+            </span>
 
-                {{-- KEMBALI --}}
+            <h2 class="text-base font-bold
+                       text-[#304c3f]">
+
+                Informasi Jabatan
+
+            </h2>
+
+            <div class="flex flex-wrap
+                        items-center gap-2">
+
+                {{-- TOMBOL KEMBALI --}}
+
                 <a
                     href="{{ route('hrd.jabatan.index') }}"
-                    class="inline-flex box-border items-center justify-center whitespace-nowrap rounded-lg border border-[#C6D2C9] bg-[#F4F6F4] px-[18px] py-2.5 text-sm font-semibold leading-[1.2] text-[#2C4A3E] no-underline hover:border-[#4A7C59] hover:bg-[#4A7C59] hover:text-[#FDFDFC] active:border-[#4A7C59] active:bg-[#4A7C59] active:text-[#FDFDFC]"
-                >
+
+                    class="{{ $buttonClass }}
+                           {{ $outlineButtonClass }}
+                           min-w-[100px]">
+
                     Kembali
+
                 </a>
 
-                {{-- EDIT --}}
+                {{-- TOMBOL EDIT --}}
+
                 <a
                     href="{{ route('hrd.jabatan.edit', $jabatan) }}"
-                    class="inline-flex box-border items-center justify-center whitespace-nowrap rounded-lg border border-[#E3B535] bg-[#E3B535] px-[18px] py-2.5 text-sm font-bold leading-[1.2] text-gray-900 no-underline hover:border-[#CCA024] hover:bg-[#CCA024] hover:text-gray-900 active:border-[#CCA024] active:bg-[#CCA024] active:text-gray-900"
-                >
+
+                    class="{{ $buttonClass }}
+                           {{ $yellowButtonClass }}
+                           min-w-[100px]">
+
                     Edit
+
                 </a>
 
             </div>
 
         </div>
 
-        {{-- INFORMASI JABATAN --}}
-        <div class="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] md:border-t md:border-[#EDF0EE]">
+        {{-- DESKRIPSI BAGIAN --}}
 
-            {{-- NAMA JABATAN --}}
-            <div class="pt-3 pb-1 text-sm font-bold text-gray-600 md:border-b md:border-[#EDF0EE] md:py-[13px] md:pr-4">
-                Nama Jabatan
+        <p class="mb-4 mt-4 text-sm
+                  leading-relaxed text-gray-500">
+
+            Informasi lengkap mengenai tipe jabatan,
+            hierarki, standar nilai assessment,
+            dan jumlah karyawan.
+
+        </p>
+
+        {{-- =========================================
+             DATA INFORMASI JABATAN
+        ========================================= --}}
+
+        <dl class="divide-y divide-[#e8ece8]">
+
+            {{-- =========================================
+                 NAMA JABATAN
+            ========================================= --}}
+
+            <div class="{{ $fieldRowClass }}">
+
+                <dt class="{{ $fieldLabelClass }}">
+
+                    Nama Jabatan
+
+                </dt>
+
+                <dd class="{{ $fieldValueClass }}">
+
+                    {{ $jabatan->nama_jabatan }}
+
+                </dd>
+
             </div>
 
-            <div class="break-words border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-gray-900 md:py-[13px]">
-                {{ $jabatan->nama_jabatan }}
-            </div>
+            {{-- =========================================
+                 TIPE JABATAN
+            ========================================= --}}
 
-            {{-- TIPE JABATAN --}}
-            <div class="pt-3 pb-1 text-sm font-bold text-gray-600 md:border-b md:border-[#EDF0EE] md:py-[13px] md:pr-4">
-                Tipe Jabatan
-            </div>
+            <div class="{{ $fieldRowClass }} !items-center">
 
-            <div class="border-b border-[#EDF0EE] pb-3 md:py-[13px]">
+                <dt class="{{ $fieldLabelClass }}">
 
-                @if($jabatan->tipe_jabatan === 'struktural')
+                    Tipe Jabatan
 
-                    <span class="inline-block whitespace-nowrap rounded-md border border-[#E3B535] bg-[#FDF6DF] px-[11px] py-1 text-[13px] font-bold leading-[1.2] text-[#2C4A3E]">
-                        Struktural
-                    </span>
+                </dt>
 
-                @else
+                <dd>
 
-                    <span class="inline-block whitespace-nowrap rounded-md border border-[#4A7C59] bg-[#F4F6F4] px-[11px] py-1 text-[13px] font-bold leading-[1.2] text-[#2C4A3E]">
-                        Operasional
-                    </span>
+                    @if ($isStruktural)
 
-                @endif
+                        <span class="{{ $yellowBadgeClass }}">
 
-            </div>
+                            Struktural
 
-            {{-- URUTAN STRUKTURAL --}}
-            @if($jabatan->tipe_jabatan === 'struktural')
-
-                <div class="pt-3 pb-1 text-sm font-bold text-gray-600 md:border-b md:border-[#EDF0EE] md:py-[13px] md:pr-4">
-                    Urutan Struktural
-                </div>
-
-                <div class="break-words border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-gray-900 md:py-[13px]">
-
-                    @php
-                        $labelUrutan = [
-                            1 => 'Wakil Foreman',
-                            2 => 'Foreman',
-                            3 => 'Wakil Supervisor',
-                            4 => 'Supervisor',
-                            5 => 'Wakil General Manager',
-                            6 => 'Manager',
-                        ];
-                    @endphp
-
-                    {{ $jabatan->urutan_struktural }}
-                    &mdash;
-                    {{ $labelUrutan[$jabatan->urutan_struktural] ?? '-' }}
-
-                </div>
-
-            @endif
-
-            {{-- LEVEL JABATAN --}}
-            @if($jabatan->tipe_jabatan !== 'struktural')
-
-                <div class="pt-3 pb-1 text-sm font-bold text-gray-600 md:border-b md:border-[#EDF0EE] md:py-[13px] md:pr-4">
-                    Level Jabatan
-                </div>
-
-                <div class="border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-gray-900 md:py-[13px]">
-
-                    @if(mb_strtolower(trim($jabatan->nama_jabatan)) === 'crew')
-
-                        Crew (Jabatan Awal)
+                        </span>
 
                     @else
 
-                        Level {{ $jabatan->level_jabatan }}
+                        <span class="{{ $greenBadgeClass }}">
+
+                            Operasional
+
+                        </span>
 
                     @endif
 
+                </dd>
+
+            </div>
+
+            {{-- =========================================
+                 URUTAN STRUKTURAL
+            ========================================= --}}
+
+            @if ($isStruktural)
+
+                <div class="{{ $fieldRowClass }} !items-center">
+
+                    <dt class="{{ $fieldLabelClass }}">
+
+                        Urutan Struktural
+
+                    </dt>
+
+                    <dd class="flex min-w-0
+                               flex-wrap items-center
+                               gap-2">
+
+                        <span class="inline-flex
+                                     h-8 min-w-[32px]
+                                     items-center
+                                     justify-center rounded-md
+                                     border border-[#ead79c]
+                                     bg-[#fdf6df]
+                                     px-2 text-sm
+                                     font-semibold
+                                     text-[#806719]">
+
+                            {{ $jabatan->urutan_struktural ?? '-' }}
+
+                        </span>
+
+                        <span class="{{ $fieldValueClass }}">
+
+                            {{ $labelUrutan[$jabatan->urutan_struktural] ?? '-' }}
+
+                        </span>
+
+                    </dd>
+
+                </div>
+
+            @else
+
+                {{-- =========================================
+                     LEVEL JABATAN OPERASIONAL
+                ========================================= --}}
+
+                <div class="{{ $fieldRowClass }} !items-center">
+
+                    <dt class="{{ $fieldLabelClass }}">
+
+                        Level Jabatan
+
+                    </dt>
+
+                    <dd>
+
+                        @if ($isCrew)
+
+                            <span class="inline-flex
+                                         items-center rounded-md
+                                         border border-gray-200
+                                         bg-gray-100
+                                         px-3 py-1.5
+                                         text-xs font-medium
+                                         text-gray-600">
+
+                                Crew (Jabatan Awal)
+
+                            </span>
+
+                        @elseif ($jabatan->level_jabatan !== null)
+
+                            <span class="{{ $yellowBadgeClass }}">
+
+                                Level {{ $jabatan->level_jabatan }}
+
+                            </span>
+
+                        @else
+
+                            <span class="text-sm text-gray-400">
+
+                                -
+
+                            </span>
+
+                        @endif
+
+                    </dd>
+
                 </div>
 
             @endif
 
-            {{-- STANDAR NILAI --}}
-            <div class="pt-3 pb-1 text-sm font-bold text-gray-600 md:border-b md:border-[#EDF0EE] md:py-[13px] md:pr-4">
-                Standar Nilai
-            </div>
+            {{-- =========================================
+                 STANDAR NILAI ASSESSMENT
+            ========================================= --}}
 
-            <div class="border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-gray-900 md:py-[13px]">
-                {{ number_format($jabatan->standar_nilai, 2) }}
-            </div>
+            <div class="{{ $fieldRowClass }} !items-center">
 
-            {{-- JUMLAH KARYAWAN --}}
-            <div class="pt-3 pb-1 text-sm font-bold text-gray-600 md:border-b md:border-[#EDF0EE] md:py-[13px] md:pr-4">
-                Jumlah Karyawan
-            </div>
+                <dt class="{{ $fieldLabelClass }}">
 
-            <div class="border-b border-[#EDF0EE] pb-3 md:py-[13px]">
+                    Standar Nilai
 
-                <span class="inline-block whitespace-nowrap rounded-md border border-[#D1DBD4] bg-[#F4F6F4] px-3 py-1 text-[13px] font-bold text-[#2C4A3E]">
-                    {{ $jabatan->karyawans->count() }} orang
-                </span>
+                </dt>
 
-            </div>
+                <dd>
 
-            {{-- DESKRIPSI --}}
-            <div class="pt-3 pb-1 text-sm font-bold text-gray-600 md:border-b md:border-[#EDF0EE] md:py-[13px] md:pr-4">
-                Deskripsi
-            </div>
+                    <span class="text-lg font-bold
+                                 tabular-nums
+                                 text-[#304c3f]">
 
-            <div class="break-words border-b border-[#EDF0EE] pb-3 text-[14.5px] font-semibold text-gray-900 md:py-[13px]">
-                {{ $jabatan->deskripsi ?: '-' }}
-            </div>
+                        {{ number_format($jabatan->standar_nilai, 2) }}
 
-        </div>
+                    </span>
 
-    </div>
-
-    {{-- =====================================================
-         SKILL YANG DIBUTUHKAN
-    ===================================================== --}}
-    @unless(mb_strtolower(trim($jabatan->nama_jabatan)) === 'crew')
-
-        <div class="mb-5 box-border w-full max-w-none rounded-[10px] border border-[#D8E0DA] bg-white p-5 md:px-9 md:py-7">
-
-            {{-- HEADER --}}
-            <div class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
-
-                <div>
-                    <h2 class="mb-1 text-lg font-bold leading-[1.3] text-[#2C4A3E]">
-                        Skill yang Dibutuhkan
-                    </h2>
-
-                    <p class="text-sm leading-[1.45] text-gray-600">
-                        Tentukan skill dan level minimum yang dibutuhkan untuk jabatan ini.
-                    </p>
-                </div>
+                </dd>
 
             </div>
 
-            {{-- FORM TAMBAH SKILL --}}
-            @if($availableSkills->count() > 0)
+            {{-- =========================================
+                 JUMLAH KARYAWAN
+            ========================================= --}}
 
-                <form
-                    method="POST"
-                    action="{{ route('hrd.jabatan.skill.store', $jabatan) }}"
-                    class="mb-5 rounded-lg border border-[#E2E8E4] bg-[#F4F6F4] px-5 py-[18px]"
-                >
-                    @csrf
+            <div class="{{ $fieldRowClass }} !items-center">
 
-                    <div class="grid grid-cols-1 items-end gap-3.5 min-[821px]:grid-cols-[minmax(0,1fr)_220px_auto]">
+                <dt class="{{ $fieldLabelClass }}">
 
-                        {{-- PILIH SKILL --}}
-                        <div>
+                    Jumlah Karyawan
 
-                            <label
-                                for="skill_id"
-                                class="mb-[7px] block text-[13.5px] font-bold text-gray-900"
-                            >
-                                Skill
-                            </label>
+                </dt>
 
-                            <select
-                                id="skill_id"
-                                name="skill_id"
-                                required
-                                class="box-border h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-gray-900 outline-none focus:border-[#4A7C59]"
-                            >
-                                <option value="">
-                                    -- Pilih Skill --
-                                </option>
+                <dd>
 
-                                @foreach($availableSkills as $skill)
+                    <span class="inline-flex items-center
+                                 justify-center gap-2
+                                 rounded-md border
+                                 border-[#d3e3d6]
+                                 bg-[#edf3ee]
+                                 px-3 py-1.5 text-xs
+                                 font-semibold tabular-nums
+                                 text-[#304c3f]">
 
-                                    <option value="{{ $skill->id }}">
-                                        {{ $skill->nama_skill }}
-                                    </option>
+                        <svg
+                            aria-hidden="true"
+                            class="h-4 w-4 shrink-0
+                                   text-[#4c7b58]"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
 
-                                @endforeach
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
 
-                            </select>
+                            <circle cx="9" cy="7" r="4"/>
 
-                        </div>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
 
-                        {{-- LEVEL DIBUTUHKAN --}}
-                        <div>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
 
-                            <label
-                                for="level_dibutuhkan"
-                                class="mb-[7px] block text-[13.5px] font-bold text-gray-900"
-                            >
-                                Level Dibutuhkan
-                            </label>
+                        </svg>
 
-                            <select
-                                id="level_dibutuhkan"
-                                name="level_dibutuhkan"
-                                required
-                                class="box-border h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-gray-900 outline-none focus:border-[#4A7C59]"
-                            >
+                        {{ $totalKaryawan }} Orang
 
-                                @for($level = 1; $level <= 5; $level++)
+                    </span>
 
-                                    <option value="{{ $level }}">
-                                        Level {{ $level }}
-                                    </option>
-
-                                @endfor
-
-                            </select>
-
-                        </div>
-
-                        {{-- TOMBOL TAMBAH SKILL --}}
-                        <button
-                            type="submit"
-                            class="inline-flex box-border h-[42px] w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border border-[#4A7C59] bg-[#4A7C59] px-[18px] text-sm font-bold leading-[1.2] text-[#FDFDFC] hover:border-[#3B6649] hover:bg-[#3B6649] hover:text-[#FDFDFC] active:border-[#3B6649] active:bg-[#3B6649] min-[821px]:w-auto"
-                        >
-                            + Tambah
-                        </button>
-
-                    </div>
-
-                </form>
-
-            @endif
-
-            {{-- TABEL SKILL --}}
-            <div class="w-full overflow-x-auto rounded-lg border border-[#E2E8E4]">
-
-                <table class="w-full min-w-[640px] border-collapse text-left">
-
-                    <thead>
-                        <tr class="border-b border-[#D8E0DA] bg-[#F4F6F4]">
-
-                            <th class="w-16 whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
-                                No
-                            </th>
-
-                            <th class="whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
-                                Skill
-                            </th>
-
-                            <th class="w-[190px] whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
-                                Level Dibutuhkan
-                            </th>
-
-                            <th class="w-[130px] whitespace-nowrap px-4 py-[13px] text-center text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
-                                Aksi
-                            </th>
-
-                        </tr>
-                    </thead>
-
-                    <tbody class="divide-y divide-gray-200">
-
-                        @forelse($jabatan->jabatanSkills as $jabatanSkill)
-
-                            <tr class="hover:bg-[#FDFDFC]">
-
-                                <td class="px-4 py-[13px] text-[14.5px] text-gray-800">
-                                    {{ $loop->iteration }}
-                                </td>
-
-                                <td class="px-4 py-[13px] text-[14.5px] font-bold text-gray-800">
-                                    {{ $jabatanSkill->skill->nama_skill }}
-                                </td>
-
-                                <td class="px-4 py-[13px] text-[14.5px] text-gray-800">
-                                    Level {{ $jabatanSkill->level_dibutuhkan }}
-                                </td>
-
-                                <td class="px-4 py-[13px] text-center">
-
-                                    <form
-                                        method="POST"
-                                        action="{{ route('hrd.jabatan.skill.destroy', [
-                                            'jabatan' => $jabatan,
-                                            'jabatanSkill' => $jabatanSkill
-                                        ]) }}"
-                                        class="inline"
-                                        onsubmit="return confirm('Hapus skill ini dari jabatan?')"
-                                    >
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button
-                                            type="submit"
-                                            class="inline-flex box-border cursor-pointer items-center justify-center whitespace-nowrap rounded-[7px] border border-red-200 bg-white px-[13px] py-[7px] text-[13px] font-bold leading-[1.2] text-red-800 hover:border-red-800 hover:bg-red-800 hover:text-white active:border-red-800 active:bg-red-800"
-                                        >
-                                            Hapus
-                                        </button>
-
-                                    </form>
-
-                                </td>
-
-                            </tr>
-
-                        @empty
-
-                            <tr>
-                                <td
-                                    colspan="4"
-                                    class="px-4 py-[26px] text-center text-sm text-gray-500"
-                                >
-                                    Belum ada skill yang dibutuhkan untuk jabatan ini.
-                                </td>
-                            </tr>
-
-                        @endforelse
-
-                    </tbody>
-
-                </table>
+                </dd>
 
             </div>
 
-        </div>
+            {{-- =========================================
+                 DESKRIPSI JABATAN
+            ========================================= --}}
 
-    @endunless
+            <div class="{{ $fieldRowClass }}">
 
-    {{-- =====================================================
+                <dt class="{{ $fieldLabelClass }}">
+
+                    Deskripsi
+
+                </dt>
+
+                <dd class="min-w-0">
+
+                    @if (filled($jabatan->deskripsi))
+
+                        <p class="m-0 whitespace-pre-line
+                                  text-sm leading-7
+                                  text-gray-700
+                                  text-left sm:text-justify
+                                  [overflow-wrap:anywhere]">{{ trim($jabatan->deskripsi) }}</p>
+
+                    @else
+
+                        <p class="text-sm italic text-gray-400">
+
+                            Belum ada deskripsi jabatan.
+
+                        </p>
+
+                    @endif
+
+                </dd>
+
+            </div>
+
+        </dl>
+
+    </section>
+
+    {{-- =========================================
          KARYAWAN PADA JABATAN INI
-    ===================================================== --}}
-    <div class="mb-5 box-border w-full max-w-none rounded-[10px] border border-[#D8E0DA] bg-white p-5 md:px-9 md:py-7">
+    ========================================= --}}
 
-        {{-- HEADER --}}
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
+    <section
+        class="{{ $sectionClass }}"
 
-            <div>
-                <h2 class="mb-1 text-lg font-bold leading-[1.3] text-[#2C4A3E]">
-                    Karyawan pada Jabatan Ini
-                </h2>
+        data-live-filter-section>
 
-                <p class="text-sm leading-[1.45] text-gray-600">
-                    Daftar karyawan yang saat ini menempati jabatan ini.
-                </p>
+        {{-- =========================================
+             JUDUL BAGIAN DAN LIVE SEARCH
+        ========================================= --}}
+
+        <div class="{{ $sectionTitleClass }}">
+
+            <span
+                aria-hidden="true"
+                class="{{ $sectionLineClass }}">
+            </span>
+
+            <h2 class="text-base font-bold
+                       text-[#304c3f]">
+
+                Karyawan pada Jabatan Ini
+
+            </h2>
+
+            {{-- FILTER PENCARIAN --}}
+
+            <div class="flex min-w-0 flex-1
+                        basis-[260px] flex-wrap
+                        items-center justify-end gap-2">
+
+                <div class="relative min-w-0
+                            flex-1 basis-[160px]
+                            max-w-[280px]">
+
+                    <svg
+                        aria-hidden="true"
+
+                        class="pointer-events-none
+                               absolute left-3 top-1/2
+                               h-4 w-4 -translate-y-1/2
+                               text-gray-400"
+
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <circle cx="11" cy="11" r="7"/>
+                        <path d="m16 16 4 4"/>
+
+                    </svg>
+
+                    <input
+                        type="search"
+
+                        data-filter-input
+
+                        placeholder="Cari nama atau NIK..."
+
+                        aria-label="Cari nama atau NIK karyawan"
+
+                        autocomplete="off"
+
+                        class="{{ $inputClass }} !pl-9">
+
+                </div>
+
+                {{-- TOMBOL RESET --}}
+
+                <button
+                    type="button"
+
+                    data-filter-reset
+
+                    class="{{ $buttonClass }}
+                           {{ $outlineButtonClass }}
+                           w-[76px]">
+
+                    Reset
+
+                </button>
+
             </div>
 
         </div>
 
-        {{-- TABEL KARYAWAN --}}
-        <div class="w-full overflow-x-auto rounded-lg border border-[#E2E8E4]">
+        {{-- =========================================
+             DESKRIPSI DAN JUMLAH KARYAWAN
+        ========================================= --}}
 
-            <table class="w-full min-w-[640px] border-collapse text-left">
+        <div class="mb-4 mt-4 flex min-w-0
+                    flex-wrap items-center
+                    justify-between gap-3">
 
-                <thead>
-                    <tr class="border-b border-[#D8E0DA] bg-[#F4F6F4]">
+            <p class="text-sm leading-relaxed
+                      text-gray-500">
 
-                        <th class="w-16 whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
+                Daftar karyawan yang saat ini
+                menempati jabatan ini.
+
+            </p>
+
+            <span
+                data-filter-count
+                data-item-label="Karyawan"
+
+                role="status"
+                aria-live="polite"
+
+                class="{{ $countClass }}">
+
+                {{ $totalKaryawan }} Karyawan
+
+            </span>
+
+        </div>
+
+        {{-- =========================================
+             TABEL KARYAWAN
+        ========================================= --}}
+
+        <div class="{{ $tableWrapperClass }}">
+
+            <table class="w-full min-w-[640px]
+                          table-fixed border-collapse
+                          text-sm">
+
+                <colgroup>
+
+                    <col class="w-[60px]">
+
+                    <col class="w-[160px]">
+
+                    <col class="w-[40%]">
+
+                    <col>
+
+                </colgroup>
+
+                <thead class="border-b
+                              border-[#e0e5df]
+                              bg-[#f4f6f3]">
+
+                    <tr>
+
+                        <th
+                            scope="col"
+
+                            class="{{ $tableHeaderClass }}
+                                   text-center">
+
                             No
+
                         </th>
 
-                        <th class="w-[160px] whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
+                        <th
+                            scope="col"
+
+                            class="{{ $tableHeaderClass }}
+                                   text-left">
+
                             NIK
+
                         </th>
 
-                        <th class="whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
-                            Nama
+                        <th
+                            scope="col"
+
+                            class="{{ $tableHeaderClass }}
+                                   text-left">
+
+                            Nama Karyawan
+
                         </th>
 
-                        <th class="whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
+                        <th
+                            scope="col"
+
+                            class="{{ $tableHeaderClass }}
+                                   text-left">
+
                             Departemen
+
                         </th>
 
                     </tr>
+
                 </thead>
 
-                <tbody class="divide-y divide-gray-200">
+                <tbody class="divide-y divide-[#e8ece8]">
 
-                    @forelse($jabatan->karyawans as $karyawan)
+                    @forelse ($karyawans as $karyawan)
 
-                        <tr class="hover:bg-[#FDFDFC]">
+                        <tr
+                            data-filter-row
 
-                            <td class="px-4 py-[13px] text-[14.5px] text-gray-800">
+                            data-search="{{ $karyawan->nama . ' ' . $karyawan->nik }}"
+
+                            class="transition-colors
+                                   duration-150
+                                   hover:bg-[#fafbf9]
+                                   [&[hidden]]:!hidden">
+
+                            {{-- NOMOR --}}
+
+                            <td
+                                data-row-number
+
+                                class="{{ $tableBodyClass }}
+                                       text-center tabular-nums">
+
                                 {{ $loop->iteration }}
+
                             </td>
 
-                            <td class="px-4 py-[13px] text-[14.5px] text-gray-800">
+                            {{-- NIK --}}
+
+                            <td class="{{ $tableBodyClass }}
+                                       tabular-nums
+                                       [overflow-wrap:anywhere]">
+
                                 {{ $karyawan->nik }}
+
                             </td>
 
-                            <td class="px-4 py-[13px] text-[14.5px] font-bold text-gray-800">
+                            {{-- NAMA KARYAWAN --}}
+
+                            <td class="{{ $tableBodyClass }}
+                                       font-semibold
+                                       text-[#304c3f]
+                                       [overflow-wrap:anywhere]">
+
                                 {{ $karyawan->nama }}
+
                             </td>
 
-                            <td class="px-4 py-[13px] text-[14.5px] text-gray-800">
-                                {{ $karyawan->departemen->nama_departemen }}
+                            {{-- DEPARTEMEN --}}
+
+                            <td class="{{ $tableBodyClass }}
+                                       [overflow-wrap:anywhere]">
+
+                                {{ $karyawan->departemen?->nama_departemen ?? '-' }}
+
                             </td>
 
                         </tr>
 
                     @empty
 
+                        {{-- BELUM ADA KARYAWAN --}}
+
                         <tr>
-                            <td
-                                colspan="4"
-                                class="px-4 py-[26px] text-center text-sm text-gray-500"
-                            >
-                                Belum ada karyawan pada jabatan ini.
+
+                            <td colspan="4"
+                                class="px-5 py-12 text-center">
+
+                                <svg
+                                    aria-hidden="true"
+
+                                    class="mx-auto mb-3
+                                           h-10 w-10
+                                           text-[#9caf9f]"
+
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round">
+
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+
+                                    <circle cx="9" cy="7" r="4"/>
+
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+
+                                </svg>
+
+                                <p class="text-sm font-semibold
+                                          text-gray-700">
+
+                                    Belum ada karyawan
+
+                                </p>
+
+                                <p class="mt-1.5 text-xs
+                                          text-gray-500">
+
+                                    Belum ada karyawan yang
+                                    menempati jabatan ini.
+
+                                </p>
+
                             </td>
+
                         </tr>
 
                     @endforelse
+
+                    {{-- HASIL PENCARIAN KOSONG --}}
+
+                    <tr
+                        data-filter-empty
+
+                        hidden
+
+                        class="[&[hidden]]:!hidden">
+
+                        <td colspan="4"
+                            class="px-5 py-12 text-center">
+
+                            <svg
+                                aria-hidden="true"
+
+                                class="mx-auto mb-3
+                                       h-10 w-10
+                                       text-[#9caf9f]"
+
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+
+                                <circle cx="10" cy="10" r="6"/>
+                                <path d="m15 15 5 5"/>
+
+                            </svg>
+
+                            <p class="text-sm font-semibold
+                                      text-gray-700">
+
+                                Karyawan tidak ditemukan
+
+                            </p>
+
+                            <p class="mt-1.5 text-xs
+                                      text-gray-500">
+
+                                Tidak ada karyawan yang sesuai
+                                dengan pencarian.
+
+                            </p>
+
+                            <button
+                                type="button"
+
+                                data-filter-reset
+
+                                class="mt-4 text-sm font-semibold
+                                       text-[#4c7b58]
+                                       hover:text-[#2c4a3e]
+                                       hover:underline">
+
+                                Reset Pencarian
+
+                            </button>
+
+                        </td>
+
+                    </tr>
 
                 </tbody>
 
@@ -463,90 +915,296 @@
 
         </div>
 
-    </div>
+    </section>
 
-    {{-- =====================================================
+    {{-- =========================================
          ASSESSMENT YANG MENGGUNAKAN JABATAN INI
-    ===================================================== --}}
-    <div class="mb-5 box-border w-full max-w-none rounded-[10px] border border-[#D8E0DA] bg-white p-5 md:px-9 md:py-7">
+    ========================================= --}}
 
-        {{-- HEADER --}}
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
+    <section
+        class="{{ $sectionClass }}"
 
-            <div>
-                <h2 class="mb-1 text-lg font-bold leading-[1.3] text-[#2C4A3E]">
-                    Assessment yang Menggunakan Jabatan Ini
-                </h2>
+        data-live-filter-section>
 
-                <p class="text-sm leading-[1.45] text-gray-600">
-                    Daftar assessment yang mengacu pada jabatan ini.
-                </p>
+        {{-- =========================================
+             JUDUL BAGIAN DAN LIVE SEARCH
+        ========================================= --}}
+
+        <div class="{{ $sectionTitleClass }}">
+
+            <span
+                aria-hidden="true"
+                class="{{ $sectionLineClass }}">
+            </span>
+
+            <h2 class="text-base font-bold
+                       text-[#304c3f]">
+
+                Assessment yang Menggunakan Jabatan Ini
+
+            </h2>
+
+            {{-- FILTER PENCARIAN --}}
+
+            <div class="flex min-w-0 flex-1
+                        basis-[260px] flex-wrap
+                        items-center justify-end gap-2">
+
+                <div class="relative min-w-0
+                            flex-1 basis-[160px]
+                            max-w-[280px]">
+
+                    <svg
+                        aria-hidden="true"
+
+                        class="pointer-events-none
+                               absolute left-3 top-1/2
+                               h-4 w-4 -translate-y-1/2
+                               text-gray-400"
+
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <circle cx="11" cy="11" r="7"/>
+                        <path d="m16 16 4 4"/>
+
+                    </svg>
+
+                    <input
+                        type="search"
+
+                        data-filter-input
+
+                        placeholder="Cari assessment..."
+
+                        aria-label="Cari nama assessment"
+
+                        autocomplete="off"
+
+                        class="{{ $inputClass }} !pl-9">
+
+                </div>
+
+                {{-- TOMBOL RESET --}}
+
+                <button
+                    type="button"
+
+                    data-filter-reset
+
+                    class="{{ $buttonClass }}
+                           {{ $outlineButtonClass }}
+                           w-[76px]">
+
+                    Reset
+
+                </button>
+
             </div>
 
         </div>
 
-        {{-- TABEL ASSESSMENT --}}
-        <div class="w-full overflow-x-auto rounded-lg border border-[#E2E8E4]">
+        {{-- =========================================
+             DESKRIPSI DAN JUMLAH ASSESSMENT
+        ========================================= --}}
 
-            <table class="w-full min-w-[640px] border-collapse text-left">
+        <div class="mb-4 mt-4 flex min-w-0
+                    flex-wrap items-center
+                    justify-between gap-3">
 
-                <thead>
-                    <tr class="border-b border-[#D8E0DA] bg-[#F4F6F4]">
+            <p class="text-sm leading-relaxed
+                      text-gray-500">
 
-                        <th class="w-16 whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
+                Daftar assessment yang mengacu
+                pada jabatan ini.
+
+            </p>
+
+            <span
+                data-filter-count
+                data-item-label="Assessment"
+
+                role="status"
+                aria-live="polite"
+
+                class="{{ $countClass }}">
+
+                {{ $totalAssessment }} Assessment
+
+            </span>
+
+        </div>
+
+        {{-- =========================================
+             TABEL ASSESSMENT
+        ========================================= --}}
+
+        <div class="{{ $tableWrapperClass }}">
+
+            <table class="w-full min-w-[640px]
+                          table-fixed border-collapse
+                          text-sm">
+
+                <colgroup>
+
+                    <col class="w-[60px]">
+
+                    <col>
+
+                    <col class="w-[150px]">
+
+                    <col class="w-[150px]">
+
+                </colgroup>
+
+                <thead class="border-b
+                              border-[#e0e5df]
+                              bg-[#f4f6f3]">
+
+                    <tr>
+
+                        <th
+                            scope="col"
+
+                            class="{{ $tableHeaderClass }}
+                                   text-center">
+
                             No
+
                         </th>
 
-                        <th class="whitespace-nowrap px-4 py-[13px] text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
+                        <th
+                            scope="col"
+
+                            class="{{ $tableHeaderClass }}
+                                   text-left">
+
                             Nama Assessment
+
                         </th>
 
-                        <th class="w-[150px] whitespace-nowrap px-4 py-[13px] text-center text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
-                            Standar
+                        <th
+                            scope="col"
+
+                            class="{{ $tableHeaderClass }}
+                                   text-center">
+
+                            Standar Nilai
+
                         </th>
 
-                        <th class="w-[150px] whitespace-nowrap px-4 py-[13px] text-center text-[13px] font-bold uppercase tracking-[0.04em] text-[#2C4A3E]">
+                        <th
+                            scope="col"
+
+                            class="{{ $tableHeaderClass }}
+                                   text-center">
+
                             Status
+
                         </th>
 
                     </tr>
+
                 </thead>
 
-                <tbody class="divide-y divide-gray-200">
+                <tbody class="divide-y divide-[#e8ece8]">
 
-                    @forelse($jabatan->assessments as $assessment)
+                    @forelse ($assessments as $assessment)
 
                         @php
-                            $stLower = mb_strtolower(trim($assessment->status));
 
-                            $stClass = in_array(
-                                $stLower,
-                                ['nonaktif', 'non-aktif', 'tidak aktif', 'inactive']
-                            ) ? 'nonaktif' : 'aktif';
+                            $status = mb_strtolower(
+                                trim((string) $assessment->status)
+                            );
+
+                            $statusClass = match ($status) {
+
+                                'aktif', 'active'
+                                    => 'border-[#d3e3d6] bg-[#edf3ee] text-[#4c7b58]',
+
+                                'nonaktif', 'non-aktif', 'tidak aktif', 'inactive'
+                                    => 'border-red-200 bg-red-50 text-red-700',
+
+                                'draft'
+                                    => 'border-gray-200 bg-gray-100 text-gray-600',
+
+                                'selesai'
+                                    => 'border-blue-200 bg-blue-50 text-blue-700',
+
+                                'dibatalkan'
+                                    => 'border-red-200 bg-red-50 text-red-700',
+
+                                default
+                                    => 'border-gray-200 bg-gray-100 text-gray-600',
+
+                            };
+
                         @endphp
 
-                        <tr class="hover:bg-[#FDFDFC]">
+                        <tr
+                            data-filter-row
 
-                            <td class="px-4 py-[13px] text-[14.5px] text-gray-800">
+                            data-search="{{ $assessment->nama_assessment }}"
+
+                            class="transition-colors
+                                   duration-150
+                                   hover:bg-[#fafbf9]
+                                   [&[hidden]]:!hidden">
+
+                            {{-- NOMOR --}}
+
+                            <td
+                                data-row-number
+
+                                class="{{ $tableBodyClass }}
+                                       text-center tabular-nums">
+
                                 {{ $loop->iteration }}
+
                             </td>
 
-                            <td class="px-4 py-[13px] text-[14.5px] font-bold text-gray-800">
+                            {{-- NAMA ASSESSMENT --}}
+
+                            <td class="{{ $tableBodyClass }}
+                                       font-semibold
+                                       text-[#304c3f]
+                                       [overflow-wrap:anywhere]">
+
                                 {{ $assessment->nama_assessment }}
+
                             </td>
 
-                            <td class="px-4 py-[13px] text-center text-[14.5px] text-gray-800">
+                            {{-- STANDAR NILAI --}}
+
+                            <td class="{{ $tableBodyClass }}
+                                       text-center font-semibold
+                                       tabular-nums
+                                       text-[#304c3f]">
+
                                 {{ number_format($assessment->standar_nilai, 2) }}
+
                             </td>
 
-                            <td class="px-4 py-[13px] text-center">
+                            {{-- STATUS ASSESSMENT --}}
 
-                                <span class="inline-block whitespace-nowrap rounded-md px-[11px] py-1 text-[12.5px] font-bold leading-[1.2]
-                                    {{ $stClass === 'nonaktif'
-                                        ? 'bg-[#991B1B] text-white'
-                                        : 'bg-[#4A7C59] text-[#FDFDFC]' }}"
-                                >
-                                    {{ ucfirst($assessment->status) }}
+                            <td class="{{ $tableBodyClass }}
+                                       text-center">
+
+                                <span class="inline-flex
+                                             items-center
+                                             justify-center
+                                             whitespace-nowrap
+                                             rounded-md border
+                                             px-3 py-1.5
+                                             text-xs font-semibold
+                                             {{ $statusClass }}">
+
+                                    {{ ucfirst($assessment->status ?? '') ?: '-' }}
+
                                 </span>
 
                             </td>
@@ -555,16 +1213,124 @@
 
                     @empty
 
+                        {{-- BELUM ADA ASSESSMENT --}}
+
                         <tr>
-                            <td
-                                colspan="4"
-                                class="px-4 py-[26px] text-center text-sm text-gray-500"
-                            >
-                                Belum ada assessment untuk jabatan ini.
+
+                            <td colspan="4"
+                                class="px-5 py-12 text-center">
+
+                                <svg
+                                    aria-hidden="true"
+
+                                    class="mx-auto mb-3
+                                           h-10 w-10
+                                           text-[#9caf9f]"
+
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round">
+
+                                    <rect
+                                        x="5"
+                                        y="4"
+                                        width="14"
+                                        height="17"
+                                        rx="2"/>
+
+                                    <path d="M9 9h6"/>
+                                    <path d="M9 13h6"/>
+                                    <path d="M9 17h4"/>
+
+                                </svg>
+
+                                <p class="text-sm font-semibold
+                                          text-gray-700">
+
+                                    Belum ada assessment
+
+                                </p>
+
+                                <p class="mt-1.5 text-xs
+                                          text-gray-500">
+
+                                    Belum ada assessment yang
+                                    menggunakan jabatan ini.
+
+                                </p>
+
                             </td>
+
                         </tr>
 
                     @endforelse
+
+                    {{-- HASIL PENCARIAN KOSONG --}}
+
+                    <tr
+                        data-filter-empty
+
+                        hidden
+
+                        class="[&[hidden]]:!hidden">
+
+                        <td colspan="4"
+                            class="px-5 py-12 text-center">
+
+                            <svg
+                                aria-hidden="true"
+
+                                class="mx-auto mb-3
+                                       h-10 w-10
+                                       text-[#9caf9f]"
+
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+
+                                <circle cx="10" cy="10" r="6"/>
+                                <path d="m15 15 5 5"/>
+
+                            </svg>
+
+                            <p class="text-sm font-semibold
+                                      text-gray-700">
+
+                                Assessment tidak ditemukan
+
+                            </p>
+
+                            <p class="mt-1.5 text-xs
+                                      text-gray-500">
+
+                                Tidak ada assessment yang
+                                sesuai dengan pencarian.
+
+                            </p>
+
+                            <button
+                                type="button"
+
+                                data-filter-reset
+
+                                class="mt-4 text-sm font-semibold
+                                       text-[#4c7b58]
+                                       hover:text-[#2c4a3e]
+                                       hover:underline">
+
+                                Reset Pencarian
+
+                            </button>
+
+                        </td>
+
+                    </tr>
 
                 </tbody>
 
@@ -572,8 +1338,216 @@
 
         </div>
 
-    </div>
+    </section>
 
 </div>
+
+{{-- =========================================
+     JAVASCRIPT LIVE FILTER
+
+     Digunakan untuk tabel Karyawan
+     dan tabel Assessment secara terpisah.
+========================================= --}}
+
+<script>
+    (() => {
+
+        const page = document.getElementById(
+            'djJabatanPage'
+        );
+
+        if (!page) return;
+
+        /*
+        |--------------------------------------------------------------------------
+        | NORMALISASI PENCARIAN
+        |--------------------------------------------------------------------------
+        */
+
+        const normalizeText = (value) => {
+
+            return String(value ?? '')
+                .toLowerCase()
+                .trim()
+                .replace(/\s+/g, ' ');
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | INISIALISASI FILTER SETIAP BAGIAN
+        |--------------------------------------------------------------------------
+        */
+
+        const sections = page.querySelectorAll(
+            '[data-live-filter-section]'
+        );
+
+        sections.forEach((section) => {
+
+            const searchInput = section.querySelector(
+                '[data-filter-input]'
+            );
+
+            const resetButtons = section.querySelectorAll(
+                '[data-filter-reset]'
+            );
+
+            const countElement = section.querySelector(
+                '[data-filter-count]'
+            );
+
+            const emptyState = section.querySelector(
+                '[data-filter-empty]'
+            );
+
+            const rows = Array.from(
+                section.querySelectorAll(
+                    '[data-filter-row]'
+                )
+            );
+
+            if (
+                !searchInput ||
+                !countElement ||
+                !emptyState
+            ) {
+                return;
+            }
+
+            const totalData = rows.length;
+
+            const itemLabel =
+                countElement.dataset.itemLabel || 'Data';
+
+            /*
+            |--------------------------------------------------------------------------
+            | FILTER OTOMATIS
+            |--------------------------------------------------------------------------
+            */
+
+            const applyFilter = () => {
+
+                const keyword = normalizeText(
+                    searchInput.value
+                );
+
+                let visibleCount = 0;
+
+                rows.forEach((row) => {
+
+                    const searchText = normalizeText(
+                        row.dataset.search
+                    );
+
+                    const isMatch =
+                        keyword === '' ||
+                        searchText.includes(keyword);
+
+                    row.hidden = !isMatch;
+
+                    /*
+                     * Perbarui nomor urut berdasarkan
+                     * hasil pencarian.
+                     */
+
+                    if (isMatch) {
+
+                        visibleCount++;
+
+                        const rowNumber = row.querySelector(
+                            '[data-row-number]'
+                        );
+
+                        if (rowNumber) {
+
+                            rowNumber.textContent =
+                                visibleCount;
+
+                        }
+
+                    }
+
+                });
+
+                /*
+                |--------------------------------------------------------------------------
+                | UPDATE JUMLAH DATA
+                |--------------------------------------------------------------------------
+                */
+
+                countElement.textContent = keyword
+
+                    ? `${visibleCount} dari ${totalData} ${itemLabel}`
+
+                    : `${totalData} ${itemLabel}`;
+
+                /*
+                |--------------------------------------------------------------------------
+                | TAMPILKAN HASIL PENCARIAN KOSONG
+                |--------------------------------------------------------------------------
+                */
+
+                emptyState.hidden = !(
+                    totalData > 0 &&
+                    visibleCount === 0
+                );
+
+            };
+
+            /*
+            |--------------------------------------------------------------------------
+            | RESET PENCARIAN
+            |--------------------------------------------------------------------------
+            */
+
+            const resetFilter = () => {
+
+                searchInput.value = '';
+
+                applyFilter();
+
+                searchInput.focus();
+
+            };
+
+            /*
+            |--------------------------------------------------------------------------
+            | EVENT LIVE SEARCH
+            |--------------------------------------------------------------------------
+            */
+
+            searchInput.addEventListener(
+                'input',
+                applyFilter
+            );
+
+            /*
+            |--------------------------------------------------------------------------
+            | EVENT TOMBOL RESET
+            |--------------------------------------------------------------------------
+            */
+
+            resetButtons.forEach((button) => {
+
+                button.addEventListener(
+                    'click',
+                    resetFilter
+                );
+
+            });
+
+            /*
+            |--------------------------------------------------------------------------
+            | INISIALISASI
+            |--------------------------------------------------------------------------
+            */
+
+            applyFilter();
+
+        });
+
+    })();
+</script>
 
 @endsection

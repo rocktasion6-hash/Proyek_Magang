@@ -1,279 +1,509 @@
-
 @extends('layouts.hrd')
 
 @section('title', 'Detail Riwayat Karyawan')
 @section('page_title', 'Detail Riwayat Karyawan')
+@section('page_description', 'Informasi perjalanan dan perubahan jabatan karyawan selama masa kerja.')
 
 @section('content')
 
-<div class="w-full min-w-0 space-y-5">
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | DATA RIWAYAT KARYAWAN
+    |--------------------------------------------------------------------------
+    */
 
-    {{-- ============================================== --}}
-    {{-- HEADER HALAMAN --}}
-    {{-- ============================================== --}}
+    $jabatanSaatIni = $karyawan->jabatan;
 
-    <div class="flex flex-col gap-3 sm:flex-row
-                sm:items-center sm:justify-between">
+    $totalRiwayat = $riwayatJabatans->count();
 
-        <div>
-            <h1 class="text-2xl font-bold text-[#304c3f]">
-                Detail Riwayat Karyawan
-            </h1>
+    $formatTanggal = function ($tanggal) {
+        return $tanggal
+            ? \Carbon\Carbon::parse($tanggal)->format('d M Y')
+            : '-';
+    };
 
-            <p class="mt-1 text-sm text-gray-500">
-                Informasi perjalanan jabatan dan perkembangan
-                keterampilan karyawan.
-            </p>
+    $formatLevel = function ($jabatan) {
+        if (!$jabatan) {
+            return '-';
+        }
+
+        if (mb_strtolower(trim($jabatan->nama_jabatan ?? '')) === 'crew') {
+            return 'Jabatan Awal';
+        }
+
+        if ($jabatan->tipe_jabatan === 'struktural') {
+            return $jabatan->urutan_struktural !== null
+                ? 'Urutan ' . $jabatan->urutan_struktural
+                : 'Struktural';
+        }
+
+        return $jabatan->level_jabatan !== null
+            ? 'Level ' . $jabatan->level_jabatan
+            : '-';
+    };
+
+    /*
+    |--------------------------------------------------------------------------
+    | JENIS PERUBAHAN JABATAN
+    |--------------------------------------------------------------------------
+    */
+
+    $jenisLabels = [
+        'awal' => 'Jabatan Awal',
+        'kenaikan' => 'Kenaikan Jabatan',
+        'kenaikan_jabatan' => 'Kenaikan Jabatan',
+        'pemindahan' => 'Pemindahan Jabatan',
+        'pemindahan_jabatan' => 'Pemindahan Jabatan',
+        'peningkatan_skill' => 'Peningkatan Skill',
+    ];
+
+    $jenisClasses = [
+        'awal' => 'border-gray-200 bg-gray-100 text-gray-600',
+
+        'kenaikan' =>
+            'border-[#d3e3d6] bg-[#edf3ee] text-[#4c7b58]',
+
+        'kenaikan_jabatan' =>
+            'border-[#d3e3d6] bg-[#edf3ee] text-[#4c7b58]',
+
+        'pemindahan' =>
+            'border-blue-200 bg-blue-50 text-blue-700',
+
+        'pemindahan_jabatan' =>
+            'border-blue-200 bg-blue-50 text-blue-700',
+
+        'peningkatan_skill' =>
+            'border-[#ead79c] bg-[#fdf6df] text-[#806719]',
+    ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | CLASS TAILWIND
+    |--------------------------------------------------------------------------
+    */
+
+    $sectionClass = '
+        box-border w-full min-w-0 max-w-full
+        rounded-xl border border-[#e0e5df]
+        bg-white p-4 sm:p-5
+    ';
+
+    $sectionTitleClass = '
+        relative flex min-h-[46px]
+        flex-wrap items-center justify-between
+        gap-3 rounded-lg bg-[#f4f6f3]
+        py-3 pl-5 pr-4
+    ';
+
+    $sectionLineClass = '
+        absolute bottom-2 top-2 left-0
+        w-[5px] rounded-full bg-[#4c7b58]
+    ';
+
+    $fieldRowClass = '
+        grid min-w-0 grid-cols-1
+        items-start gap-2
+        border-b border-[#e8ece8]
+        py-3.5
+        sm:grid-cols-[160px_minmax(0,1fr)]
+        sm:gap-4
+    ';
+
+    $fieldLabelClass = '
+        text-sm font-medium text-gray-500
+    ';
+
+    $fieldValueClass = '
+        min-w-0 text-sm font-semibold
+        leading-relaxed text-gray-800
+        [overflow-wrap:anywhere]
+    ';
+
+    $buttonClass = '
+        inline-flex h-10 shrink-0 cursor-pointer
+        items-center justify-center gap-2
+        whitespace-nowrap rounded-lg border px-4
+        text-sm font-semibold no-underline
+        transition-colors duration-200
+        focus-visible:outline focus-visible:outline-2
+        focus-visible:outline-offset-2
+    ';
+
+    $outlineButtonClass = '
+        border-[#dce3dc] bg-white text-[#304c3f]
+        hover:border-[#4c7b58]
+        hover:bg-[#f4f6f3]
+        focus-visible:outline-[#4c7b58]
+    ';
+
+    $inputClass = '
+        box-border block h-10 w-full min-w-0
+        rounded-lg border border-[#dce3dc]
+        bg-white px-3 text-sm text-gray-800
+        outline-none placeholder:text-gray-400
+        transition-colors duration-200
+        focus:border-[#4c7b58]
+        focus:ring-2 focus:ring-[#4c7b58]/15
+    ';
+
+    $tableHeaderClass = '
+        px-4 py-3.5 text-xs font-bold
+        text-[#304c3f] align-middle whitespace-nowrap
+    ';
+
+    $tableBodyClass = '
+        px-4 py-4 text-sm leading-relaxed
+        align-middle text-gray-700
+    ';
+
+    $badgeClass = '
+        inline-flex items-center justify-center
+        whitespace-nowrap rounded-md border
+        px-3 py-1.5 text-xs font-semibold
+    ';
+
+    $levelBadgeClass = '
+        inline-flex items-center justify-center
+        whitespace-nowrap rounded-md border
+        border-[#ead79c] bg-[#fdf6df]
+        px-2.5 py-1 text-xs font-semibold
+        text-[#806719]
+    ';
+@endphp
+
+<div id="detailRiwayatPage"
+     class="box-border w-full min-w-0 max-w-full space-y-5">
+
+    {{-- =========================================
+         INFORMASI KARYAWAN
+    ========================================= --}}
+
+    <section class="{{ $sectionClass }}">
+
+        {{-- HEADER BAGIAN --}}
+
+        <div class="{{ $sectionTitleClass }}">
+
+            <span aria-hidden="true"
+                  class="{{ $sectionLineClass }}">
+            </span>
+
+            <h2 class="text-base font-bold text-[#304c3f]">
+                Informasi Karyawan
+            </h2>
+
+            {{-- TOMBOL KEMBALI --}}
+
+            <a href="{{ route('hrd.riwayat.index') }}"
+               class="{{ $buttonClass }} {{ $outlineButtonClass }}">
+
+                Kembali
+            </a>
+
         </div>
 
-        <a href="{{ route('hrd.riwayat.index') }}"
-           class="inline-flex h-10 items-center justify-center
-                  gap-2 self-start rounded-lg
-                  border border-[#dfe5df] bg-white
-                  px-4 text-sm font-semibold text-[#304c3f]
-                  transition-colors hover:bg-[#f4f6f3]
-                  sm:self-auto">
+        <p class="mb-3 mt-4 text-sm leading-relaxed text-gray-500">
+            Informasi identitas dan jabatan karyawan saat ini.
+        </p>
 
-            <svg class="h-4 w-4"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2"
-                 viewBox="0 0 24 24">
+        {{-- =========================================
+             DATA KARYAWAN
+        ========================================= --}}
 
-                <path d="M15 18l-6-6 6-6"/>
+        <dl class="grid min-w-0 grid-cols-1
+                   gap-x-8 lg:grid-cols-2">
 
-            </svg>
+            {{-- NAMA KARYAWAN --}}
 
-            Kembali
-        </a>
+            <div class="{{ $fieldRowClass }}">
 
-    </div>
+                <dt class="{{ $fieldLabelClass }}">
+                    Nama Karyawan
+                </dt>
 
-
-    {{-- ============================================== --}}
-    {{-- INFORMASI KARYAWAN --}}
-    {{-- ============================================== --}}
-
-    <section class="w-full min-w-0 rounded-xl
-                    border border-[#e0e5df] bg-white p-5">
-
-        {{-- JUDUL SECTION --}}
-        <div class="mb-5 overflow-hidden rounded-lg
-                    bg-[#f4f6f3]">
-
-            <div class="rounded-l-md border-l-[5px]
-                        border-[#4c7b58] px-5 py-3">
-
-                <h2 class="text-base font-bold text-[#304c3f]">
-                    Informasi Karyawan
-                </h2>
+                <dd class="{{ $fieldValueClass }}">
+                    {{ $karyawan->nama ?? '-' }}
+                </dd>
 
             </div>
-
-        </div>
-
-
-        {{-- DATA KARYAWAN --}}
-        <div class="grid grid-cols-1 gap-x-8
-                    lg:grid-cols-2">
 
             {{-- NIK --}}
-            <div class="flex flex-col gap-1
-                        border-b border-[#e8ece8]
-                        py-4 sm:flex-row sm:items-start">
 
-                <p class="w-full flex-shrink-0 text-sm
-                          font-medium text-gray-500
-                          sm:w-40">
+            <div class="{{ $fieldRowClass }}">
+
+                <dt class="{{ $fieldLabelClass }}">
                     NIK
-                </p>
+                </dt>
 
-                <p class="min-w-0 flex-1 break-words
-                          text-sm font-semibold text-gray-800">
-                    {{ $karyawan->nik }}
-                </p>
-
-            </div>
-
-
-            {{-- NAMA --}}
-            <div class="flex flex-col gap-1
-                        border-b border-[#e8ece8]
-                        py-4 sm:flex-row sm:items-start">
-
-                <p class="w-full flex-shrink-0 text-sm
-                          font-medium text-gray-500
-                          sm:w-40">
-                    Nama Karyawan
-                </p>
-
-                <p class="min-w-0 flex-1 break-words
-                          text-sm font-semibold text-gray-800">
-                    {{ $karyawan->nama }}
-                </p>
+                <dd class="{{ $fieldValueClass }}">
+                    {{ $karyawan->nik ?? '-' }}
+                </dd>
 
             </div>
-
 
             {{-- DEPARTEMEN --}}
-            <div class="flex flex-col gap-1
-                        border-b border-[#e8ece8]
-                        py-4 sm:flex-row sm:items-start">
 
-                <p class="w-full flex-shrink-0 text-sm
-                          font-medium text-gray-500
-                          sm:w-40">
+            <div class="{{ $fieldRowClass }}">
+
+                <dt class="{{ $fieldLabelClass }}">
                     Departemen
-                </p>
+                </dt>
 
-                <p class="min-w-0 flex-1 break-words
-                          text-sm font-semibold text-gray-800">
+                <dd class="{{ $fieldValueClass }}">
                     {{ $karyawan->departemen?->nama_departemen ?? '-' }}
-                </p>
+                </dd>
 
             </div>
 
+            {{-- JABATAN SAAT INI --}}
 
-            {{-- JABATAN --}}
-            <div class="flex flex-col gap-1
-                        border-b border-[#e8ece8]
-                        py-4 sm:flex-row sm:items-start">
+            <div class="{{ $fieldRowClass }}">
 
-                <p class="w-full flex-shrink-0 text-sm
-                          font-medium text-gray-500
-                          sm:w-40">
+                <dt class="{{ $fieldLabelClass }}">
                     Jabatan Saat Ini
-                </p>
+                </dt>
 
-                <p class="min-w-0 flex-1 break-words
-                          text-sm font-semibold text-gray-800">
-                    {{ $karyawan->jabatan?->nama_jabatan ?? '-' }}
-                </p>
+                <dd class="{{ $fieldValueClass }} text-[#304c3f]">
+
+                    {{ $jabatanSaatIni?->nama_jabatan ?? '-' }}
+
+                </dd>
 
             </div>
 
+            {{-- LEVEL JABATAN --}}
 
-            {{-- LEVEL --}}
-            <div class="flex flex-col gap-1
-                        border-b border-[#e8ece8]
-                        py-4 sm:flex-row sm:items-start">
+            <div class="{{ $fieldRowClass }} !items-center">
 
-                <p class="w-full flex-shrink-0 text-sm
-                          font-medium text-gray-500
-                          sm:w-40">
+                <dt class="{{ $fieldLabelClass }}">
                     Level Jabatan
-                </p>
+                </dt>
 
-                <p class="min-w-0 flex-1 text-sm
-                          font-semibold text-gray-800">
+                <dd class="min-w-0">
 
-                    @if ($karyawan->jabatan?->level_jabatan)
-                        Level {{ $karyawan->jabatan->level_jabatan }}
+                    @if ($jabatanSaatIni)
+
+                        @if (
+                            mb_strtolower(
+                                trim($jabatanSaatIni->nama_jabatan ?? '')
+                            ) === 'crew'
+                        )
+
+                            <span class="{{ $badgeClass }}
+                                         border-gray-200
+                                         bg-gray-100
+                                         text-gray-600">
+
+                                Jabatan Awal
+
+                            </span>
+
+                        @else
+
+                            <span class="{{ $levelBadgeClass }}">
+
+                                {{ $formatLevel($jabatanSaatIni) }}
+
+                            </span>
+
+                        @endif
+
                     @else
-                        -
+
+                        <span class="text-sm text-gray-400">
+                            -
+                        </span>
+
                     @endif
 
-                </p>
+                </dd>
 
             </div>
-
 
             {{-- TANGGAL MASUK --}}
-            <div class="flex flex-col gap-1
-                        border-b border-[#e8ece8]
-                        py-4 sm:flex-row sm:items-start">
 
-                <p class="w-full flex-shrink-0 text-sm
-                          font-medium text-gray-500
-                          sm:w-40">
+            <div class="{{ $fieldRowClass }}">
+
+                <dt class="{{ $fieldLabelClass }}">
                     Tanggal Masuk
-                </p>
+                </dt>
 
-                <p class="min-w-0 flex-1 text-sm
-                          font-semibold text-gray-800">
+                <dd class="{{ $fieldValueClass }} tabular-nums">
 
-                    {{ $karyawan->tanggal_masuk
-                        ? \Carbon\Carbon::parse($karyawan->tanggal_masuk)->format('d M Y')
-                        : '-' }}
+                    {{ $formatTanggal($karyawan->tanggal_masuk) }}
 
-                </p>
+                </dd>
 
             </div>
 
-        </div>
+        </dl>
 
     </section>
 
+    {{-- =========================================
+         RIWAYAT JABATAN
+    ========================================= --}}
 
-    {{-- ============================================== --}}
-    {{-- RIWAYAT JABATAN --}}
-    {{-- ============================================== --}}
+    <section class="box-border w-full min-w-0
+                    max-w-full rounded-xl
+                    border border-[#e0e5df] bg-white">
 
-    <section class="w-full min-w-0 overflow-hidden
-                    rounded-xl border border-[#e0e5df]
-                    bg-white">
+        {{-- =========================================
+             HEADER DAN LIVE SEARCH
+        ========================================= --}}
 
-        <div class="p-5 pb-4">
+        <div class="flex min-w-0 flex-wrap items-center
+                    justify-between gap-3 border-b
+                    border-[#e0e5df] px-5 py-4">
 
-            {{-- JUDUL SECTION --}}
-            <div class="mb-3 overflow-hidden rounded-lg
-                        bg-[#f4f6f3]">
+            <h2 class="shrink-0 text-base font-bold text-[#304c3f]">
+                Riwayat Jabatan
+            </h2>
 
-                <div class="rounded-l-md border-l-[5px]
-                            border-[#4c7b58] px-5 py-3">
+            <div class="flex min-w-0 flex-1 basis-[430px]
+                        flex-wrap items-center justify-end gap-2">
 
-                    <h2 class="text-base font-bold text-[#304c3f]">
-                        Riwayat Jabatan
-                    </h2>
+                {{-- PENCARIAN RIWAYAT --}}
+
+                <div class="relative min-w-0 flex-1
+                            basis-[180px] max-w-[280px]">
+
+                    <svg aria-hidden="true"
+                         class="pointer-events-none absolute
+                                left-3 top-1/2 h-4 w-4
+                                -translate-y-1/2 text-gray-400"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <circle cx="11" cy="11" r="7"/>
+                        <path d="m16 16 4 4"/>
+
+                    </svg>
+
+                    <input
+                        type="search"
+                        id="searchRiwayatJabatan"
+                        placeholder="Cari riwayat jabatan..."
+                        aria-label="Cari riwayat jabatan"
+                        autocomplete="off"
+                        class="{{ $inputClass }} !pl-9"
+                    >
 
                 </div>
 
+                {{-- RESET PENCARIAN --}}
+
+                <button type="button"
+                        id="resetRiwayatJabatan"
+                        class="{{ $buttonClass }}
+                               {{ $outlineButtonClass }} w-[76px]">
+
+                    Reset
+
+                </button>
+
+                {{-- TOTAL RIWAYAT --}}
+
+                <span role="status"
+                      aria-live="polite"
+                      class="inline-flex shrink-0 items-center
+                             gap-2 px-2 text-xs text-gray-500">
+
+                    Total Riwayat
+
+                    <strong id="totalRiwayatJabatan"
+                            class="rounded-md bg-[#e8eee9]
+                                   px-3 py-1.5 font-semibold
+                                   tabular-nums text-[#304c3f]">
+
+                        {{ $totalRiwayat }}
+
+                    </strong>
+
+                </span>
+
             </div>
 
-            <p class="text-sm text-gray-500">
-                Daftar perubahan jabatan, kenaikan jabatan, dan
-                pemindahan jabatan selama masa kerja.
+        </div>
+
+        {{-- DESKRIPSI RIWAYAT --}}
+
+        <div class="border-b border-[#e0e5df]
+                    px-5 py-3">
+
+            <p class="text-xs leading-relaxed text-gray-500">
+                Daftar perubahan jabatan, pemindahan jabatan,
+                peningkatan skill melalui perubahan level,
+                dan kenaikan jabatan selama masa kerja.
             </p>
 
         </div>
 
+        {{-- =========================================
+             TABEL RIWAYAT JABATAN
+        ========================================= --}}
 
-        {{-- TABEL RIWAYAT JABATAN --}}
-        <div class="w-full min-w-0 overflow-x-auto">
+        <div class="w-full min-w-0 overflow-x-auto
+                    [scrollbar-width:thin]
+                    [scrollbar-color:#c4d0c7_#f4f6f3]">
 
-            <table class="w-full min-w-[1050px]
-                          border-collapse text-sm">
+            <table class="w-full min-w-[1100px]
+                          table-fixed border-collapse text-sm">
 
-                <thead class="bg-[#f4f6f3]">
+                <colgroup>
+                    <col class="w-[55px]">
+                    <col class="w-[20%]">
+                    <col class="w-[185px]">
+                    <col class="w-[125px]">
+                    <col class="w-[130px]">
+                    <col class="w-[145px]">
+                    <col>
+                </colgroup>
 
-                    <tr class="text-xs uppercase
-                               tracking-wide text-[#304c3f]">
+                {{-- HEADER TABEL --}}
 
-                        <th class="px-4 py-4 text-left font-bold">
+                <thead class="border-b border-[#e0e5df]
+                              bg-[#f4f6f3]">
+
+                    <tr>
+
+                        <th scope="col"
+                            class="{{ $tableHeaderClass }} text-center">
                             No
                         </th>
 
-                        <th class="px-4 py-4 text-left font-bold">
+                        <th scope="col"
+                            class="{{ $tableHeaderClass }} text-left">
                             Jabatan
                         </th>
 
-                        <th class="px-4 py-4 text-left font-bold">
+                        <th scope="col"
+                            class="{{ $tableHeaderClass }} text-left">
                             Jenis Perubahan
                         </th>
 
-                        <th class="px-4 py-4 text-left font-bold">
+                        <th scope="col"
+                            class="{{ $tableHeaderClass }} text-center">
                             Tanggal Mulai
                         </th>
 
-                        <th class="px-4 py-4 text-left font-bold">
+                        <th scope="col"
+                            class="{{ $tableHeaderClass }} text-center">
                             Tanggal Selesai
                         </th>
 
-                        <th class="px-4 py-4 text-center font-bold">
+                        <th scope="col"
+                            class="{{ $tableHeaderClass }} text-center">
                             Nilai Assessment
                         </th>
 
-                        <th class="px-4 py-4 text-left font-bold">
+                        <th scope="col"
+                            class="{{ $tableHeaderClass }} text-left">
                             Keterangan
                         </th>
 
@@ -281,71 +511,149 @@
 
                 </thead>
 
+                {{-- =========================================
+                     DATA RIWAYAT JABATAN
+                ========================================= --}}
 
                 <tbody class="divide-y divide-[#e8ece8]">
 
                     @forelse ($riwayatJabatans as $riwayat)
 
                         @php
+                            $jabatanRiwayat = $riwayat->jabatan;
+
                             $jenisPerubahan = $riwayat->jenis_perubahan;
 
-                            $warnaJenis = match ($jenisPerubahan) {
-                                'awal' => 'bg-gray-100 text-gray-600 border-gray-200',
-                                'kenaikan' => 'bg-[#e8f1ea] text-[#304c3f] border-[#d3e3d6]',
-                                'pemindahan' => 'bg-[#fff8e6] text-[#927018] border-[#f2e3ab]',
-                                default => 'bg-gray-100 text-gray-600 border-gray-200',
+                            /*
+                             * Peningkatan skill dapat tercatat sebagai
+                             * jenis perubahan "kenaikan".
+                             *
+                             * Gunakan jenis pengajuan apabila tersedia
+                             * agar label riwayat lebih akurat.
+                             */
+
+                            $jenisPengajuan =
+                                $riwayat->pengajuanPengembangan?->jenis_pengajuan;
+
+                            $jenisTampil = match ($jenisPengajuan) {
+                                'peningkatan_skill' => 'peningkatan_skill',
+                                'pemindahan_jabatan' => 'pemindahan',
+                                'kenaikan_jabatan' => 'kenaikan',
+                                default => $jenisPerubahan,
                             };
 
-                            $namaJenis = match ($jenisPerubahan) {
-                                'awal' => 'Jabatan Awal',
-                                'kenaikan' => 'Kenaikan Jabatan',
-                                'pemindahan' => 'Pemindahan Jabatan',
-                                default => ucfirst(
-                                    str_replace('_', ' ', $jenisPerubahan ?? '-')
-                                ),
-                            };
+                            $warnaJenis = $jenisClasses[$jenisTampil]
+                                ?? 'border-gray-200 bg-gray-100 text-gray-600';
+
+                            $namaJenis = $jenisLabels[$jenisTampil]
+                                ?? (ucfirst(str_replace(
+                                    '_',
+                                    ' ',
+                                    $jenisTampil ?? ''
+                                )) ?: '-');
+
+                            $nilaiAssessment =
+                                $riwayat->hasilAssessment?->nilai_akhir;
+
+                            $namaJabatan =
+                                $jabatanRiwayat?->nama_jabatan ?? '-';
+
+                            $levelJabatan =
+                                $formatLevel($jabatanRiwayat);
+
+                            $tanggalMulai =
+                                $formatTanggal($riwayat->tanggal_mulai);
+
+                            $tanggalSelesai =
+                                $formatTanggal($riwayat->tanggal_selesai);
+
+                            $keterangan =
+                                $riwayat->keterangan ?: '-';
+
+                            $dataSearch = implode(' ', [
+                                $namaJabatan,
+                                $levelJabatan,
+                                $namaJenis,
+                                $tanggalMulai,
+                                $riwayat->tanggal_selesai
+                                    ? $tanggalSelesai
+                                    : 'Masih Aktif',
+                                $nilaiAssessment !== null
+                                    ? number_format($nilaiAssessment, 2)
+                                    : '',
+                                $keterangan,
+                            ]);
                         @endphp
 
-                        <tr class="transition-colors
-                                   hover:bg-[#fafbf9]">
+                        <tr data-riwayat-row
+                            data-search="{{ $dataSearch }}"
+                            class="transition-colors duration-150
+                                   hover:bg-[#fafbf9]
+                                   [&[hidden]]:!hidden">
 
                             {{-- NOMOR --}}
-                            <td class="whitespace-nowrap
-                                       px-4 py-4 text-gray-600">
+
+                            <td data-riwayat-number
+                                class="{{ $tableBodyClass }}
+                                       text-center tabular-nums">
 
                                 {{ $loop->iteration }}
 
                             </td>
 
+                            {{-- =========================================
+                                 JABATAN
+                            ========================================= --}}
 
-                            {{-- JABATAN --}}
-                            <td class="px-4 py-4">
+                            <td class="{{ $tableBodyClass }}
+                                       [overflow-wrap:anywhere]">
 
-                                <p class="font-semibold text-gray-800">
-                                    {{ $riwayat->jabatan?->nama_jabatan ?? '-' }}
+                                <p class="font-semibold text-[#304c3f]">
+
+                                    {{ $namaJabatan }}
+
                                 </p>
 
-                                <p class="mt-1 text-xs text-gray-500">
+                                @if ($jabatanRiwayat)
 
-                                    @if ($riwayat->jabatan?->level_jabatan)
-                                        Level {{ $riwayat->jabatan->level_jabatan }}
+                                    @if (
+                                        mb_strtolower(trim($namaJabatan))
+                                        === 'crew'
+                                    )
+
+                                        <span class="mt-1.5 inline-flex
+                                                     rounded-md border
+                                                     border-gray-200
+                                                     bg-gray-100
+                                                     px-2.5 py-1
+                                                     text-xs font-medium
+                                                     text-gray-600">
+
+                                            Jabatan Awal
+
+                                        </span>
+
                                     @else
-                                        -
+
+                                        <span class="{{ $levelBadgeClass }} mt-1.5">
+
+                                            {{ $levelJabatan }}
+
+                                        </span>
+
                                     @endif
 
-                                </p>
+                                @endif
 
                             </td>
 
+                            {{-- =========================================
+                                 JENIS PERUBAHAN
+                            ========================================= --}}
 
-                            {{-- JENIS PERUBAHAN --}}
-                            <td class="px-4 py-4">
+                            <td class="{{ $tableBodyClass }}">
 
-                                <span class="inline-flex items-center
-                                             justify-center whitespace-nowrap
-                                             rounded-md border
-                                             px-3 py-1.5
-                                             text-xs font-semibold
+                                <span class="{{ $badgeClass }}
                                              {{ $warnaJenis }}">
 
                                     {{ $namaJenis }}
@@ -354,40 +662,47 @@
 
                             </td>
 
-
                             {{-- TANGGAL MULAI --}}
-                            <td class="whitespace-nowrap
-                                       px-4 py-4 text-gray-700">
 
-                                {{ $riwayat->tanggal_mulai
-                                    ? \Carbon\Carbon::parse($riwayat->tanggal_mulai)->format('d M Y')
-                                    : '-' }}
+                            <td class="{{ $tableBodyClass }}
+                                       whitespace-nowrap
+                                       text-center tabular-nums">
+
+                                {{ $tanggalMulai }}
 
                             </td>
 
+                            {{-- =========================================
+                                 TANGGAL SELESAI
+                            ========================================= --}}
 
-                            {{-- TANGGAL SELESAI --}}
-                            <td class="whitespace-nowrap
-                                       px-4 py-4">
+                            <td class="{{ $tableBodyClass }}
+                                       whitespace-nowrap text-center">
 
                                 @if ($riwayat->tanggal_selesai)
 
-                                    <span class="text-gray-700">
+                                    <span class="tabular-nums text-gray-700">
 
-                                        {{ \Carbon\Carbon::parse(
-                                            $riwayat->tanggal_selesai
-                                        )->format('d M Y') }}
+                                        {{ $tanggalSelesai }}
 
                                     </span>
 
                                 @else
 
                                     <span class="inline-flex items-center
-                                                 gap-2 text-xs font-semibold
+                                                 justify-center gap-1.5
+                                                 rounded-md border
+                                                 border-[#d3e3d6]
+                                                 bg-[#edf3ee]
+                                                 px-2.5 py-1.5
+                                                 text-xs font-semibold
                                                  text-[#4c7b58]">
 
-                                        <span class="h-2 w-2 rounded-full
-                                                     bg-[#4c7b58]"></span>
+                                        <span aria-hidden="true"
+                                              class="h-1.5 w-1.5
+                                                     shrink-0 rounded-full
+                                                     bg-[#4c7b58]">
+                                        </span>
 
                                         Masih Aktif
 
@@ -397,16 +712,19 @@
 
                             </td>
 
+                            {{-- =========================================
+                                 NILAI ASSESSMENT
+                            ========================================= --}}
 
-                            {{-- NILAI ASSESSMENT --}}
-                            <td class="px-4 py-4 text-center">
+                            <td class="{{ $tableBodyClass }}
+                                       text-center tabular-nums">
 
-                                @if ($riwayat->hasilAssessment)
+                                @if ($nilaiAssessment !== null)
 
-                                    <span class="font-bold text-[#304c3f]">
+                                    <span class="font-semibold text-[#304c3f]">
 
                                         {{ number_format(
-                                            $riwayat->hasilAssessment->nilai_akhir,
+                                            $nilaiAssessment,
                                             2
                                         ) }}
 
@@ -422,11 +740,16 @@
 
                             </td>
 
+                            {{-- =========================================
+                                 KETERANGAN
+                            ========================================= --}}
 
-                            {{-- KETERANGAN --}}
-                            <td class="px-4 py-4 text-gray-600">
+                            <td class="{{ $tableBodyClass }}
+                                       [overflow-wrap:anywhere]">
 
-                                {{ $riwayat->keterangan ?: '-' }}
+                                <p class="m-0 whitespace-pre-line
+                                          text-sm leading-relaxed
+                                          text-gray-600">{{ $keterangan }}</p>
 
                             </td>
 
@@ -434,25 +757,34 @@
 
                     @empty
 
+                        {{-- =========================================
+                             BELUM ADA RIWAYAT
+                        ========================================= --}}
+
                         <tr>
+
                             <td colspan="7"
-                                class="px-6 py-12 text-center">
+                                class="px-5 py-12 text-center">
 
                                 <div class="flex flex-col
                                             items-center gap-2">
 
-                                    <div class="flex h-12 w-12
+                                    <div class="mb-1 flex h-12 w-12
                                                 items-center justify-center
                                                 rounded-xl bg-[#f4f6f3]">
 
-                                        <svg class="h-6 w-6 text-gray-400"
+                                        <svg aria-hidden="true"
+                                             class="h-6 w-6 text-[#9caf9f]"
+                                             viewBox="0 0 24 24"
                                              fill="none"
                                              stroke="currentColor"
                                              stroke-width="1.5"
-                                             viewBox="0 0 24 24">
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round">
 
                                             <rect x="5" y="4"
-                                                  width="14" height="17"
+                                                  width="14"
+                                                  height="17"
                                                   rx="2"/>
 
                                             <path d="M9 9h6M9 13h6M9 17h4"/>
@@ -461,21 +793,83 @@
 
                                     </div>
 
-                                    <p class="text-sm font-semibold
-                                              text-gray-600">
-                                        Belum ada riwayat jabatan.
+                                    <p class="text-sm font-semibold text-gray-700">
+
+                                        Belum ada riwayat jabatan
+
                                     </p>
 
-                                    <p class="text-xs text-gray-400">
-                                        Perubahan jabatan akan ditampilkan di sini.
+                                    <p class="text-xs text-gray-500">
+
+                                        Perubahan jabatan karyawan
+                                        akan ditampilkan di sini.
+
                                     </p>
 
                                 </div>
 
                             </td>
+
                         </tr>
 
                     @endforelse
+
+                    {{-- =========================================
+                         HASIL PENCARIAN KOSONG
+                    ========================================= --}}
+
+                    @if ($totalRiwayat > 0)
+
+                        <tr id="emptySearchRiwayat"
+                            hidden
+                            class="[&[hidden]]:!hidden">
+
+                            <td colspan="7"
+                                class="px-5 py-12 text-center">
+
+                                <svg aria-hidden="true"
+                                     class="mx-auto mb-3 h-10 w-10
+                                            text-[#9caf9f]"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.5"
+                                     stroke-linecap="round">
+
+                                    <circle cx="10" cy="10" r="6"/>
+                                    <path d="m15 15 5 5"/>
+
+                                </svg>
+
+                                <p class="text-sm font-semibold text-gray-700">
+
+                                    Riwayat jabatan tidak ditemukan
+
+                                </p>
+
+                                <p class="mt-1.5 text-xs text-gray-500">
+
+                                    Coba gunakan nama jabatan,
+                                    level, atau jenis perubahan yang berbeda.
+
+                                </p>
+
+                                <button type="button"
+                                        data-reset-riwayat
+                                        class="mt-4 text-sm font-semibold
+                                               text-[#4c7b58]
+                                               hover:text-[#2c4a3e]
+                                               hover:underline">
+
+                                    Reset Pencarian
+
+                                </button>
+
+                            </td>
+
+                        </tr>
+
+                    @endif
 
                 </tbody>
 
@@ -483,274 +877,267 @@
 
         </div>
 
-    </section>
+        {{-- =========================================
+             INFORMASI JUMLAH RIWAYAT
+        ========================================= --}}
 
+        @if ($totalRiwayat > 0)
 
-    {{-- ============================================== --}}
-    {{-- RIWAYAT SKILL --}}
-    {{-- ============================================== --}}
+            <div class="border-t border-[#e0e5df]
+                        px-5 py-4">
 
-    <section class="w-full min-w-0 overflow-hidden
-                    rounded-xl border border-[#e0e5df]
-                    bg-white">
+                <p class="text-xs leading-relaxed text-gray-500">
 
-        <div class="p-5 pb-4">
+                    Menampilkan
 
-            {{-- JUDUL SECTION --}}
-            <div class="mb-3 overflow-hidden rounded-lg
-                        bg-[#f4f6f3]">
+                    <strong id="jumlahRiwayatTampil"
+                            class="font-semibold
+                                   tabular-nums text-[#304c3f]">
 
-                <div class="rounded-l-md border-l-[5px]
-                            border-[#4c7b58] px-5 py-3">
+                        {{ $totalRiwayat }}
 
-                    <h2 class="text-base font-bold text-[#304c3f]">
-                        Riwayat Skill
-                    </h2>
+                    </strong>
 
-                </div>
+                    dari
+
+                    <strong class="font-semibold
+                                   tabular-nums text-[#304c3f]">
+
+                        {{ $totalRiwayat }}
+
+                    </strong>
+
+                    data riwayat jabatan
+
+                </p>
 
             </div>
 
-            <p class="text-sm text-gray-500">
-                Perkembangan keterampilan dan peningkatan level
-                kompetensi karyawan.
-            </p>
-
-        </div>
-
-
-        {{-- TABEL RIWAYAT SKILL --}}
-        <div class="w-full min-w-0 overflow-x-auto">
-
-            <table class="w-full min-w-[1050px]
-                          border-collapse text-sm">
-
-                <thead class="bg-[#f4f6f3]">
-
-                    <tr class="text-xs uppercase
-                               tracking-wide text-[#304c3f]">
-
-                        <th class="px-4 py-4 text-left font-bold">
-                            No
-                        </th>
-
-                        <th class="px-4 py-4 text-left font-bold">
-                            Skill
-                        </th>
-
-                        <th class="px-4 py-4 text-center font-bold">
-                            Level Sebelum
-                        </th>
-
-                        <th class="px-4 py-4 text-center font-bold">
-                            Level Sesudah
-                        </th>
-
-                        <th class="px-4 py-4 text-left font-bold">
-                            Tanggal Perubahan
-                        </th>
-
-                        <th class="px-4 py-4 text-center font-bold">
-                            Nilai Assessment
-                        </th>
-
-                        <th class="px-4 py-4 text-left font-bold">
-                            Keterangan
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-
-                <tbody class="divide-y divide-[#e8ece8]">
-
-                    @forelse ($riwayatSkills as $riwayat)
-
-                        <tr class="transition-colors
-                                   hover:bg-[#fafbf9]">
-
-                            {{-- NOMOR --}}
-                            <td class="whitespace-nowrap
-                                       px-4 py-4 text-gray-600">
-
-                                {{ $loop->iteration }}
-
-                            </td>
-
-
-                            {{-- SKILL --}}
-                            <td class="px-4 py-4">
-
-                                <p class="font-semibold text-gray-800">
-                                    {{ $riwayat->skill?->nama_skill ?? '-' }}
-                                </p>
-
-                            </td>
-
-
-                            {{-- LEVEL SEBELUM --}}
-                            <td class="px-4 py-4 text-center">
-
-                                <span class="inline-flex items-center
-                                             justify-center rounded-md
-                                             border border-gray-200
-                                             bg-gray-100 px-3 py-1.5
-                                             text-xs font-semibold
-                                             text-gray-600">
-
-                                    Level {{ $riwayat->level_sebelum }}
-
-                                </span>
-
-                            </td>
-
-
-                            {{-- LEVEL SESUDAH --}}
-                            <td class="px-4 py-4 text-center">
-
-                                <span class="inline-flex items-center
-                                             justify-center rounded-md
-                                             border border-[#d3e3d6]
-                                             bg-[#e8f1ea] px-3 py-1.5
-                                             text-xs font-semibold
-                                             text-[#304c3f]">
-
-                                    Level {{ $riwayat->level_sesudah }}
-
-                                </span>
-
-                            </td>
-
-
-                            {{-- TANGGAL PERUBAHAN --}}
-                            <td class="whitespace-nowrap
-                                       px-4 py-4 text-gray-700">
-
-                                {{ $riwayat->tanggal_perubahan
-                                    ? \Carbon\Carbon::parse($riwayat->tanggal_perubahan)->format('d M Y')
-                                    : '-' }}
-
-                            </td>
-
-
-                            {{-- NILAI ASSESSMENT --}}
-                            <td class="px-4 py-4 text-center">
-
-                                @if ($riwayat->hasilAssessment)
-
-                                    <span class="font-bold text-[#304c3f]">
-
-                                        {{ number_format(
-                                            $riwayat->hasilAssessment->nilai_akhir,
-                                            2
-                                        ) }}
-
-                                    </span>
-
-                                @else
-
-                                    <span class="text-gray-400">
-                                        -
-                                    </span>
-
-                                @endif
-
-                            </td>
-
-
-                            {{-- KETERANGAN --}}
-                            <td class="px-4 py-4 text-gray-600">
-
-                                {{ $riwayat->keterangan ?: '-' }}
-
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="7"
-                                class="px-6 py-12 text-center">
-
-                                <div class="flex flex-col
-                                            items-center gap-2">
-
-                                    <div class="flex h-12 w-12
-                                                items-center justify-center
-                                                rounded-xl bg-[#f4f6f3]">
-
-                                        <svg class="h-6 w-6 text-gray-400"
-                                             fill="none"
-                                             stroke="currentColor"
-                                             stroke-width="1.5"
-                                             viewBox="0 0 24 24">
-
-                                            <rect x="5" y="4"
-                                                  width="14" height="17"
-                                                  rx="2"/>
-
-                                            <path d="M9 9h6M9 13h6M9 17h4"/>
-
-                                        </svg>
-
-                                    </div>
-
-                                    <p class="text-sm font-semibold
-                                              text-gray-600">
-                                        Belum ada riwayat skill.
-                                    </p>
-
-                                    <p class="text-xs text-gray-400">
-                                        Perkembangan skill akan ditampilkan di sini.
-                                    </p>
-
-                                </div>
-
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
+        @endif
 
     </section>
 
-
-    {{-- ============================================== --}}
-    {{-- TOMBOL KEMBALI BAWAH --}}
-    {{-- ============================================== --}}
-
-    <div class="flex justify-end">
-
-        <a href="{{ route('hrd.riwayat.index') }}"
-           class="inline-flex h-10 items-center justify-center
-                  gap-2 rounded-lg border border-[#dfe5df]
-                  bg-white px-5 text-sm font-semibold
-                  text-[#304c3f] transition-colors
-                  hover:bg-[#f4f6f3]">
-
-            <svg class="h-4 w-4"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2"
-                 viewBox="0 0 24 24">
-
-                <path d="M15 18l-6-6 6-6"/>
-
-            </svg>
-
-            Kembali ke Riwayat Karyawan
-
-        </a>
-
-    </div>
-
 </div>
+
+{{-- =========================================
+     JAVASCRIPT LIVE SEARCH RIWAYAT JABATAN
+========================================= --}}
+
+<script>
+    (() => {
+
+        const page = document.getElementById(
+            'detailRiwayatPage'
+        );
+
+        if (!page) return;
+
+        const searchInput = page.querySelector(
+            '#searchRiwayatJabatan'
+        );
+
+        const resetButton = page.querySelector(
+            '#resetRiwayatJabatan'
+        );
+
+        const totalData = page.querySelector(
+            '#totalRiwayatJabatan'
+        );
+
+        const jumlahTampil = page.querySelector(
+            '#jumlahRiwayatTampil'
+        );
+
+        const emptySearch = page.querySelector(
+            '#emptySearchRiwayat'
+        );
+
+        const rows = Array.from(
+            page.querySelectorAll('[data-riwayat-row]')
+        );
+
+        if (!searchInput || !resetButton || !totalData) {
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | NORMALISASI PENCARIAN
+        |--------------------------------------------------------------------------
+        */
+
+        const normalize = (value) => {
+
+            return String(value ?? '')
+                .toLowerCase()
+                .trim()
+                .replace(/\s+/g, ' ');
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER RIWAYAT JABATAN
+        |--------------------------------------------------------------------------
+        */
+
+        const filterRiwayat = () => {
+
+            const keyword = normalize(
+                searchInput.value
+            );
+
+            const keywords = keyword
+                .split(' ')
+                .filter(Boolean);
+
+            let visibleCount = 0;
+
+            rows.forEach((row) => {
+
+                const searchData = normalize(
+                    row.dataset.search
+                );
+
+                /*
+                 * Semua kata pencarian harus
+                 * ditemukan dalam data riwayat.
+                 */
+
+                const isMatch = keywords.every(
+                    word => searchData.includes(word)
+                );
+
+                // Tampilkan atau sembunyikan baris.
+                row.hidden = !isMatch;
+
+                if (isMatch) {
+
+                    visibleCount++;
+
+                    // Perbarui nomor urut.
+                    const numberCell = row.querySelector(
+                        '[data-riwayat-number]'
+                    );
+
+                    if (numberCell) {
+
+                        numberCell.textContent =
+                            visibleCount;
+
+                    }
+
+                }
+
+            });
+
+            /*
+             * Perbarui total hasil pencarian.
+             */
+
+            totalData.textContent = visibleCount;
+
+            if (jumlahTampil) {
+
+                jumlahTampil.textContent =
+                    visibleCount;
+
+            }
+
+            /*
+             * Tampilkan pesan jika hasil kosong.
+             */
+
+            if (emptySearch) {
+
+                emptySearch.hidden =
+                    visibleCount !== 0;
+
+            }
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESET PENCARIAN
+        |--------------------------------------------------------------------------
+        */
+
+        const resetFilter = () => {
+
+            searchInput.value = '';
+
+            filterRiwayat();
+
+            searchInput.focus();
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | EVENT LIVE SEARCH
+        |--------------------------------------------------------------------------
+        */
+
+        searchInput.addEventListener('input', (event) => {
+
+            if (!event.isComposing) {
+
+                filterRiwayat();
+
+            }
+
+        });
+
+        searchInput.addEventListener(
+            'compositionend',
+            filterRiwayat
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | EVENT TOMBOL RESET
+        |--------------------------------------------------------------------------
+        */
+
+        resetButton.addEventListener(
+            'click',
+            resetFilter
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESET KETIKA HASIL PENCARIAN KOSONG
+        |--------------------------------------------------------------------------
+        */
+
+        page.addEventListener('click', (event) => {
+
+            if (!(event.target instanceof Element)) {
+                return;
+            }
+
+            const resetEmpty = event.target.closest(
+                '[data-reset-riwayat]'
+            );
+
+            if (resetEmpty) {
+
+                resetFilter();
+
+            }
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | INISIALISASI
+        |--------------------------------------------------------------------------
+        */
+
+        filterRiwayat();
+
+    })();
+</script>
 
 @endsection

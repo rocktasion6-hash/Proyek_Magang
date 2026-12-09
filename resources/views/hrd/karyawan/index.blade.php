@@ -1,391 +1,1951 @@
 @extends('layouts.hrd')
 
 @section('title', 'Manajemen Karyawan')
-@section('page_title')
-    <h1 class="leading-tight">Manajemen Karyawan</h1>
-    <p class="mt-1 text-xs font-normal leading-snug text-gray-600">Mengelola data karyawan perusahaan.</p>
-@endsection
+@section('page_title', 'Manajemen Karyawan')
+@section('page_description', 'Mengelola data karyawan perusahaan.')
 
 @section('content')
 
-<div id="daftar-karyawan" class="w-full max-w-none">
+@php
 
-    {{-- ======================================
+    /*
+    |--------------------------------------------------------------------------
+    | DATA KARYAWAN
+    |--------------------------------------------------------------------------
+    */
+
+    $totalKaryawan = $karyawans->total();
+
+    $firstNum = $karyawans->firstItem() ?? 0;
+
+    $lastNum = $karyawans->lastItem() ?? 0;
+
+    /*
+    |--------------------------------------------------------------------------
+    | CLASS TAILWIND
+    |--------------------------------------------------------------------------
+    */
+
+    $sectionClass = '
+        box-border w-full min-w-0 max-w-full
+        rounded-xl border border-[#e0e5df]
+        bg-white
+    ';
+
+    $buttonClass = '
+        inline-flex h-10 shrink-0
+        cursor-pointer items-center justify-center
+        gap-2 whitespace-nowrap rounded-lg
+        border px-4 text-sm font-semibold
+        no-underline transition-colors duration-200
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+    ';
+
+    $greenButtonClass = '
+        border-[#4c7b58] bg-[#4c7b58]
+        text-white
+        hover:border-[#2c4a3e]
+        hover:bg-[#2c4a3e]
+        focus-visible:outline-[#4c7b58]
+    ';
+
+    $outlineButtonClass = '
+        border-[#dce3dc] bg-white
+        text-[#304c3f]
+        hover:border-[#4c7b58]
+        hover:bg-[#f4f6f3]
+        focus-visible:outline-[#4c7b58]
+    ';
+
+    $redButtonClass = '
+        border-red-300 bg-white
+        text-red-600
+        hover:border-red-600
+        hover:bg-red-50
+        focus-visible:outline-red-600
+    ';
+
+    $inputClass = '
+        box-border block h-10 w-full min-w-0
+        rounded-lg border border-[#dce3dc]
+        bg-white px-3 text-sm text-gray-800
+        outline-none placeholder:text-gray-400
+        transition-colors duration-200
+        focus:border-[#4c7b58]
+        focus:ring-2 focus:ring-[#4c7b58]/15
+    ';
+
+    $selectClass = '
+        box-border block h-10 min-w-0
+        cursor-pointer rounded-lg border
+        border-[#dce3dc] bg-white px-3
+        text-sm text-gray-800 outline-none
+        transition-colors duration-200
+        focus:border-[#4c7b58]
+        focus:ring-2 focus:ring-[#4c7b58]/15
+    ';
+
+    $tableHeaderClass = '
+        px-4 py-3.5 text-xs
+        font-bold text-[#304c3f]
+        align-middle whitespace-nowrap
+    ';
+
+    $tableBodyClass = '
+        px-4 py-4 text-sm
+        leading-relaxed align-middle
+        text-gray-700
+    ';
+
+    $dropdownLinkClass = '
+        block rounded-md px-3 py-2.5
+        text-sm text-[#304c3f]
+        transition-colors duration-150
+        hover:bg-[#edf3ee]
+    ';
+
+@endphp
+
+<div id="daftar-karyawan"
+     class="box-border w-full min-w-0
+            max-w-full space-y-5">
+
+    {{-- =========================================
          PESAN BERHASIL
-    ====================================== --}}
-    @if(session('success'))
+    ========================================= --}}
 
-        <div
-            role="status"
-            class="mb-5 rounded-lg border border-[#D1DBD4] border-l-4 border-l-[#438452] bg-[#F5F6EF] px-4 py-3 text-[14.5px] font-medium text-[#214B38]"
-        >
+    @if (session('success'))
+
+        <div role="status"
+             class="flex items-center gap-3
+                    rounded-lg border
+                    border-[#d3e3d6]
+                    border-l-4 border-l-[#4c7b58]
+                    bg-[#edf3ee] px-4 py-3.5
+                    text-sm font-medium
+                    text-[#304c3f]">
+
+            <svg
+                aria-hidden="true"
+                class="h-5 w-5 shrink-0 text-[#4c7b58]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 3 3 5-6"/>
+
+            </svg>
+
             {{ session('success') }}
+
         </div>
 
     @endif
 
-    {{-- ======================================
-         FILTER KARYAWAN
-    ====================================== --}}
-    <section class="overflow-hidden rounded-xl border border-[#E2E8E4] bg-white">
-    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8E4] px-5 py-4">
-        <h2 class="text-base font-bold text-[#304c3f]">Daftar Karyawan</h2>
+    {{-- =========================================
+         DAFTAR KARYAWAN
+    ========================================= --}}
 
-        <form
-            method="GET"
-            action="{{ route('hrd.karyawan.index') }}"
-            class="flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full"
-        >
+    <section class="{{ $sectionClass }}">
 
-            {{-- PENCARIAN --}}
-            <input
-                type="text"
-                name="search"
-                placeholder="Cari nama atau NIK..."
-                value="{{ request('search') }}"
-                class="h-11 min-w-0 w-56 max-sm:w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-gray-900 outline-none transition-colors focus:border-[#438452] focus:ring-2 focus:ring-[#438452]/20"
-            >
+        {{-- =========================================
+             HEADER DAN LIVE FILTER
+        ========================================= --}}
 
-            {{-- FILTER DEPARTEMEN --}}
-            <select
-                name="departemen_id"
-                class="h-11 min-w-[150px] rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-[14.5px] text-gray-900 outline-none transition-colors focus:border-[#438452] focus:ring-2 focus:ring-[#438452]/20 max-sm:w-full max-sm:min-w-0"
-            >
-                <option value="">
-                    Semua Departemen
-                </option>
+        <div class="flex min-w-0 flex-wrap
+                    items-center justify-between
+                    gap-3 border-b border-[#e0e5df]
+                    px-5 py-4">
 
-                @foreach($departemens as $departemen)
-                    <option
-                        value="{{ $departemen->id }}"
-                        {{ request('departemen_id') == $departemen->id ? 'selected' : '' }}
-                    >
-                        {{ $departemen->nama_departemen }}
+            <h2 class="shrink-0 text-base
+                       font-bold text-[#304c3f]">
+
+                Daftar Karyawan
+
+            </h2>
+
+            {{-- =========================================
+                 FORM LIVE FILTER
+            ========================================= --}}
+
+            <form
+                id="formFilterKaryawan"
+                method="GET"
+                action="{{ route('hrd.karyawan.index') }}"
+
+                class="flex min-w-0 flex-1
+                       basis-[650px] flex-wrap
+                       items-center justify-end gap-2">
+
+                {{-- =========================================
+                     PENCARIAN NAMA ATAU NIK
+                ========================================= --}}
+
+                <div class="relative min-w-0 flex-1
+                            basis-[180px] max-w-[260px]">
+
+                    <svg
+                        aria-hidden="true"
+
+                        class="pointer-events-none
+                               absolute left-3 top-1/2
+                               h-4 w-4 -translate-y-1/2
+                               text-gray-400"
+
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <circle cx="11" cy="11" r="7"/>
+                        <path d="m16 16 4 4"/>
+
+                    </svg>
+
+                    <input
+                        type="search"
+                        id="searchKaryawan"
+                        name="search"
+
+                        value="{{ request('search') }}"
+
+                        placeholder="Cari nama atau NIK..."
+
+                        aria-label="Cari nama atau NIK karyawan"
+
+                        autocomplete="off"
+
+                        class="{{ $inputClass }} !pl-9">
+
+                </div>
+
+                {{-- =========================================
+                     FILTER DEPARTEMEN
+                ========================================= --}}
+
+                <select
+                    id="filterDepartemenKaryawan"
+                    name="departemen_id"
+
+                    aria-label="Filter departemen"
+
+                    class="{{ $selectClass }}
+                           w-[170px] max-sm:flex-1">
+
+                    <option value="">
+
+                        Semua Departemen
+
                     </option>
-                @endforeach
-            </select>
 
-            {{-- FILTER STATUS --}}
-            <select
-                name="status"
-                id="filterStatus"
-                class="h-11 min-w-[150px] rounded-lg border px-3.5 text-[14.5px] outline-none transition-colors focus:border-[#438452] focus:ring-2 focus:ring-[#438452]/20 max-sm:w-full max-sm:min-w-0
-                    {{ request('status') === 'aktif'
-                        ? 'border-[#438452] bg-[#F5F6EF] font-semibold text-[#214B38]'
-                        : (request('status') === 'nonaktif'
-                            ? 'border-red-200 bg-red-50 font-semibold text-red-800'
-                            : 'border-[#CBD5E1] bg-white text-gray-900') }}"
-            >
-                <option value="">
-                    Semua Status
-                </option>
+                    @foreach ($departemens as $departemen)
 
-                <option
-                    value="aktif"
-                    {{ request('status') === 'aktif' ? 'selected' : '' }}
-                >
-                    Aktif
-                </option>
+                        <option
+                            value="{{ $departemen->id }}"
 
-                <option
-                    value="nonaktif"
-                    {{ request('status') === 'nonaktif' ? 'selected' : '' }}
-                >
-                    Nonaktif
-                </option>
-            </select>
+                            @selected(request('departemen_id') == $departemen->id)>
 
-            {{-- TOMBOL FILTER - HIJAU --}}
-            <button
-                type="submit"
-                class="inline-flex h-11 cursor-pointer items-center justify-center rounded-lg border border-[#438452] bg-[#438452] px-[18px] text-[14.5px] font-semibold text-white transition-colors duration-200 hover:border-[#356C42] hover:bg-[#356C42]"
-            >
-                Filter
-            </button>
+                            {{ $departemen->nama_departemen }}
 
-            {{-- Reset filter --}}
-            @if(
-                request()->filled('search') ||
-                request()->filled('departemen_id') ||
-                request()->filled('status')
-            )
+                        </option>
+
+                    @endforeach
+
+                </select>
+
+                {{-- =========================================
+                     FILTER STATUS
+                ========================================= --}}
+
+                <select
+                    id="filterStatusKaryawan"
+                    name="status"
+
+                    aria-label="Filter status karyawan"
+
+                    class="{{ $selectClass }}
+                           w-[140px] max-sm:flex-1
+
+                           {{ request('status') === 'aktif'
+                                ? '!border-[#d3e3d6] !bg-[#edf3ee] !text-[#304c3f] font-semibold'
+                                : (request('status') === 'nonaktif'
+                                    ? '!border-red-200 !bg-red-50 !text-red-700 font-semibold'
+                                    : '') }}">
+
+                    <option value="">
+
+                        Semua Status
+
+                    </option>
+
+                    <option
+                        value="aktif"
+                        @selected(request('status') === 'aktif')>
+
+                        Aktif
+
+                    </option>
+
+                    <option
+                        value="nonaktif"
+                        @selected(request('status') === 'nonaktif')>
+
+                        Nonaktif
+
+                    </option>
+
+                </select>
+
+                {{-- =========================================
+                     TOMBOL RESET
+                ========================================= --}}
+
                 <a
+                    id="resetFilterKaryawan"
+
                     href="{{ route('hrd.karyawan.index') }}"
-                    class="inline-flex h-11 items-center justify-center rounded-lg border border-[#438452] bg-white px-[18px] text-[14.5px] font-semibold text-[#214B38] no-underline transition-colors duration-200 hover:bg-[#F5F6EF] hover:text-[#214B38]"
-                >
+
+                    class="{{ $buttonClass }}
+                           {{ $outlineButtonClass }}
+                           w-[76px]">
+
                     Reset
+
                 </a>
-            @endif
 
-            <span class="inline-flex items-center gap-2 px-2 text-xs text-gray-600">
-                Total Karyawan <strong class="rounded-md bg-[#e8ede9] px-3 py-1.5 text-[#304c3f]">{{ $karyawans->total() }}</strong>
-            </span>
-        </form>
-    </div>
+                {{-- =========================================
+                     TOTAL KARYAWAN
+                ========================================= --}}
 
-    {{-- ======================================
-         TABEL KARYAWAN
-    ====================================== --}}
-    <div class="w-full overflow-x-auto">
+                <span
+                    id="totalKaryawan"
 
-        <table class="w-full min-w-[960px] border-collapse text-left">
+                    role="status"
+                    aria-live="polite"
 
-            <thead>
-                <tr class="border-b border-[#D8E0DA] bg-[#f4f6f3]">
+                    class="inline-flex shrink-0
+                           items-center gap-2
+                           px-2 text-xs text-gray-500">
 
-                    <th class="w-16 px-4 py-3.5 text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
-                        No
-                    </th>
+                    Total Karyawan
 
-                    <th class="px-4 py-3.5 text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
-                        NIK
-                    </th>
+                    <strong class="rounded-md bg-[#e8eee9]
+                                   px-3 py-1.5
+                                   font-semibold tabular-nums
+                                   text-[#304c3f]">
 
-                    <th class="px-4 py-3.5 text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
-                        Nama
-                    </th>
+                        {{ $totalKaryawan }}
 
-                    <th class="px-4 py-3.5 text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
-                        PT/Perusahaan
-                    </th>
+                    </strong>
 
-                    <th class="px-4 py-3.5 text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
-                        Departemen
-                    </th>
+                </span>
 
-                    <th class="px-4 py-3.5 text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
-                        Jabatan
-                    </th>
+            </form>
 
-                    <th class="px-4 py-3.5 text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
-                        Status
-                    </th>
+        </div>
 
-                    <th class="w-[220px] px-4 py-3.5 text-[13px] font-bold uppercase tracking-wide text-[#214B38]">
-                        Aksi
-                    </th>
+        {{-- =========================================
+             STATUS LIVE FILTER
+        ========================================= --}}
 
-                </tr>
-            </thead>
+        <div
+            id="statusFilterKaryawan"
+            role="status"
+            aria-live="polite"
+            class="sr-only">
+        </div>
 
-            <tbody class="divide-y divide-gray-200">
+        {{-- =========================================
+             HASIL FILTER DAN PAGINATION
+        ========================================= --}}
 
-                @forelse($karyawans as $karyawan)
+        <div
+            id="karyawanResults"
 
-                    <tr class="transition-colors duration-150 hover:bg-[#F5F6EF]">
+            aria-busy="false"
 
-                        {{-- NOMOR --}}
-                        <td class="px-4 py-3.5 text-[14.5px] text-gray-800">
-                            {{ $karyawans->firstItem() + $loop->index }}
-                        </td>
+            class="min-w-0 transition-opacity
+                   duration-150">
+
+            {{-- =========================================
+                 TABEL KARYAWAN
+            ========================================= --}}
+
+            <div
+                data-karyawan-table-wrapper
+
+                class="w-full min-w-0
+                       overflow-x-auto
+                       [scrollbar-width:thin]
+                       [scrollbar-color:#c4d0c7_#f4f6f3]">
+
+                <table class="w-full min-w-[1100px]
+                              table-fixed border-collapse
+                              text-sm">
+
+                    {{-- =========================================
+                         LEBAR KOLOM
+                    ========================================= --}}
+
+                    <colgroup>
+
+                        {{-- No --}}
+                        <col class="w-[48px]">
 
                         {{-- NIK --}}
-                        <td class="px-4 py-3.5 text-[14.5px] text-gray-800">
-                            {{ $karyawan->nik }}
-                        </td>
+                        <col class="w-[110px]">
 
-                        {{-- NAMA --}}
-                        <td class="px-4 py-3.5 text-[14.5px] font-bold text-gray-800">
-                            {{ $karyawan->nama }}
-                        </td>
+                        {{-- Nama --}}
+                        <col class="w-[18%]">
 
-                        {{-- PT / PERUSAHAAN --}}
-                        <td class="px-4 py-3.5 text-[14.5px] text-gray-800">
-                            {{ $karyawan->pt ?: '-' }}
-                        </td>
+                        {{-- PT --}}
+                        <col class="w-[10%]">
 
-                        {{-- DEPARTEMEN --}}
-                        <td class="px-4 py-3.5 text-[14.5px] text-gray-800">
-                            {{ $karyawan->departemen->nama_departemen }}
-                        </td>
+                        {{-- Departemen --}}
+                        <col class="w-[13%]">
 
-                        {{-- JABATAN --}}
-                        <td class="px-4 py-3.5 text-[14.5px] text-gray-800">
-                            {{ $karyawan->jabatan->nama_jabatan }}
-                        </td>
+                        {{-- Jabatan --}}
+                        <col>
 
-                        {{-- STATUS --}}
-                        <td class="px-4 py-3.5">
+                        {{-- Status --}}
+                        <col class="w-[138px]">
+
+                        {{-- Aksi --}}
+                        <col class="w-[200px]">
+
+                    </colgroup>
+
+                    {{-- =========================================
+                         HEADER TABEL
+                    ========================================= --}}
+
+                    <thead class="border-b
+                                  border-[#e0e5df]
+                                  bg-[#f4f6f3]">
+
+                        <tr>
+
+                            <th scope="col"
+                                class="{{ $tableHeaderClass }} text-center">
+
+                                No
+
+                            </th>
+
+                            <th scope="col"
+                                class="{{ $tableHeaderClass }} text-left">
+
+                                NIK
+
+                            </th>
+
+                            <th scope="col"
+                                class="{{ $tableHeaderClass }} text-left">
+
+                                Nama Karyawan
+
+                            </th>
+
+                            <th scope="col"
+                                class="{{ $tableHeaderClass }} text-left">
+
+                                PT/Perusahaan
+
+                            </th>
+
+                            <th scope="col"
+                                class="{{ $tableHeaderClass }} text-left">
+
+                                Departemen
+
+                            </th>
+
+                            <th scope="col"
+                                class="{{ $tableHeaderClass }} text-left">
+
+                                Jabatan
+
+                            </th>
+
+                            <th scope="col"
+                                class="{{ $tableHeaderClass }} text-center">
+
+                                Status
+
+                            </th>
+
+                            <th scope="col"
+                                class="{{ $tableHeaderClass }} text-center">
+
+                                Aksi
+
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    {{-- =========================================
+                         DATA KARYAWAN
+                    ========================================= --}}
+
+                    <tbody class="divide-y divide-[#e8ece8]">
+
+                        @forelse ($karyawans as $karyawan)
+
                             @php
+
                                 $aktif = $karyawan->status === 'aktif';
+
                             @endphp
 
-                            <span class="inline-flex items-center gap-2 whitespace-nowrap text-[13px] font-medium {{ $aktif ? 'text-[#42674e]' : 'text-gray-600' }}">
-                                <span aria-hidden="true"
-                                      class="inline-flex h-[26px] w-[48px] shrink-0 items-center rounded-full p-[3px] {{ $aktif ? 'justify-end bg-[#507b5e]' : 'justify-start bg-gray-400' }}">
-                                    <span class="block h-5 w-5 rounded-full bg-white shadow-sm"></span>
-                                </span>
-                                {{ ucfirst($karyawan->status ?? '') ?: '—' }}
-                            </span>
-                        </td>
+                            <tr class="transition-colors
+                                       duration-150
+                                       hover:bg-[#fafbf9]">
 
-                        {{-- AKSI --}}
-                        <td class="px-4 py-3.5">
+                                {{-- =========================================
+                                     NOMOR
+                                ========================================= --}}
 
-                            <div class="inline-flex items-center gap-2">
+                                <td class="{{ $tableBodyClass }}
+                                           text-center tabular-nums">
 
-                                <button type="button" popovertarget="aksi-karyawan-{{ $karyawan->id }}"
-                                        aria-label="Kelola {{ $karyawan->nama }}"
-                                        class="kelola-karyawan inline-flex h-10 items-center gap-2 rounded-lg bg-[#4c7b58] px-3.5 text-sm font-semibold text-white hover:bg-[#3b6649]">
-                                    Kelola
-                                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </button>
-                                <div popover="auto" id="aksi-karyawan-{{ $karyawan->id }}" class="menu-karyawan">
-                                    <a class="block rounded-md bg-[#edf3ee] px-3 py-2.5 text-sm font-semibold text-[#304c3f] hover:bg-[#e2ebe4]" href="{{ route('hrd.karyawan.create') }}">Tambah Karyawan</a>
-                                    <a class="block rounded-md px-3 py-2.5 text-sm text-[#304c3f] hover:bg-[#edf3ee]" href="{{ route('hrd.karyawan.show', $karyawan) }}">Detail Karyawan</a>
-                                    <a class="block rounded-md px-3 py-2.5 text-sm text-[#304c3f] hover:bg-[#edf3ee]" href="{{ route('hrd.karyawan.edit', $karyawan) }}">Edit Karyawan</a>
-                                </div>
+                                    {{ $karyawans->firstItem() + $loop->index }}
 
-                                {{-- HAPUS - TETAP MERAH --}}
-                                <form
-                                    action="{{ route('hrd.karyawan.destroy', $karyawan) }}"
-                                    method="POST"
-                                    class="inline"
-                                    onsubmit="return confirm('Hapus karyawan ini beserta akun login, hasil assessment, dan seluruh riwayat terkait? Tindakan ini tidak dapat dibatalkan.')"
-                                >
-                                    @csrf
-                                    @method('DELETE')
+                                </td>
 
-                                    <button
-                                        type="submit"
-                                        class="inline-flex h-10 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border border-red-200 bg-white px-[13px] py-[7px] text-[13.5px] font-bold leading-tight text-red-800 transition-colors duration-200 hover:border-red-800 hover:bg-red-800 hover:text-white"
-                                    >
-                                        Hapus
-                                    </button>
+                                {{-- =========================================
+                                     NIK
+                                ========================================= --}}
 
-                                </form>
+                                <td class="{{ $tableBodyClass }}
+                                           tabular-nums
+                                           [overflow-wrap:anywhere]">
 
-                            </div>
+                                    {{ $karyawan->nik }}
 
-                        </td>
+                                </td>
 
-                    </tr>
+                                {{-- =========================================
+                                     NAMA KARYAWAN
+                                ========================================= --}}
 
-                @empty
+                                <td class="{{ $tableBodyClass }}
+                                           font-semibold
+                                           text-[#304c3f]
+                                           [overflow-wrap:anywhere]">
 
-                    <tr>
-                        <td
-                            colspan="8"
-                            class="px-4 py-9 text-center text-[14.5px] text-gray-500"
-                        >
-                            Belum ada data karyawan.
-                            <a class="ml-2 font-semibold text-[#3b6649] underline" href="{{ route('hrd.karyawan.create') }}">Tambah Karyawan</a>
-                        </td>
-                    </tr>
+                                    {{ $karyawan->nama }}
 
-                @endforelse
+                                </td>
 
-            </tbody>
+                                {{-- =========================================
+                                     PT / PERUSAHAAN
+                                ========================================= --}}
 
-        </table>
-    </div>
+                                <td class="{{ $tableBodyClass }}
+                                           [overflow-wrap:anywhere]">
+
+                                    {{ $karyawan->pt ?: '-' }}
+
+                                </td>
+
+                                {{-- =========================================
+                                     DEPARTEMEN
+                                ========================================= --}}
+
+                                <td class="{{ $tableBodyClass }}
+                                           [overflow-wrap:anywhere]">
+
+                                    {{ $karyawan->departemen?->nama_departemen ?? '-' }}
+
+                                </td>
+
+                                {{-- =========================================
+                                     JABATAN
+                                ========================================= --}}
+
+                                <td class="{{ $tableBodyClass }}
+                                           [overflow-wrap:anywhere]">
+
+                                    {{ $karyawan->jabatan?->nama_jabatan ?? '-' }}
+
+                                </td>
+
+                                {{-- =========================================
+                                     STATUS KARYAWAN
+                                ========================================= --}}
+
+                                <td class="{{ $tableBodyClass }}
+                                           text-center">
+
+                                    <span class="inline-flex items-center
+                                                 justify-center gap-2
+                                                 whitespace-nowrap
+                                                 text-xs font-medium
+
+                                                 {{ $aktif
+                                                    ? 'text-[#4c7b58]'
+                                                    : 'text-gray-500' }}">
+
+                                        {{-- INDIKATOR STATUS --}}
+
+                                        <span
+                                            aria-hidden="true"
+
+                                            class="inline-flex h-[24px]
+                                                   w-[44px] shrink-0
+                                                   items-center rounded-full
+                                                   p-[3px]
+
+                                                   {{ $aktif
+                                                        ? 'justify-end bg-[#4c7b58]'
+                                                        : 'justify-start bg-gray-400' }}">
+
+                                            <span class="block h-[18px]
+                                                         w-[18px]
+                                                         rounded-full
+                                                         bg-white shadow-sm">
+                                            </span>
+
+                                        </span>
+
+                                        {{-- TEKS STATUS --}}
+
+                                        {{ ucfirst($karyawan->status ?? '') ?: '-' }}
+
+                                    </span>
+
+                                </td>
+
+                                {{-- =========================================
+                                     AKSI KARYAWAN
+                                ========================================= --}}
+
+                                <td class="{{ $tableBodyClass }}
+                                           text-center">
+
+                                    <div class="inline-flex items-center
+                                                justify-center gap-2">
+
+                                        {{-- =========================================
+                                             TOMBOL KELOLA
+                                        ========================================= --}}
+
+                                        <button
+                                            type="button"
+
+                                            data-kelola-karyawan
+
+                                            data-menu-id="aksi-karyawan-{{ $karyawan->id }}"
+
+                                            aria-label="Kelola {{ $karyawan->nama }}"
+
+                                            aria-controls="aksi-karyawan-{{ $karyawan->id }}"
+
+                                            aria-expanded="false"
+
+                                            class="{{ $buttonClass }}
+                                                   {{ $greenButtonClass }}
+                                                   group w-[92px]">
+
+                                            Kelola
+
+                                            <svg
+                                                aria-hidden="true"
+
+                                                class="h-3.5 w-3.5 shrink-0
+                                                       transition-transform
+                                                       duration-150
+                                                       group-aria-expanded:rotate-180
+                                                       motion-reduce:transition-none"
+
+                                                viewBox="0 0 16 16"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.7"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round">
+
+                                                <path d="m3 6 5 5 5-5"/>
+
+                                            </svg>
+
+                                        </button>
+
+                                        {{-- =========================================
+                                             DROPDOWN KELOLA
+                                        ========================================= --}}
+
+                                        <div
+                                            popover="auto"
+
+                                            id="aksi-karyawan-{{ $karyawan->id }}"
+
+                                            class="fixed inset-auto m-0
+                                                   hidden w-[208px]
+                                                   max-w-[calc(100vw-16px)]
+                                                   overflow-y-auto
+                                                   rounded-xl border
+                                                   border-[#dce3dc]
+                                                   bg-white p-1.5
+                                                   text-left shadow-lg
+                                                   [&:popover-open]:block">
+
+                                            {{-- TAMBAH KARYAWAN --}}
+
+                                            <a
+                                                href="{{ route('hrd.karyawan.create') }}"
+
+                                                class="{{ $dropdownLinkClass }}
+                                                       bg-[#edf3ee]
+                                                       font-semibold">
+
+                                                Tambah Karyawan
+
+                                            </a>
+
+                                            {{-- DETAIL KARYAWAN --}}
+
+                                            <a
+                                                href="{{ route('hrd.karyawan.show', $karyawan) }}"
+
+                                                class="{{ $dropdownLinkClass }}">
+
+                                                Detail Karyawan
+
+                                            </a>
+
+                                            {{-- EDIT KARYAWAN --}}
+
+                                            <a
+                                                href="{{ route('hrd.karyawan.edit', $karyawan) }}"
+
+                                                class="{{ $dropdownLinkClass }}">
+
+                                                Edit Karyawan
+
+                                            </a>
+
+                                        </div>
+
+                                        {{-- =========================================
+                                             TOMBOL HAPUS
+                                        ========================================= --}}
+
+                                        <form
+                                            action="{{ route('hrd.karyawan.destroy', $karyawan) }}"
+
+                                            method="POST"
+
+                                            class="inline"
+
+                                            onsubmit="return confirm('Hapus karyawan ini beserta akun login, hasil assessment, dan seluruh riwayat terkait? Tindakan ini tidak dapat dibatalkan.')">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button
+                                                type="submit"
+
+                                                class="{{ $buttonClass }}
+                                                       {{ $redButtonClass }}
+                                                       w-[78px]">
+
+                                                Hapus
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        @empty
+
+                            {{-- =========================================
+                                 DATA KARYAWAN KOSONG
+                            ========================================= --}}
+
+                            <tr>
+
+                                <td colspan="8"
+                                    class="px-5 py-12 text-center">
+
+                                    @if (
+                                        request()->filled('search') ||
+                                        request()->filled('departemen_id') ||
+                                        request()->filled('status')
+                                    )
+
+                                        {{-- HASIL FILTER KOSONG --}}
+
+                                        <svg
+                                            aria-hidden="true"
+
+                                            class="mx-auto mb-3
+                                                   h-10 w-10
+                                                   text-[#9caf9f]"
+
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round">
+
+                                            <circle cx="10" cy="10" r="6"/>
+                                            <path d="m15 15 5 5"/>
+
+                                        </svg>
+
+                                        <p class="text-sm font-semibold
+                                                  text-gray-700">
+
+                                            Karyawan tidak ditemukan
+
+                                        </p>
+
+                                        <p class="mt-1.5 text-xs
+                                                  text-gray-500">
+
+                                            Tidak ada karyawan yang
+                                            sesuai dengan pencarian
+                                            atau filter yang dipilih.
+
+                                        </p>
+
+                                        <button
+                                            type="button"
+
+                                            data-reset-filter-karyawan
+
+                                            class="mt-4 text-sm
+                                                   font-semibold
+                                                   text-[#4c7b58]
+                                                   transition-colors
+                                                   hover:text-[#2c4a3e]
+                                                   hover:underline">
+
+                                            Reset Filter
+
+                                        </button>
+
+                                    @else
+
+                                        {{-- BELUM ADA DATA KARYAWAN --}}
+
+                                        <svg
+                                            aria-hidden="true"
+
+                                            class="mx-auto mb-3
+                                                   h-10 w-10
+                                                   text-[#9caf9f]"
+
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round">
+
+                                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                            <circle cx="9" cy="7" r="4"/>
+                                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+
+                                        </svg>
+
+                                        <p class="text-sm font-semibold
+                                                  text-gray-700">
+
+                                            Belum ada karyawan
+
+                                        </p>
+
+                                        <p class="mt-1.5 text-xs
+                                                  text-gray-500">
+
+                                            Belum ada data karyawan
+                                            yang terdaftar dalam sistem.
+
+                                        </p>
+
+                                        <a
+                                            href="{{ route('hrd.karyawan.create') }}"
+
+                                            class="{{ $buttonClass }}
+                                                   {{ $greenButtonClass }}
+                                                   mt-4">
+
+                                            Tambah Karyawan
+
+                                        </a>
+
+                                    @endif
+
+                                </td>
+
+                            </tr>
+
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {{-- =========================================
+                 INFORMASI DATA DAN PAGINATION
+            ========================================= --}}
+
+            @if ($totalKaryawan > 0)
+
+                <div class="flex min-w-0 flex-wrap
+                            items-center justify-between
+                            gap-3 border-t border-[#e0e5df]
+                            px-5 py-4">
+
+                    {{-- INFORMASI DATA --}}
+
+                    <div class="text-xs leading-relaxed
+                                text-gray-500">
+
+                        Menampilkan
+
+                        <strong class="font-semibold
+                                       tabular-nums
+                                       text-[#304c3f]">
+
+                            {{ $firstNum }}
+
+                        </strong>
+
+                        –
+
+                        <strong class="font-semibold
+                                       tabular-nums
+                                       text-[#304c3f]">
+
+                            {{ $lastNum }}
+
+                        </strong>
+
+                        dari
+
+                        <strong class="font-semibold
+                                       tabular-nums
+                                       text-[#304c3f]">
+
+                            {{ $totalKaryawan }}
+
+                        </strong>
+
+                        data karyawan
+
+                    </div>
+
+                    {{-- PAGINATION --}}
+
+                    @if ($karyawans->hasPages())
+
+                        <div
+                            data-karyawan-pagination
+
+                            class="w-full sm:w-auto">
+
+                            {{ $karyawans->withQueryString()->links() }}
+
+                        </div>
+
+                    @endif
+
+                </div>
+
+            @endif
+
+        </div>
+
     </section>
-
-    {{-- ======================================
-         PAGINATION
-    ====================================== --}}
-    <div class="mt-[18px]">
-        {{ $karyawans->links() }}
-    </div>
 
 </div>
 
-<style>
-    body:has(#daftar-karyawan) .topbar { height: auto; min-height: 68px; padding-block: .5rem; }
-    body:has(#daftar-karyawan) .hamburger-btn { flex-shrink: 0; }
-    .menu-karyawan {
-        position: fixed; inset: auto; margin: 0; width: min(13rem, calc(100vw - 16px));
-        padding: .3rem; border: 1px solid #d9e2db; border-radius: .625rem;
-        background: white; box-shadow: 0 6px 18px rgb(25 49 36 / 13%); overflow-y: auto;
-    }
-    .kelola-karyawan:has(+ :popover-open) svg { transform: rotate(180deg); }
-    @media (prefers-reduced-motion: no-preference) {
-        .kelola-karyawan svg { transition: transform 150ms ease; }
-        .menu-karyawan:popover-open { animation: buka-menu-karyawan 150ms ease-out; }
-        @keyframes buka-menu-karyawan { from { opacity: 0; transform: translateY(-4px); } }
-    }
-</style>
+{{-- =========================================
+     JAVASCRIPT LIVE FILTER DAN DROPDOWN
+========================================= --}}
+
 <script>
     (() => {
-        let active = null;
-        function positionMenu() {
-            if (!active) return;
-            const { button, menu } = active;
-            const rect = button.getBoundingClientRect();
-            const width = document.documentElement.clientWidth;
-            const below = window.innerHeight - rect.bottom - 14;
-            const above = below < 50 && rect.top > 64;
-            menu.style.maxHeight = Math.max(0, above ? rect.top - 14 : below) + 'px';
-            menu.style.left = Math.max(8, Math.min(rect.left, width - menu.offsetWidth - 8)) + 'px';
-            menu.style.top = (above ? rect.top - menu.offsetHeight - 6 : rect.bottom + 6) + 'px';
+
+        /*
+        |--------------------------------------------------------------------------
+        | ELEMEN HALAMAN
+        |--------------------------------------------------------------------------
+        */
+
+        const page = document.getElementById(
+            'daftar-karyawan'
+        );
+
+        const form = document.getElementById(
+            'formFilterKaryawan'
+        );
+
+        const searchInput = document.getElementById(
+            'searchKaryawan'
+        );
+
+        const departemenInput = document.getElementById(
+            'filterDepartemenKaryawan'
+        );
+
+        const statusInput = document.getElementById(
+            'filterStatusKaryawan'
+        );
+
+        const resetButton = document.getElementById(
+            'resetFilterKaryawan'
+        );
+
+        const results = document.getElementById(
+            'karyawanResults'
+        );
+
+        const totalData = document.getElementById(
+            'totalKaryawan'
+        );
+
+        const statusMessage = document.getElementById(
+            'statusFilterKaryawan'
+        );
+
+        if (
+            !page ||
+            !form ||
+            !searchInput ||
+            !departemenInput ||
+            !statusInput ||
+            !resetButton ||
+            !results ||
+            !totalData ||
+            !statusMessage
+        ) {
+            return;
         }
-        document.querySelectorAll('.kelola-karyawan').forEach(button => {
-            const menu = document.getElementById(button.getAttribute('popovertarget'));
-            menu.addEventListener('beforetoggle', event => {
-                if (event.newState === 'open') {
-                    active = { button, menu };
-                    requestAnimationFrame(positionMenu);
-                } else if (active?.menu === menu) {
-                    active = null;
-                }
-            });
-        });
-        window.addEventListener('resize', positionMenu);
-        window.addEventListener('scroll', positionMenu, true);
-    })();
-</script>
 
-{{-- ======================================
-     SCRIPT FILTER STATUS
-====================================== --}}
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const el = document.getElementById('filterStatus');
+        /*
+        |--------------------------------------------------------------------------
+        | KONFIGURASI LIVE FILTER
+        |--------------------------------------------------------------------------
+        */
 
-        if (!el) return;
+        let debounceTimer = null;
 
-        const statusClasses = [
-            'border-[#438452]',
-            'bg-[#F5F6EF]',
-            'font-semibold',
-            'text-[#214B38]',
-            'border-red-200',
-            'bg-red-50',
-            'text-red-800',
-            'border-[#CBD5E1]',
-            'bg-white',
-            'text-gray-900'
-        ];
+        let requestController = null;
 
-        function syncStatusClass() {
-            el.classList.remove(...statusClasses);
+        let requestVersion = 0;
 
-            if (el.value === 'aktif') {
-                el.classList.add(
-                    'border-[#438452]',
-                    'bg-[#F5F6EF]',
-                    'font-semibold',
-                    'text-[#214B38]'
+        let activeMenu = null;
+
+        const baseUrl = form.action;
+
+        /*
+        |--------------------------------------------------------------------------
+        | WARNA FILTER STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        const syncStatusClass = () => {
+
+            statusInput.classList.remove(
+                '!border-[#d3e3d6]',
+                '!bg-[#edf3ee]',
+                '!text-[#304c3f]',
+                '!border-red-200',
+                '!bg-red-50',
+                '!text-red-700',
+                'font-semibold'
+            );
+
+            if (statusInput.value === 'aktif') {
+
+                statusInput.classList.add(
+                    '!border-[#d3e3d6]',
+                    '!bg-[#edf3ee]',
+                    '!text-[#304c3f]',
+                    'font-semibold'
                 );
-            } else if (el.value === 'nonaktif') {
-                el.classList.add(
-                    'border-red-200',
-                    'bg-red-50',
-                    'font-semibold',
-                    'text-red-800'
+
+            } else if (
+                statusInput.value === 'nonaktif'
+            ) {
+
+                statusInput.classList.add(
+                    '!border-red-200',
+                    '!bg-red-50',
+                    '!text-red-700',
+                    'font-semibold'
                 );
-            } else {
-                el.classList.add(
-                    'border-[#CBD5E1]',
-                    'bg-white',
-                    'text-gray-900'
-                );
+
             }
-        }
 
-        el.addEventListener('change', syncStatusClass);
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | MENUTUP DROPDOWN
+        |--------------------------------------------------------------------------
+        */
+
+        const closeMenu = () => {
+
+            if (!activeMenu) return;
+
+            const { button, menu } = activeMenu;
+
+            activeMenu = null;
+
+            if (menu.matches(':popover-open')) {
+
+                menu.hidePopover();
+
+            }
+
+            button.setAttribute(
+                'aria-expanded',
+                'false'
+            );
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | MEMBUAT URL FILTER
+        |--------------------------------------------------------------------------
+        */
+
+        const buildFilterUrl = () => {
+
+            const url = new URL(
+                baseUrl,
+                window.location.origin
+            );
+
+            const search = searchInput.value.trim();
+
+            const departemen = departemenInput.value;
+
+            const status = statusInput.value;
+
+            /*
+             * Filter pencarian nama / NIK.
+             */
+
+            if (search !== '') {
+
+                url.searchParams.set(
+                    'search',
+                    search
+                );
+
+            } else {
+
+                url.searchParams.delete('search');
+
+            }
+
+            /*
+             * Filter departemen.
+             */
+
+            if (departemen !== '') {
+
+                url.searchParams.set(
+                    'departemen_id',
+                    departemen
+                );
+
+            } else {
+
+                url.searchParams.delete(
+                    'departemen_id'
+                );
+
+            }
+
+            /*
+             * Filter status.
+             */
+
+            if (status !== '') {
+
+                url.searchParams.set(
+                    'status',
+                    status
+                );
+
+            } else {
+
+                url.searchParams.delete('status');
+
+            }
+
+            /*
+             * Setiap perubahan filter dimulai
+             * dari halaman pertama.
+             */
+
+            url.searchParams.delete('page');
+
+            return url;
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | MEMBATALKAN REQUEST SEBELUMNYA
+        |--------------------------------------------------------------------------
+        */
+
+        const cancelPendingRequest = () => {
+
+            clearTimeout(debounceTimer);
+
+            requestVersion++;
+
+            if (requestController) {
+
+                requestController.abort();
+
+                requestController = null;
+
+            }
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | STATUS LOADING
+        |--------------------------------------------------------------------------
+        */
+
+        const setLoading = (loading) => {
+
+            results.setAttribute(
+                'aria-busy',
+                loading ? 'true' : 'false'
+            );
+
+            results.classList.toggle(
+                'opacity-60',
+                loading
+            );
+
+            results.classList.toggle(
+                'pointer-events-none',
+                loading
+            );
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | LOAD DATA KARYAWAN TANPA RELOAD
+        |--------------------------------------------------------------------------
+        */
+
+        const loadKaryawan = async (url) => {
+
+            cancelPendingRequest();
+
+            closeMenu();
+
+            const currentVersion = requestVersion;
+
+            const controller = new AbortController();
+
+            requestController = controller;
+
+            setLoading(true);
+
+            statusMessage.className = 'sr-only';
+
+            statusMessage.textContent =
+                'Memuat data karyawan.';
+
+            try {
+
+                const response = await fetch(url, {
+
+                    method: 'GET',
+
+                    headers: {
+                        'Accept': 'text/html'
+                    },
+
+                    credentials: 'same-origin',
+
+                    signal: controller.signal
+
+                });
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        'Gagal memuat data karyawan.'
+                    );
+
+                }
+
+                const html = await response.text();
+
+                const parser = new DOMParser();
+
+                const documentBaru = parser.parseFromString(
+                    html,
+                    'text/html'
+                );
+
+                const hasilBaru = documentBaru.getElementById(
+                    'karyawanResults'
+                );
+
+                const totalBaru = documentBaru.getElementById(
+                    'totalKaryawan'
+                );
+
+                if (!hasilBaru || !totalBaru) {
+
+                    throw new Error(
+                        'Data karyawan tidak ditemukan pada respons.'
+                    );
+
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | CEGAH RESPONS LAMA MENIMPA RESPONS BARU
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    currentVersion !== requestVersion ||
+                    controller.signal.aborted
+                ) {
+                    return;
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | SIMPAN POSISI SCROLL TABEL
+                |--------------------------------------------------------------------------
+                */
+
+                const wrapperLama = results.querySelector(
+                    '[data-karyawan-table-wrapper]'
+                );
+
+                const scrollLeft = wrapperLama
+                    ? wrapperLama.scrollLeft
+                    : 0;
+
+                closeMenu();
+
+                /*
+                |--------------------------------------------------------------------------
+                | UPDATE TABEL, TOTAL, DAN PAGINATION
+                |--------------------------------------------------------------------------
+                */
+
+                results.innerHTML = hasilBaru.innerHTML;
+
+                totalData.innerHTML = totalBaru.innerHTML;
+
+                const wrapperBaru = results.querySelector(
+                    '[data-karyawan-table-wrapper]'
+                );
+
+                if (wrapperBaru) {
+
+                    wrapperBaru.scrollLeft = scrollLeft;
+
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | UPDATE URL TANPA RELOAD HALAMAN
+                |--------------------------------------------------------------------------
+                */
+
+                window.history.replaceState(
+                    {},
+                    '',
+                    url.toString()
+                );
+
+                statusMessage.className = 'sr-only';
+
+                statusMessage.textContent =
+                    'Data karyawan berhasil diperbarui.';
+
+            } catch (error) {
+
+                if (
+                    error.name === 'AbortError' ||
+                    currentVersion !== requestVersion
+                ) {
+                    return;
+                }
+
+                console.error(error);
+
+                statusMessage.className =
+                    'mx-5 my-3 rounded-lg border ' +
+                    'border-red-200 bg-red-50 ' +
+                    'px-4 py-3 text-sm text-red-700';
+
+                statusMessage.textContent =
+                    'Gagal memuat data karyawan. ' +
+                    'Silakan ulangi pencarian atau filter.';
+
+            } finally {
+
+                if (currentVersion === requestVersion) {
+
+                    requestController = null;
+
+                    setLoading(false);
+
+                }
+
+            }
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | LIVE SEARCH NAMA / NIK
+        |--------------------------------------------------------------------------
+        */
+
+        const scheduleSearch = () => {
+
+            cancelPendingRequest();
+
+            closeMenu();
+
+            setLoading(false);
+
+            debounceTimer = setTimeout(() => {
+
+                loadKaryawan(
+                    buildFilterUrl()
+                );
+
+            }, 250);
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER DEPARTEMEN DAN STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        const applyFilter = () => {
+
+            syncStatusClass();
+
+            loadKaryawan(
+                buildFilterUrl()
+            );
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESET SELURUH FILTER
+        |--------------------------------------------------------------------------
+        */
+
+        const resetFilter = () => {
+
+            searchInput.value = '';
+
+            departemenInput.value = '';
+
+            statusInput.value = '';
+
+            syncStatusClass();
+
+            loadKaryawan(
+                buildFilterUrl()
+            );
+
+            searchInput.focus();
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | EVENT PENCARIAN OTOMATIS
+        |--------------------------------------------------------------------------
+        */
+
+        searchInput.addEventListener(
+            'input',
+            (event) => {
+
+                if (event.isComposing) return;
+
+                scheduleSearch();
+
+            }
+        );
+
+        searchInput.addEventListener(
+            'compositionend',
+            scheduleSearch
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | EVENT FILTER DEPARTEMEN
+        |--------------------------------------------------------------------------
+        */
+
+        departemenInput.addEventListener(
+            'change',
+            applyFilter
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | EVENT FILTER STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        statusInput.addEventListener(
+            'change',
+            applyFilter
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | CEGAH FORM MELAKUKAN RELOAD
+        |--------------------------------------------------------------------------
+        */
+
+        form.addEventListener(
+            'submit',
+            (event) => {
+
+                event.preventDefault();
+
+                applyFilter();
+
+            }
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | EVENT TOMBOL RESET
+        |--------------------------------------------------------------------------
+        */
+
+        resetButton.addEventListener(
+            'click',
+            (event) => {
+
+                event.preventDefault();
+
+                resetFilter();
+
+            }
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | MENENTUKAN POSISI DROPDOWN KELOLA
+        |--------------------------------------------------------------------------
+        */
+
+        const positionMenu = () => {
+
+            if (!activeMenu) return;
+
+            const { button, menu } = activeMenu;
+
+            if (
+                !button.isConnected ||
+                !menu.matches(':popover-open')
+            ) {
+                return;
+            }
+
+            const rect = button.getBoundingClientRect();
+
+            const viewportWidth =
+                document.documentElement.clientWidth;
+
+            const viewportHeight =
+                window.innerHeight;
+
+            const gap = 6;
+
+            const safeSpace = 8;
+
+            const availableBelow =
+                viewportHeight - rect.bottom
+                - gap - safeSpace;
+
+            const availableAbove =
+                rect.top - gap - safeSpace;
+
+            const menuHeight = menu.scrollHeight + 2;
+
+            const openAbove =
+                availableBelow < menuHeight &&
+                availableAbove > availableBelow;
+
+            const maxHeight = Math.max(
+                0,
+                openAbove
+                    ? availableAbove
+                    : availableBelow
+            );
+
+            menu.style.maxHeight =
+                `${maxHeight}px`;
+
+            const menuWidth = menu.offsetWidth;
+
+            const left = Math.max(
+                safeSpace,
+
+                Math.min(
+                    rect.right - menuWidth,
+
+                    viewportWidth
+                        - menuWidth
+                        - safeSpace
+                )
+            );
+
+            const top = openAbove
+
+                ? rect.top - menu.offsetHeight - gap
+
+                : rect.bottom + gap;
+
+            menu.style.left = `${left}px`;
+
+            menu.style.top =
+                `${Math.max(safeSpace, top)}px`;
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | MEMBUKA DROPDOWN KELOLA
+        |--------------------------------------------------------------------------
+        */
+
+        const openMenu = (button) => {
+
+            const menu = document.getElementById(
+                button.dataset.menuId
+            );
+
+            if (!menu) return;
+
+            if (menu.matches(':popover-open')) {
+
+                closeMenu();
+
+                return;
+
+            }
+
+            closeMenu();
+
+            activeMenu = {
+                button,
+                menu
+            };
+
+            menu.showPopover();
+
+            button.setAttribute(
+                'aria-expanded',
+                'true'
+            );
+
+            positionMenu();
+
+            /*
+             * Animasi dropdown.
+             */
+
+            if (
+                !window.matchMedia(
+                    '(prefers-reduced-motion: reduce)'
+                ).matches
+            ) {
+
+                menu.animate(
+                    [
+                        {
+                            opacity: 0,
+                            transform: 'translateY(-4px)'
+                        },
+                        {
+                            opacity: 1,
+                            transform: 'translateY(0)'
+                        }
+                    ],
+
+                    {
+                        duration: 150,
+                        easing: 'ease-out'
+                    }
+                );
+
+            }
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | EVENT DELEGATION
+        |--------------------------------------------------------------------------
+        |
+        | Tombol Kelola, Reset, dan Pagination
+        | tetap berjalan setelah tabel diperbarui.
+        |
+        */
+
+        page.addEventListener(
+            'click',
+            (event) => {
+
+                /*
+                 * Reset ketika hasil filter kosong.
+                 */
+
+                const resetEmpty = event.target.closest(
+                    '[data-reset-filter-karyawan]'
+                );
+
+                if (resetEmpty) {
+
+                    event.preventDefault();
+
+                    resetFilter();
+
+                    return;
+
+                }
+
+                /*
+                 * Tombol Kelola.
+                 */
+
+                const kelolaButton = event.target.closest(
+                    '[data-kelola-karyawan]'
+                );
+
+                if (kelolaButton) {
+
+                    event.preventDefault();
+
+                    openMenu(kelolaButton);
+
+                    return;
+
+                }
+
+                /*
+                 * Pagination tanpa reload.
+                 */
+
+                const paginationLink = event.target.closest(
+                    '[data-karyawan-pagination] a[href]'
+                );
+
+                if (!paginationLink) return;
+
+                if (
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    event.shiftKey ||
+                    event.altKey
+                ) {
+                    return;
+                }
+
+                const url = new URL(
+                    paginationLink.href,
+                    window.location.origin
+                );
+
+                if (
+                    url.origin !== window.location.origin
+                ) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                /*
+                 * Pastikan pagination menggunakan
+                 * filter yang sedang dipilih.
+                 */
+
+                const search = searchInput.value.trim();
+
+                const departemen = departemenInput.value;
+
+                const status = statusInput.value;
+
+                const searchPagination =
+                    url.searchParams.get('search') || '';
+
+                const departemenPagination =
+                    url.searchParams.get('departemen_id') || '';
+
+                const statusPagination =
+                    url.searchParams.get('status') || '';
+
+                const filterSama =
+                    search === searchPagination &&
+                    departemen === departemenPagination &&
+                    status === statusPagination;
+
+                if (!filterSama) {
+
+                    loadKaryawan(
+                        buildFilterUrl()
+                    );
+
+                } else {
+
+                    loadKaryawan(url);
+
+                }
+
+            }
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | SINKRONISASI STATUS DROPDOWN
+        |--------------------------------------------------------------------------
+        */
+
+        page.addEventListener(
+            'toggle',
+
+            (event) => {
+
+                if (
+                    activeMenu &&
+                    event.target === activeMenu.menu &&
+                    !activeMenu.menu.matches(':popover-open')
+                ) {
+
+                    activeMenu.button.setAttribute(
+                        'aria-expanded',
+                        'false'
+                    );
+
+                    activeMenu = null;
+
+                }
+
+            },
+
+            true
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | POSISI DROPDOWN SAAT RESIZE
+        |--------------------------------------------------------------------------
+        */
+
+        window.addEventListener(
+            'resize',
+            positionMenu
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | TUTUP DROPDOWN SAAT SCROLL
+        |--------------------------------------------------------------------------
+        */
+
+        window.addEventListener(
+            'scroll',
+
+            (event) => {
+
+                if (
+                    activeMenu &&
+                    event.target instanceof Node &&
+                    activeMenu.menu.contains(event.target)
+                ) {
+                    return;
+                }
+
+                closeMenu();
+
+            },
+
+            true
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | BERSIHKAN REQUEST SAAT MENINGGALKAN HALAMAN
+        |--------------------------------------------------------------------------
+        */
+
+        window.addEventListener(
+            'pagehide',
+
+            () => {
+
+                cancelPendingRequest();
+
+                closeMenu();
+
+                setLoading(false);
+
+            }
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | INISIALISASI WARNA STATUS
+        |--------------------------------------------------------------------------
+        */
+
         syncStatusClass();
-    });
+
+    })();
 </script>
 
 @endsection
