@@ -638,19 +638,15 @@
                     ========================================= --}}
 
                     <colgroup>
-
                         <col class="w-[60px]">
 
                         <col>
 
                         <col class="w-[135px]">
 
-                        <col class="w-[140px]">
-
                         <col class="w-[135px]">
 
                         <col class="w-[130px]">
-
                     </colgroup>
 
                     {{-- =========================================
@@ -687,13 +683,6 @@
 
                             </th>
 
-                            <th scope="col"
-                                class="{{ $tableHeaderClass }}
-                                       text-center">
-
-                                Standar Nilai
-
-                            </th>
 
                             <th scope="col"
                                 class="{{ $tableHeaderClass }}
@@ -761,17 +750,6 @@
 
                                 </td>
 
-                                {{-- STANDAR NILAI --}}
-
-                                <td class="{{ $tableBodyClass }}
-                                           text-center
-                                           font-semibold
-                                           tabular-nums
-                                           text-[#304c3f]">
-
-                                    {{ number_format($jabatan->standar_nilai, 2) }}
-
-                                </td>
 
                                 {{-- JUMLAH KARYAWAN --}}
 
@@ -913,7 +891,7 @@
 
                             <tr>
 
-                                <td colspan="6"
+                                <td colspan="5"
                                     class="px-5 py-12
                                            text-center">
 

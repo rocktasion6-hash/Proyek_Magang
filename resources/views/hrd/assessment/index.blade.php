@@ -161,15 +161,327 @@
         </div>
 
     </section>
-
     {{-- =========================================
-         TABEL ASSESSMENT
+         FILTER ASSESSMENT
     ========================================= --}}
 
-    <section class="box-border w-full min-w-0
-                    max-w-full overflow-hidden
-                    rounded-xl border
-                    border-[#e0e5df] bg-white">
+    <section
+        class="box-border w-full min-w-0 rounded-xl
+               border border-[#e0e5df] bg-white p-5"
+    >
+
+        {{-- HEADER FILTER --}}
+
+        <div
+            class="relative mb-5 flex flex-wrap items-center
+                   justify-between gap-3 rounded-lg
+                   bg-[#f4f6f3] py-3 pl-5 pr-4"
+        >
+
+            {{-- GARIS AKSEN HIJAU --}}
+
+            <span
+                class="absolute bottom-2 left-0 top-2
+                       w-[5px] rounded-full bg-[#4c7b58]"
+            ></span>
+
+            <h2 class="text-sm font-bold text-[#2c4a3e]">
+                Filter Assessment
+            </h2>
+
+            <p class="text-sm text-gray-600">
+
+                Total Data:
+
+                <strong class="font-bold text-[#2c4a3e]">
+                    {{ $assessments->total() }}
+                </strong>
+
+            </p>
+
+        </div>
+
+        {{-- CLASS KOMPONEN FILTER --}}
+
+        @php
+            $filterInputClass = '
+                box-border h-11 w-full min-w-0
+                rounded-lg border border-[#dce3dc]
+                bg-white px-3 text-sm text-gray-700
+                outline-none transition-colors duration-200
+                focus:border-[#4c7b58]
+                focus:ring-0
+            ';
+
+            $filterLabelClass = '
+                mb-2 block text-[13px]
+                font-semibold text-[#2c4a3e]
+            ';
+        @endphp
+
+        {{-- FORM FILTER --}}
+
+        <form
+            method="GET"
+            action="{{ route('hrd.assessment.index') }}"
+            class="flex flex-wrap items-end gap-3"
+        >
+
+            {{-- MEMPERTAHANKAN KATEGORI --}}
+
+            <input
+                type="hidden"
+                name="kategori"
+                value="{{ $kategori }}"
+            >
+
+            @if ($assessmentTerpilih)
+
+                <input
+                    type="hidden"
+                    name="assessment_id"
+                    value="{{ $assessmentTerpilih }}"
+                >
+
+            @endif
+
+            {{-- =====================================
+                 PENCARIAN
+            ===================================== --}}
+
+            <div class="min-w-0 flex-[2_1_220px]">
+
+                <label
+                    for="assessmentSearch"
+                    class="{{ $filterLabelClass }}"
+                >
+                    Pencarian
+                </label>
+
+                <div class="relative">
+
+                    {{-- ICON SEARCH --}}
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="pointer-events-none absolute
+                               left-3 top-1/2 h-[18px] w-[18px]
+                               -translate-y-1/2 text-gray-400"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        aria-hidden="true"
+                    >
+                        <circle cx="11" cy="11" r="7" />
+
+                        <path
+                            stroke-linecap="round"
+                            d="m20 20-4-4"
+                        />
+                    </svg>
+
+                    <input
+                        type="search"
+                        id="assessmentSearch"
+                        name="search"
+                        value="{{ $search }}"
+                        placeholder="Cari assessment..."
+                        maxlength="255"
+                        autocomplete="off"
+                        class="{{ $filterInputClass }} !pl-10"
+                    >
+
+                </div>
+
+            </div>
+
+            {{-- =====================================
+                 FILTER DEPARTEMEN
+            ===================================== --}}
+
+            <div class="min-w-0 flex-[1_1_160px]">
+
+                <label
+                    for="filterDepartemen"
+                    class="{{ $filterLabelClass }}"
+                >
+                    Departemen
+                </label>
+
+                <select
+                    id="filterDepartemen"
+                    name="departemen_id"
+                    class="{{ $filterInputClass }} cursor-pointer"
+                >
+
+                    <option value="">
+                        Semua Departemen
+                    </option>
+
+                    @foreach ($departemens as $departemen)
+
+                        <option
+                            value="{{ $departemen->id }}"
+
+                            @selected(
+                                (string) $departemenTerpilih ===
+                                (string) $departemen->id
+                            )
+                        >
+                            {{ $departemen->nama_departemen }}
+                        </option>
+
+                    @endforeach
+
+                </select>
+
+            </div>
+
+            {{-- =====================================
+                 FILTER JABATAN
+            ===================================== --}}
+
+            <div class="min-w-0 flex-[1_1_160px]">
+
+                <label
+                    for="filterJabatan"
+                    class="{{ $filterLabelClass }}"
+                >
+                    Jabatan
+                </label>
+
+                <select
+                    id="filterJabatan"
+                    name="jabatan_id"
+                    class="{{ $filterInputClass }} cursor-pointer"
+                >
+
+                    <option value="">
+                        Semua Jabatan
+                    </option>
+
+                    @foreach ($jabatans as $jabatan)
+
+                        <option
+                            value="{{ $jabatan->id }}"
+
+                            @selected(
+                                (string) $jabatanTerpilih ===
+                                (string) $jabatan->id
+                            )
+                        >
+                            {{ $jabatan->nama_jabatan }}
+                        </option>
+
+                    @endforeach
+
+                </select>
+
+            </div>
+
+            {{-- =====================================
+                 FILTER STATUS
+            ===================================== --}}
+
+            <div class="min-w-0 flex-[1_1_140px]">
+
+                <label
+                    for="filterStatus"
+                    class="{{ $filterLabelClass }}"
+                >
+                    Status
+                </label>
+
+                <select
+                    id="filterStatus"
+                    name="status"
+                    class="{{ $filterInputClass }} cursor-pointer"
+                >
+
+                    <option value="">
+                        Semua Status
+                    </option>
+
+                    <option
+                        value="aktif"
+                        @selected($statusTerpilih === 'aktif')
+                    >
+                        Aktif
+                    </option>
+
+                    <option
+                        value="draft"
+                        @selected($statusTerpilih === 'draft')
+                    >
+                        Nonaktif
+                    </option>
+
+                    <option
+                        value="selesai"
+                        @selected($statusTerpilih === 'selesai')
+                    >
+                        Selesai
+                    </option>
+
+                    <option
+                        value="dibatalkan"
+                        @selected($statusTerpilih === 'dibatalkan')
+                    >
+                        Dibatalkan
+                    </option>
+
+                </select>
+
+            </div>
+
+            {{-- =====================================
+                 TOMBOL FILTER DAN RESET
+            ===================================== --}}
+
+            <div class="flex w-full items-center gap-2 sm:w-auto">
+
+                {{-- TOMBOL FILTER --}}
+
+                <button
+                    type="submit"
+                    class="box-border inline-flex h-11
+                           flex-1 cursor-pointer items-center
+                           justify-center whitespace-nowrap
+                           rounded-lg border border-[#4c7b58]
+                           bg-[#4c7b58] text-sm font-semibold
+                           text-white transition-colors duration-200
+                           hover:border-[#3b6649]
+                           hover:bg-[#3b6649]
+                           sm:w-[100px] sm:flex-none"
+                >
+                    Filter
+                </button>
+
+                {{-- TOMBOL RESET --}}
+
+                <a
+                    href="{{ route('hrd.assessment.index', [
+                        'kategori' => $kategori
+                    ]) }}"
+                    class="box-border inline-flex h-11
+                           flex-1 items-center justify-center
+                           whitespace-nowrap rounded-lg
+                           border border-[#dce3dc] bg-white
+                           text-sm font-semibold text-[#2c4a3e]
+                           no-underline transition-colors duration-200
+                           hover:border-[#4c7b58]
+                           hover:bg-[#f4f6f3]
+                           sm:w-[100px] sm:flex-none"
+                >
+                    Reset
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
 
         {{-- WRAPPER RESPONSIVE --}}
 

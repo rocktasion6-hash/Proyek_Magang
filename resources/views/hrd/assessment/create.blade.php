@@ -1,830 +1,1962 @@
 @extends('layouts.hrd')
+
 @section('title', 'Tambah Assessment')
 @section('page_title', 'Tambah Assessment')
-@section('content')
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 pb-12">
+@section('page_description', 'Membuat assessment baru, mengatur komposisi soal, standar nilai, jadwal, dan peserta ujian karyawan.')
 
-        {{-- Header Buat Assessment --}}
-        <div class="relative overflow-hidden bg-white rounded-2xl border border-gray-200 shadow-sm px-6 py-5 mb-5">
-            <div class="absolute -right-14 -bottom-24 w-96 h-40 rounded-[100%] bg-[#e8f5eb] opacity-70 pointer-events-none"></div>
-            <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 rounded-xl bg-[#dff1e4] flex items-center justify-center flex-shrink-0">
-                        <svg class="w-8 h-8 text-[#27643d]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6M9 10h6M9 14h6M9 18h4"/></svg>
-                    </div>
-                    <div class="border-l-2 border-[#4a7c59] pl-4">
-                        <h1 class="text-2xl font-bold text-[#172b24] tracking-tight">Buat Assessment</h1>
-                        <p class="text-sm text-gray-500 mt-1">@if ($sumber?->exists)
-                            Data awal dari <strong>{{ $sumber->nama_assessment }}</strong>. Sesuaikan data dan jadwal sebelum menyimpan.
-                            <a href="{{ route('hrd.assessment.create') }}" class="font-semibold text-[#2c4a3e] underline">Mulai dari formulir kosong</a>
-                        @else
-                            Buat assessment baru untuk karyawan.
-                        @endif</p>
-                    </div>
-                </div>
-                <a href="{{ route('hrd.assessment.index') }}" class="self-start sm:self-auto inline-flex items-center justify-center gap-2 rounded-lg border border-[#4a7c59] bg-white px-4 py-2.5 text-sm font-semibold text-[#2c4a3e] hover:bg-[#e8f1ea] transition">
-                    Kembali
-                </a>
-            </div>
+@section('content')
+
+@php
+    $inputClass = 'box-border w-full min-w-0 rounded-lg border border-[#D1D5DB] bg-white px-3.5 py-3 text-[14.5px] text-[#111827] outline-none transition-colors duration-200 focus:border-[#4A7C59] focus:ring-0';
+
+    $labelClass = 'mb-2 block text-[14px] font-semibold text-[#374151]';
+
+    $sectionClass = 'relative mb-5 rounded-lg bg-[#EDF2EE] py-3.5 pl-5 pr-4 text-[16px] font-bold text-[#2C4A3E]';
+@endphp
+
+<div id="createAssessmentPage" class="box-border w-full min-w-0 max-w-none">
+
+    {{-- ==========================================
+         INFORMASI SUMBER ASSESSMENT
+    ========================================== --}}
+
+    @if ($sumber?->exists)
+
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D8E0DA] bg-[#F4F6F4] px-5 py-4">
+
+            <p class="text-sm leading-relaxed text-[#4B5563]">
+                Data awal diambil dari assessment
+                <strong class="text-[#2C4A3E]">
+                    {{ $sumber->nama_assessment }}
+                </strong>.
+                Sesuaikan informasi dan jadwal sebelum menyimpan.
+            </p>
+
+            <a
+                href="{{ route('hrd.assessment.create') }}"
+                class="text-sm font-semibold text-[#2C4A3E] underline hover:text-[#4A7C59]"
+            >
+                Mulai dari formulir kosong
+            </a>
+
         </div>
 
-        @if ($errors->any())
+    @endif
 
-            <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mb-6">
+    {{-- ==========================================
+         PESAN VALIDASI
+    ========================================== --}}
 
-                <ul class="list-disc pl-5 space-y-1">
+    @if ($errors->any())
 
-                    @foreach ($errors->all() as $error)
+        <div class="mb-5 rounded-lg border border-[#FECACA] border-l-4 border-l-[#991B1B] bg-[#FEF2F2] px-5 py-4 text-sm text-[#991B1B]">
 
-                        <li>{{ $error }}</li>
+            <strong>Terjadi kesalahan:</strong>
 
-                    @endforeach
+            <ul class="ml-5 mt-2 list-disc space-y-1">
 
-                </ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
 
-            </div>
+            </ul>
+
+        </div>
+
+    @endif
+
+    {{-- ==========================================
+         FORM TAMBAH ASSESSMENT
+    ========================================== --}}
+
+    <form
+        method="POST"
+        action="{{ route('hrd.assessment.store') }}"
+        class="w-full min-w-0 space-y-5"
+    >
+
+        @csrf
+
+        @if ($sumber?->exists)
+
+            <input
+                type="hidden"
+                name="sumber_id"
+                value="{{ $sumber->id }}"
+            >
 
         @endif
 
+        {{-- ==========================================
+             INFORMASI ASSESSMENT
+        ========================================== --}}
 
-        <form
-            method="POST"
-            action="{{ route('hrd.assessment.store') }}"
-        >
+        <div class="w-full rounded-xl border border-[#D8E0DA] bg-white p-5 lg:p-6">
 
-            @csrf
-            @if ($sumber?->exists)
-                <input type="hidden" name="sumber_id" value="{{ $sumber->id }}">
-            @endif
+            <h2 class="{{ $sectionClass }}">
 
+                <span class="absolute bottom-2 left-0 top-2 w-1 rounded-full bg-[#4A7C59]"></span>
 
-            <!-- Informasi Assessment -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6">
+                Informasi Assessment
 
-                <div class="flex items-center gap-3 mb-5">
-                    <span class="w-7 h-7 rounded-lg bg-[#2c4a3e] text-white flex items-center justify-center text-xs font-bold">1</span>
-                    <div>
-                        <h2 class="text-lg font-bold text-[#203e32]">Informasi Assessment</h2>
-                    </div>
-                </div>
+            </h2>
 
+            <div class="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-x-5 gap-y-4">
+                {{-- NAMA ASSESSMENT --}}
 
-                    <div>
+                <div>
 
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">
-                            Nama Assessment
-                        </label>
-
-                        <input
-                            type="text"
-                            name="nama_assessment"
-                            value="{{ old('nama_assessment', $sumber?->nama_assessment) }}"
-                            required
-                            class="w-full h-11 border border-gray-300 rounded-xl px-4 py-2.5 bg-white text-sm text-gray-800 outline-none focus:border-[#4a7c59] focus:ring-2 focus:ring-[#e2efe5] transition"
-                            placeholder="Contoh: Ujian Kenaikan Operator Senior"
-                        >
-
-                    </div>
-
-                    <div>
-
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">
-                            Departemen Peserta
-                        </label>
-
-                        <select
-                            name="departemen_id"
-                            id="departemen_id"
-                            required
-                            class="w-full h-11 border border-gray-300 rounded-xl px-4 py-2.5 bg-white text-sm text-gray-800 outline-none focus:border-[#4a7c59] focus:ring-2 focus:ring-[#e2efe5] transition"
-                        >
-
-                            <option value="">
-                                Pilih Departemen
-                            </option>
-
-                            @foreach ($departemens as $departemen)
-
-                                <option
-                                    value="{{ $departemen->id }}"
-                                    @selected(old('departemen_id', $sumber?->departemen_id) == $departemen->id)
-                                >
-                                    {{ $departemen->nama_departemen }}
-                                </option>
-
-                            @endforeach
-
-                        </select>
-
-                    </div>
-
-
-                    <div>
-                        <label for="jenis_assessment" class="block text-sm font-semibold text-gray-700 mb-2">Jenis Ujian <span class="text-red-500">*</span></label>
-                        <select name="jenis_assessment" id="jenis_assessment" required
-                            class="w-full h-11 border border-gray-300 rounded-xl px-4 py-2.5 bg-white text-sm text-gray-800 outline-none focus:border-[#4a7c59] focus:ring-2 focus:ring-[#e2efe5] transition">
-                            <option value="">Pilih Jenis Ujian</option>
-                            @foreach (\App\Models\Assessment::jenisAssessmentOptions() as $value => $label)
-                                <option value="{{ $value }}" @selected(old('jenis_assessment', $sumber?->jenis_assessment) === $value)>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                        @error('jenis_assessment') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">
-                            Jabatan Tujuan
-                        </label>
-
-                        <select
-                            name="jabatan_id"
-                            id="jabatan_id"
-                            required
-                            class="w-full h-11 border border-gray-300 rounded-xl px-4 py-2.5 bg-white text-sm text-gray-800 outline-none focus:border-[#4a7c59] focus:ring-2 focus:ring-[#e2efe5] transition"
-                        >
-
-                            <option value="">
-                                Pilih Jabatan
-                            </option>
-
-                            @foreach ($jabatans as $jabatan)
-
-                                <option
-                                    value="{{ $jabatan->id }}"
-                                    @selected(old('jabatan_id', $sumber?->jabatan_id) == $jabatan->id)
-                                >
-                                    {{ $jabatan->nama_jabatan }}{{ $jabatan->tipe_jabatan === 'struktural' ? ' (Kenaikan Jabatan)' : '' }}
-                                </option>
-
-                            @endforeach
-
-                        </select>
-
-                    </div>
-
-
-
-                    <div>
-
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">
-                            Durasi (menit)
-                        </label>
-
-                        <input
-                            type="number"
-                            name="durasi"
-                            value="{{ old('durasi', $sumber?->durasi ?? 60) }}"
-                            min="1"
-                            required
-                            class="w-full h-11 border border-gray-300 rounded-xl px-4 py-2.5 bg-white text-sm text-gray-800 outline-none focus:border-[#4a7c59] focus:ring-2 focus:ring-[#e2efe5] transition"
-                        >
-
-                    </div>
-
-
-                    <div>
-
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">
-                            Tanggal Mulai
-                        </label>
-
-                        <input
-                            type="datetime-local"
-                            name="tanggal_mulai"
-                            value="{{ old('tanggal_mulai', $sumber?->tanggal_mulai?->format('Y-m-d\TH:i')) }}"
-                            required
-                            class="w-full h-11 border border-gray-300 rounded-xl px-4 py-2.5 bg-white text-sm text-gray-800 outline-none focus:border-[#4a7c59] focus:ring-2 focus:ring-[#e2efe5] transition"
-                        >
-
-                    </div>
-
-
-                    <div>
-
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">
-                            Tanggal Selesai
-                        </label>
-
-                        <input
-                            type="datetime-local"
-                            name="tanggal_selesai"
-                            value="{{ old('tanggal_selesai', $sumber?->tanggal_selesai?->format('Y-m-d\TH:i')) }}"
-                            required
-                            class="w-full h-11 border border-gray-300 rounded-xl px-4 py-2.5 bg-white text-sm text-gray-800 outline-none focus:border-[#4a7c59] focus:ring-2 focus:ring-[#e2efe5] transition"
-                        >
-
-                    </div>
-
-                    <div class="md:col-span-3 rounded-xl bg-[#f0f7f1] border border-[#dbe9dd] px-4 py-3 flex items-start gap-2">
-                        <svg class="w-5 h-5 text-[#4a7c59] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7h.01"/></svg>
-                        <p class="text-sm text-[#436250]">Standar kelulusan otomatis mengikuti standar nilai yang ditetapkan pada jabatan.</p>
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- Konfigurasi Soal -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6 mt-5">
-
-                <div class="mb-5">
-
-                    <div class="flex items-center gap-3 mb-3">
-                        <span class="w-7 h-7 rounded-lg bg-[#2c4a3e] text-white flex items-center justify-center text-xs font-bold">2</span>
-                        <h2 class="text-lg font-bold text-[#203e32]">Susun Soal</h2>
-                    </div>
-
-                    <p class="text-sm text-gray-500 mt-1">
-                        Pilih peraturan, K3, atau SOP, lalu klik Tambahkan untuk mengatur komposisi soal. Bank soal tersedia mengikuti departemen dan jabatan tujuan.
-                    </p>
-
-                </div>
-
-                <div class="flex flex-col gap-3 sm:flex-row">
-                    <select
-                        id="pilihan-soal"
-                        class="w-full h-11 border border-gray-300 rounded-xl px-4 py-2.5 bg-white text-sm text-gray-800 outline-none focus:border-[#4a7c59] focus:ring-2 focus:ring-[#e2efe5] transition"
+                    <label
+                        for="nama_assessment"
+                        class="{{ $labelClass }}"
                     >
-                        <option value="">Pilih prosedur atau SOP</option>
+                        Nama Assessment
+                        <span class="text-red-600">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="nama_assessment"
+                        name="nama_assessment"
+                        value="{{ old('nama_assessment', $sumber?->nama_assessment) }}"
+                        placeholder="Masukkan nama assessment"
+                        required
+                        class="{{ $inputClass }}"
+                    >
+
+                </div>
+
+                {{-- DEPARTEMEN --}}
+
+                <div>
+
+                    <label
+                        for="departemen_id"
+                        class="{{ $labelClass }}"
+                    >
+                        Departemen
+                        <span class="text-red-600">*</span>
+                    </label>
+
+                    <select
+                        id="departemen_id"
+                        name="departemen_id"
+                        required
+                        class="{{ $inputClass }}"
+                    >
+
+                        <option value="">
+                            Pilih Departemen
+                        </option>
+
+                        @foreach ($departemens as $departemen)
+
+                            <option
+                                value="{{ $departemen->id }}"
+                                @selected(old('departemen_id', $sumber?->departemen_id) == $departemen->id)
+                            >
+                                {{ $departemen->nama_departemen }}
+                            </option>
+
+                        @endforeach
+
                     </select>
 
-                    <button
-                        id="tambah-soal"
-                        type="button"
-                        class="shrink-0 rounded-xl bg-[#2c4a3e] px-5 py-2.5 font-semibold text-white hover:bg-[#3c624e] transition disabled:cursor-not-allowed disabled:bg-gray-300"
-                        disabled
+                </div>
+
+                {{-- JENIS ASSESSMENT --}}
+
+                <div>
+
+                    <label
+                        for="jenis_assessment"
+                        class="{{ $labelClass }}"
                     >
-                        Tambahkan
-                    </button>
+                        Jenis Assessment
+                        <span class="text-red-600">*</span>
+                    </label>
+
+                    <select
+                        id="jenis_assessment"
+                        name="jenis_assessment"
+                        required
+                        class="{{ $inputClass }}"
+                    >
+
+                        <option value="">
+                            Pilih Jenis Assessment
+                        </option>
+
+                        @foreach ($jenisAssessments ?? \App\Models\Assessment::jenisAssessmentOptions() as $value => $label)
+
+                            <option
+                                value="{{ $value }}"
+                                @selected(old('jenis_assessment', $sumber?->jenis_assessment) === $value)
+                            >
+                                {{ $label }}
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
                 </div>
 
-                <p id="bank-soal-info" class="text-sm text-gray-500 mt-2"></p>
+                {{-- JABATAN TUJUAN --}}
 
-                <div id="bank-soal-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5"></div>
+                <div>
 
-                <div
-                    id="konfigurasi-soal-container"
-                    class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5"
-                >
-                    <p class="text-sm text-gray-500">
-                        Belum ada kategori soal yang ditambahkan.
-                    </p>
+                    <label
+                        for="jabatan_id"
+                        class="{{ $labelClass }}"
+                    >
+                        Jabatan Tujuan
+                        <span class="text-red-600">*</span>
+                    </label>
+
+                    <select
+                        id="jabatan_id"
+                        name="jabatan_id"
+                        required
+                        class="{{ $inputClass }}"
+                    >
+
+                        <option value="">
+                            Pilih Jabatan
+                        </option>
+
+                        @foreach ($jabatans as $jabatan)
+
+                            <option
+                                value="{{ $jabatan->id }}"
+                                @selected(old('jabatan_id', $sumber?->jabatan_id) == $jabatan->id)
+                            >
+
+                                {{ $jabatan->nama_jabatan }}
+
+                                @if ($jabatan->tipe_jabatan === 'struktural')
+                                    (Kenaikan Jabatan)
+                                @endif
+
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+                {{-- STANDAR NILAI --}}
+
+                <div>
+
+                    <label
+                        for="standar_nilai"
+                        class="{{ $labelClass }}"
+                    >
+                        Standar Nilai Kelulusan
+                        <span class="text-red-600">*</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        id="standar_nilai"
+                        name="standar_nilai"
+                        value="{{ old('standar_nilai', $sumber?->standar_nilai) }}"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        required
+                        placeholder="Contoh: 80"
+                        class="{{ $inputClass }}"
+                    >
+
+                </div>
+
+                {{-- DURASI --}}
+
+                <div>
+
+                    <label
+                        for="durasi"
+                        class="{{ $labelClass }}"
+                    >
+                        Durasi Ujian (Menit)
+                        <span class="text-red-600">*</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        id="durasi"
+                        name="durasi"
+                        value="{{ old('durasi', $sumber?->durasi ?? 60) }}"
+                        min="1"
+                        required
+                        class="{{ $inputClass }}"
+                    >
+
+                </div>
+
+                {{-- TANGGAL MULAI --}}
+
+                <div>
+
+                    <label
+                        for="tanggal_mulai"
+                        class="{{ $labelClass }}"
+                    >
+                        Tanggal Mulai
+                        <span class="text-red-600">*</span>
+                    </label>
+
+                    <input
+                        type="datetime-local"
+                        id="tanggal_mulai"
+                        name="tanggal_mulai"
+                        value="{{ old('tanggal_mulai', $sumber?->tanggal_mulai?->format('Y-m-d\TH:i')) }}"
+                        required
+                        class="{{ $inputClass }}"
+                    >
+
+                </div>
+
+                {{-- TANGGAL SELESAI --}}
+
+                <div>
+
+                    <label
+                        for="tanggal_selesai"
+                        class="{{ $labelClass }}"
+                    >
+                        Tanggal Selesai
+                        <span class="text-red-600">*</span>
+                    </label>
+
+                    <input
+                        type="datetime-local"
+                        id="tanggal_selesai"
+                        name="tanggal_selesai"
+                        value="{{ old('tanggal_selesai', $sumber?->tanggal_selesai?->format('Y-m-d\TH:i')) }}"
+                        required
+                        class="{{ $inputClass }}"
+                    >
+
                 </div>
 
             </div>
 
+        </div>
 
-            <!-- Peserta Otomatis -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6 mt-5">
+        {{-- ==========================================
+             KONFIGURASI SOAL
+        ========================================== --}}
 
-                <div class="mb-5">
+        <div class="w-full rounded-xl border border-[#D8E0DA] bg-white p-5 lg:p-6">
 
-                    <div class="flex items-center gap-3 mb-3">
-                        <span class="w-7 h-7 rounded-lg bg-[#2c4a3e] text-white flex items-center justify-center text-xs font-bold">3</span>
-                        <h2 class="text-lg font-bold text-[#203e32]">Peserta Otomatis</h2>
-                    </div>
+            <h2 class="{{ $sectionClass }}">
 
-                    <p class="text-sm text-gray-500 mt-1">
-                        Peserta yang memenuhi ketentuan akan muncul otomatis berdasarkan departemen, jabatan tujuan, dan jenis ujian.
-                    </p>
+                <span class="absolute bottom-2 left-0 top-2 w-1 rounded-full bg-[#4A7C59]"></span>
 
-                </div>
+                Konfigurasi Soal
 
+            </h2>
 
-                <p id="peserta-info" class="text-sm text-gray-600 mb-3">
-                    Pilih departemen, jenis ujian, dan jabatan tujuan untuk melihat peserta yang sesuai.
-                </p>
+            <p class="mb-5 text-sm leading-relaxed text-[#6B7280]">
 
-                <div class="overflow-x-auto rounded-xl border border-gray-200">
+                Pilih kategori soal dan bank soal, kemudian tentukan
+                jumlah soal berdasarkan tipe jawaban yang akan digunakan
+                dalam assessment.
 
-                    <table class="w-full min-w-[700px] text-sm">
+            </p>
 
-                        <thead class="bg-[#e0f0e4] text-[#203e32]">
+            {{-- PILIH KATEGORI SOAL --}}
 
-                            <tr>
+            <div class="flex flex-col items-end gap-3 sm:flex-row">
 
-                                <th class="px-4 py-3 text-left">
-                                    NIK
-                                </th>
+                <div class="w-full flex-1">
 
-                                <th class="px-4 py-3 text-left">
-                                    Nama
-                                </th>
+                    <label
+                        for="pilihan-soal"
+                        class="{{ $labelClass }}"
+                    >
+                        Kategori Soal
+                    </label>
 
-                                <th class="px-4 py-3 text-left">
-                                    Departemen
-                                </th>
+                    <select
+                        id="pilihan-soal"
+                        class="{{ $inputClass }}"
+                    >
 
-                                <th class="px-4 py-3 text-left">
-                                    Jabatan
-                                </th>
+                        <option value="">
+                            Pilih Peraturan Perusahaan, K3, atau SOP
+                        </option>
 
-                            </tr>
-
-                        </thead>
-
-
-                        <tbody class="divide-y divide-gray-100">
-
-                            @foreach ($karyawans as $karyawan)
-
-                                <tr
-                                    data-karyawan-row
-                                    data-rencana="{{ $karyawan->rencanaAssessments->map(fn ($r) => $r->departemen_tujuan_id . '|' . $r->jabatan_tujuan_id . '|' . $r->jenis_assessment)->implode(',') }}"
-                                    data-jabatan-id="{{ $karyawan->jabatan_id }}"
-                                    data-crew="{{ $karyawan->jabatan?->isCrew() ? '1' : '0' }}"
-                                    data-jabatan-base="{{ $karyawan->jabatan?->namaDasar() ?? '' }}"
-                                    data-departemen-id="{{ $karyawan->departemen_id }}"
-                                    data-jabatan-nama="{{ $karyawan->jabatan?->nama_jabatan ?? '' }}"
-                                    data-jabatan-level="{{ $karyawan->jabatan?->level_jabatan ?? '' }}"
-                                    data-jabatan-jenis="{{ $karyawan->jabatan?->tipe_jabatan ?? '' }}"
-                                    data-jabatan-urutan-struktural="{{ $karyawan->jabatan?->urutan_struktural ?? '' }}"
-                                >
-
-                                    <td class="px-4 py-3">
-                                        {{ $karyawan->nik }}
-                                    </td>
-
-                                    <td class="px-4 py-3 font-medium">
-                                        {{ $karyawan->nama }}
-                                    </td>
-
-                                    <td class="px-4 py-3">
-                                        {{ $karyawan->departemen?->nama_departemen ?? '-' }}
-                                    </td>
-
-                                    <td class="px-4 py-3">
-                                        {{ $karyawan->jabatan?->nama_jabatan ?? '-' }}
-                                    </td>
-
-                                </tr>
-
-                            @endforeach
-
-                        </tbody>
-
-                    </table>
+                    </select>
 
                 </div>
-
-            </div>
-
-
-            <!-- Tombol -->
-            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 mt-5 bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-
-                <a
-                    href="{{ route('hrd.assessment.index') }}"
-                    class="inline-flex items-center justify-center px-5 py-3 bg-white border border-[#4a7c59] hover:bg-[#e8f1ea] text-[#2c4a3e] rounded-xl font-semibold text-sm transition"
-                >
-                    Batal
-                </a>
 
                 <button
-                    type="submit"
-                    class="inline-flex items-center justify-center px-6 py-3 bg-[#2c4a3e] hover:bg-[#3c624e] text-white rounded-xl font-semibold text-sm shadow-sm transition"
+                    type="button"
+                    id="tambah-soal"
+                    disabled
+                    class="inline-flex w-full shrink-0 items-center justify-center rounded-lg border border-[#4A7C59] bg-[#4A7C59] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3B6649] disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-300 sm:w-auto"
                 >
-                    Simpan Assessment
+                    Tambahkan
                 </button>
 
             </div>
 
-        </form>
+            {{-- INFORMASI BANK SOAL --}}
 
-    </main>
+            <p
+                id="bank-soal-info"
+                class="mt-3 text-sm text-[#6B7280]"
+            ></p>
 
-    <script>
-        const bankSoals = {{ \Illuminate\Support\Js::from($bankSoals) }};
-        const jabatanBankSoals = {{ \Illuminate\Support\Js::from($jabatanBankSoals) }};
-        const tipeSoals = {{ \Illuminate\Support\Js::from($tipeSoals) }};
-        const konfigurasiLama = {{ \Illuminate\Support\Js::from(old('konfigurasi', session()->hasOldInput() ? [] : $konfigurasiAwal)) }};
-        const bankLama = {{ \Illuminate\Support\Js::from(old('bank_uploads', session()->hasOldInput() ? [] : $bankAwal)) }};
-        const departemenSelect = document.getElementById('departemen_id');
-        const jabatanSelect = document.getElementById('jabatan_id');
-        const jenisSelect = document.getElementById('jenis_assessment');
-        const pilihanSoalSelect = document.getElementById('pilihan-soal');
-        const tambahSoalButton = document.getElementById('tambah-soal');
-        const bankContainer = document.getElementById('bank-soal-container');
-        const konfigurasiContainer = document.getElementById('konfigurasi-soal-container');
-        const bankSoalInfo = document.getElementById('bank-soal-info');
-        const pesertaInfo = document.getElementById('peserta-info');
-        const bankSumberTerpilih = new Map(
-            Object.entries(bankLama ?? {}).map(([level, bankId]) => [String(level), String(bankId)])
-        );
-        const pilihanDitambahkan = [];
+            {{-- PILIH BANK SOAL --}}
 
-        (Array.isArray(konfigurasiLama) ? konfigurasiLama : []).forEach((konfigurasi) => {
+            <div
+                id="bank-soal-container"
+                class="mt-5 grid w-full grid-cols-1 gap-4 md:grid-cols-2"
+            ></div>
+
+            {{-- KONFIGURASI SETIAP KATEGORI --}}
+
+            <div
+                id="konfigurasi-soal-container"
+                class="mt-5 grid w-full grid-cols-1 gap-5"
+            >
+
+                <p class="text-sm text-[#6B7280]">
+                    Belum ada kategori soal yang ditambahkan.
+                </p>
+
+            </div>
+
+            {{-- ==========================================
+                 RINGKASAN JUMLAH SOAL
+            ========================================== --}}
+
+            <div class="mt-6 rounded-xl border border-[#D8E0DA] bg-white p-5">
+
+                <h3 class="{{ $sectionClass }}">
+
+                    <span class="absolute bottom-2 left-0 top-2 w-1 rounded-full bg-[#4A7C59]"></span>
+
+                    Ringkasan Jumlah Soal
+
+                </h3>
+
+                <div
+                    aria-live="polite"
+                    class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+                >
+
+                    {{-- TOTAL PILIHAN GANDA --}}
+
+                    <div class="rounded-lg border border-[#D8E0DA] bg-[#F7F9F7] p-5">
+
+                        <p class="mb-3 text-sm font-medium text-[#4B5563]">
+                            Pilihan Ganda / Pilihan Tunggal
+                        </p>
+
+                        <div class="flex items-baseline gap-2">
+
+                            <span
+                                id="total_pilihan_ganda"
+                                class="text-3xl font-bold text-[#2C4A3E]"
+                            >
+                                0
+                            </span>
+
+                            <span class="text-sm text-[#6B7280]">
+                                Soal
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    {{-- TOTAL MULTI JAWABAN --}}
+
+                    <div class="rounded-lg border border-[#D8E0DA] bg-[#F7F9F7] p-5">
+
+                        <p class="mb-3 text-sm font-medium text-[#4B5563]">
+                            Multi Jawaban
+                        </p>
+
+                        <div class="flex items-baseline gap-2">
+
+                            <span
+                                id="total_multi_jawaban"
+                                class="text-3xl font-bold text-[#2C4A3E]"
+                            >
+                                0
+                            </span>
+
+                            <span class="text-sm text-[#6B7280]">
+                                Soal
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    {{-- TOTAL BENAR SALAH --}}
+
+                    <div class="rounded-lg border border-[#D8E0DA] bg-[#F7F9F7] p-5">
+
+                        <p class="mb-3 text-sm font-medium text-[#4B5563]">
+                            Benar / Salah
+                        </p>
+
+                        <div class="flex items-baseline gap-2">
+
+                            <span
+                                id="total_benar_salah"
+                                class="text-3xl font-bold text-[#2C4A3E]"
+                            >
+                                0
+                            </span>
+
+                            <span class="text-sm text-[#6B7280]">
+                                Soal
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    {{-- TOTAL KESELURUHAN --}}
+
+                    <div class="rounded-lg border border-[#2C4A3E] bg-[#2C4A3E] p-5">
+
+                        <p class="mb-3 text-sm font-semibold text-white">
+                            Total Keseluruhan Soal
+                        </p>
+
+                        <div class="flex items-baseline gap-2">
+
+                            <span
+                                id="total_keseluruhan_soal"
+                                class="text-3xl font-bold text-white"
+                            >
+                                0
+                            </span>
+
+                            <span class="text-sm text-[#D8E0DA]">
+                                Soal
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="mt-4 text-sm text-[#6B7280]">
+                    Jumlah soal dihitung secara otomatis dari seluruh
+                    kategori soal yang dikonfigurasi.
+                </p>
+
+            </div>
+
+        </div>
+
+        {{-- ==========================================
+             PESERTA ASSESSMENT
+        ========================================== --}}
+
+        <div class="w-full rounded-xl border border-[#D8E0DA] bg-white p-5 lg:p-6">
+
+            <h2 class="{{ $sectionClass }}">
+
+                <span class="absolute bottom-2 left-0 top-2 w-1 rounded-full bg-[#4A7C59]"></span>
+
+                Peserta Assessment
+
+            </h2>
+
+            <p
+                id="peserta-info"
+                class="mb-5 text-sm leading-relaxed text-[#6B7280]"
+            >
+                Pilih departemen, jenis assessment, dan jabatan tujuan
+                untuk melihat peserta yang sesuai.
+            </p>
+
+            <div class="w-full overflow-x-auto rounded-lg border border-[#D8E0DA]">
+
+                <table class="w-full min-w-[700px] border-collapse text-sm">
+
+                    <thead class="bg-[#EDF2EE] text-[#2C4A3E]">
+
+                        <tr>
+
+                            <th class="px-5 py-4 text-left font-bold">
+                                ID Card
+                            </th>
+
+                            <th class="px-5 py-4 text-left font-bold">
+                                Nama Karyawan
+                            </th>
+
+                            <th class="px-5 py-4 text-left font-bold">
+                                Departemen
+                            </th>
+
+                            <th class="px-5 py-4 text-left font-bold">
+                                Jabatan Saat Ini
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody class="divide-y divide-[#E5E7EB]">
+
+                        @foreach ($karyawans as $karyawan)
+
+                            <tr
+                                data-karyawan-row
+                                data-rencana="{{ $karyawan->rencanaAssessments->map(fn ($r) => $r->departemen_tujuan_id . '|' . $r->jabatan_tujuan_id . '|' . $r->jenis_assessment)->implode(',') }}"
+                                data-jabatan-id="{{ $karyawan->jabatan_id }}"
+                                data-crew="{{ $karyawan->jabatan?->isCrew() ? '1' : '0' }}"
+                                data-jabatan-base="{{ $karyawan->jabatan?->namaDasar() ?? '' }}"
+                                data-departemen-id="{{ $karyawan->departemen_id }}"
+                                data-jabatan-nama="{{ $karyawan->jabatan?->nama_jabatan ?? '' }}"
+                                data-jabatan-level="{{ $karyawan->jabatan?->level_jabatan ?? '' }}"
+                                data-jabatan-jenis="{{ $karyawan->jabatan?->tipe_jabatan ?? '' }}"
+                                data-jabatan-urutan-struktural="{{ $karyawan->jabatan?->urutan_struktural ?? '' }}"
+                                class="text-[#374151] hover:bg-[#F7F9F7]"
+                                hidden
+                            >
+
+                                <td class="px-5 py-4">
+                                    {{ $karyawan->nik }}
+                                </td>
+
+                                <td class="px-5 py-4 font-semibold">
+                                    {{ $karyawan->nama }}
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    {{ $karyawan->departemen?->nama_departemen ?? '-' }}
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    {{ $karyawan->jabatan?->nama_jabatan ?? '-' }}
+                                </td>
+
+                            </tr>
+
+                        @endforeach
+
+                        <tr id="peserta-kosong">
+
+                            <td
+                                colspan="4"
+                                class="px-5 py-8 text-center text-[#6B7280]"
+                            >
+                                Belum ada peserta yang sesuai.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        {{-- ==========================================
+             TOMBOL AKSI
+        ========================================== --}}
+
+        <div class="flex w-full flex-col-reverse items-stretch justify-end gap-3 rounded-xl border border-[#D8E0DA] bg-white px-5 py-4 sm:flex-row sm:items-center">
+
+            <a
+                href="{{ route('hrd.assessment.index') }}"
+                class="inline-flex min-w-[110px] items-center justify-center rounded-lg border border-[#DC2626] bg-white px-6 py-3 text-sm font-semibold text-[#DC2626] no-underline transition-colors hover:bg-[#DC2626] hover:text-white"
+            >
+                Batal
+            </a>
+
+            <button
+                type="submit"
+                class="inline-flex min-w-[180px] items-center justify-center rounded-lg border border-[#4A7C59] bg-[#4A7C59] px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-[#3B6649] hover:bg-[#3B6649]"
+            >
+                Simpan Assessment
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{{-- ==========================================
+     JAVASCRIPT ASSESSMENT
+========================================== --}}
+
+<script>
+
+(function () {
+
+    // ==========================================
+    // DATA DARI CONTROLLER
+    // ==========================================
+
+    const bankSoals = {{ \Illuminate\Support\Js::from($bankSoals) }};
+
+    const jabatanBankSoals = {{ \Illuminate\Support\Js::from($jabatanBankSoals) }};
+
+    const tipeSoals = {{ \Illuminate\Support\Js::from($tipeSoals) }};
+
+    const konfigurasiLama = {{ \Illuminate\Support\Js::from(old('konfigurasi', session()->hasOldInput() ? [] : $konfigurasiAwal)) }};
+
+    const bankLama = {{ \Illuminate\Support\Js::from(old('bank_uploads', session()->hasOldInput() ? [] : $bankAwal)) }};
+
+    const departmentJobs = {{ \Illuminate\Support\Js::from($departemens->mapWithKeys(fn ($d) => [$d->id => $d->jabatans->modelKeys()])) }};
+
+    // ==========================================
+    // ELEMENT FORM
+    // ==========================================
+
+    const departemenSelect = document.getElementById('departemen_id');
+
+    const jabatanSelect = document.getElementById('jabatan_id');
+
+    const jenisSelect = document.getElementById('jenis_assessment');
+
+    const pilihanSoalSelect = document.getElementById('pilihan-soal');
+
+    const tambahSoalButton = document.getElementById('tambah-soal');
+
+    const bankContainer = document.getElementById('bank-soal-container');
+
+    const konfigurasiContainer = document.getElementById('konfigurasi-soal-container');
+
+    const bankSoalInfo = document.getElementById('bank-soal-info');
+
+    const pesertaInfo = document.getElementById('peserta-info');
+
+    const pesertaKosong = document.getElementById('peserta-kosong');
+
+    // ==========================================
+    // DATA KONFIGURASI
+    // ==========================================
+
+    const bankSumberTerpilih = new Map(
+
+        Object.entries(bankLama ?? {}).map(
+
+            ([level, bankId]) => [
+                String(level),
+                String(bankId)
+            ]
+
+        )
+
+    );
+
+    const pilihanDitambahkan = [];
+
+    // ==========================================
+    // MEMUAT KONFIGURASI ASSESSMENT LAMA
+    // ==========================================
+
+    (Array.isArray(konfigurasiLama) ? konfigurasiLama : [])
+        .forEach((konfigurasi) => {
+
             const level = Number(konfigurasi.level_soal);
+
             const tipeProsedur = konfigurasi.tipe_prosedur;
+
             const key = `${level}|${tipeProsedur}`;
-            let pilihan = pilihanDitambahkan.find((item) => item.key === key);
+
+            let pilihan = pilihanDitambahkan.find(
+
+                (item) => item.key === key
+
+            );
 
             if (!pilihan) {
-                pilihan = { level, tipeProsedur, key, jumlahSoal: {} };
+
+                pilihan = {
+
+                    level,
+
+                    tipeProsedur,
+
+                    key,
+
+                    jumlahSoal: {}
+
+                };
+
                 pilihanDitambahkan.push(pilihan);
+
             }
 
-            pilihan.jumlahSoal[konfigurasi.tipe_soal] = Number(konfigurasi.jumlah_soal);
+            pilihan.jumlahSoal[konfigurasi.tipe_soal] =
+                Number(konfigurasi.jumlah_soal);
+
         });
 
-        const departmentJobs = {{ \Illuminate\Support\Js::from($departemens->mapWithKeys(fn($d)=>[$d->id=>$d->jabatans->modelKeys()])) }};
-        function targetAllowed(job) {
-            if (!job) return false;
-            const kind = jenisSelect.value;
-            if (kind === 'kenaikan_jabatan') return job.jenis === 'struktural' && job.urutan_struktural >= 1 && job.urutan_struktural <= 6;
-            if (job.jenis !== 'operasional' || job.level > 5) return false;
-            if (kind === 'pemindahan_jabatan') return job.level >= 1;
-            if (kind === 'peningkatan_skill') return job.level >= 2;
+    // ==========================================
+    // MENGHITUNG TOTAL JUMLAH SOAL
+    // ==========================================
+
+    function hitungTotalSoal() {
+
+        let totalPilihanGanda = 0;
+
+        let totalMultiJawaban = 0;
+
+        let totalBenarSalah = 0;
+
+        function jumlahValid(value) {
+
+            const jumlah = Number(value);
+
+            return Number.isInteger(jumlah) && jumlah >= 0
+                ? jumlah
+                : 0;
+
+        }
+
+        pilihanDitambahkan.forEach((item) => {
+
+            totalPilihanGanda +=
+                jumlahValid(item.jumlahSoal.pilihan_ganda) +
+                jumlahValid(item.jumlahSoal.pilihan_tunggal);
+
+            totalMultiJawaban +=
+                jumlahValid(item.jumlahSoal.multi_jawaban);
+
+            totalBenarSalah +=
+                jumlahValid(item.jumlahSoal.benar_salah);
+
+        });
+
+        const totalKeseluruhan =
+            totalPilihanGanda +
+            totalMultiJawaban +
+            totalBenarSalah;
+
+        document.getElementById(
+            'total_pilihan_ganda'
+        ).textContent = totalPilihanGanda;
+
+        document.getElementById(
+            'total_multi_jawaban'
+        ).textContent = totalMultiJawaban;
+
+        document.getElementById(
+            'total_benar_salah'
+        ).textContent = totalBenarSalah;
+
+        document.getElementById(
+            'total_keseluruhan_soal'
+        ).textContent = totalKeseluruhan;
+
+    }
+
+    // ==========================================
+    // VALIDASI JABATAN TUJUAN
+    // ==========================================
+
+    function targetAllowed(job) {
+
+        if (!job) {
             return false;
         }
-        function filterDepartmentJobs() {
-            const allowed = (departmentJobs[departemenSelect.value] || []).map(String);
-            [...jabatanSelect.options].forEach(o => {
-                if (!o.value) return;
-                const job = jabatanBankSoals.find(j => String(j.id) === o.value);
-                o.disabled = !allowed.includes(o.value) || !targetAllowed(job);
-                o.hidden = o.disabled;
-            });
-            if (jabatanSelect.selectedOptions[0]?.disabled) jabatanSelect.value = '';
-            jabatanSelect.disabled = !departemenSelect.value || !jenisSelect.value;
+
+        const kind = jenisSelect.value;
+
+        if (kind === 'kenaikan_jabatan') {
+
+            return job.jenis === 'struktural'
+                && job.urutan_struktural >= 1
+                && job.urutan_struktural <= 6;
+
         }
-        const normalizeBase = value => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
-        function validOrigin(row, target) {
-            const kind = jenisSelect.value;
-            const crew = row.dataset.crew === '1';
-            const level = Number(row.dataset.jabatanLevel);
-            const type = row.dataset.jabatanJenis;
-            const operational = !crew && type === 'operasional' && level >= 1 && level <= 5;
-            const sameBase = normalizeBase(row.dataset.jabatanBase) === normalizeBase(target.nama_dasar);
-            if (row.dataset.jabatanId === String(target.id)) return false;
-            if (kind === 'pemindahan_jabatan') {
-                return crew ? target.level === 1 : operational && !sameBase && (target.level === level || target.level === 1);
-            }
-            if (kind === 'peningkatan_skill') return operational && sameBase && target.level === level + 1;
-            if (kind === 'kenaikan_jabatan') {
-                const order = Number(row.dataset.jabatanUrutanStruktural);
-                return !crew && ((type === 'operasional' && target.urutan_struktural === 1) ||
-                    (type === 'struktural' && order >= 1 && order < 6 && target.urutan_struktural === order + 1));
-            }
+
+        if (job.jenis !== 'operasional' || job.level > 5) {
+
             return false;
-        }
-        function updateDepartmentParticipants() {
-            filterDepartmentJobs();
-            const dep = departemenSelect.value;
-            const target = jabatanBankSoals.find(j => String(j.id) === jabatanSelect.value);
-            const allowed = (departmentJobs[dep] || []).map(String);
-            const key = `${dep}|${jabatanSelect.value}|${jenisSelect.value}`;
-            let count = 0;
-            document.querySelectorAll('[data-karyawan-row]').forEach(row => {
-                const eligible = Boolean(dep && target && jenisSelect.value && row.dataset.departemenId === dep &&
-                    allowed.includes(row.dataset.jabatanId) && row.dataset.rencana.split(',').includes(key) && validOrigin(row, target));
-                row.hidden = !eligible;
-                if (eligible) count++;
-            });
-            pesertaInfo.textContent = !target || !dep || !jenisSelect.value
-                ? 'Pilih departemen, jenis ujian, dan jabatan tujuan untuk melihat peserta yang sesuai.'
-                : count > 0 ? `${count} karyawan memiliki rencana ujian yang sesuai. Penugasan diverifikasi kembali saat disimpan.`
-                : 'Belum ada rencana peserta yang sesuai. Assessment dapat dibuat tanpa peserta.';
+
         }
 
-        function normalizeNamaJabatan(namaJabatan) {
-            return namaJabatan
-                .trim()
-                .replace(/\s+(?:level|lev|lv)\s*\.?\s*\d+\s*$/i, '')
-                .trim()
-                .toLowerCase();
+        if (kind === 'pemindahan_jabatan') {
+
+            return job.level >= 1;
+
         }
 
-        function labelPilihanSoal(level, tipeProsedur) {
-            const jabatanTujuan = jabatanBankSoals.find((jabatan) => String(jabatan.id) === jabatanSelect.value);
+        if (kind === 'peningkatan_skill') {
 
-            if (jabatanTujuan?.jenis === 'struktural') {
-                return {
-                    peraturan_perusahaan: 'Peraturan Perusahaan',
-                    keselamatan_kerja: 'K3 / Keselamatan Kerja',
-                    pengoperasian_jabatan: 'Prosedur Jabatan',
-                }[tipeProsedur];
-            }
+            return job.level >= 2;
 
-            if (tipeProsedur === 'peraturan_perusahaan') {
-                return 'Peraturan Perusahaan / SOP Level 1';
-            }
-
-            if (tipeProsedur === 'keselamatan_kerja') {
-                return 'K3 / Keselamatan Kerja / SOP Level 1';
-            }
-
-            return `Prosedur Pengoperasian Jabatan / SOP Level ${level}`;
         }
 
-        function jabatanPadaLevel(jabatanTujuan, level) {
-            if (jabatanTujuan.jenis === 'struktural') {
-                return level === 1 ? jabatanTujuan : null;
-            }
+        return false;
 
-            return jabatanBankSoals.find((jabatan) =>
-                jabatan.jenis === 'operasional' && (departmentJobs[departemenSelect.value] || []).map(String).includes(String(jabatan.id)) && jabatan.nama_dasar === jabatanTujuan.nama_dasar && jabatan.level === level
-            );
-        }
+    }
 
-        function levelDitambahkan(level) {
-            return pilihanDitambahkan.some((item) => item.level === level);
-        }
+    // ==========================================
+    // FILTER JABATAN BERDASARKAN DEPARTEMEN
+    // ==========================================
 
-        function renderPilihanSoal() {
-            pilihanSoalSelect.replaceChildren();
-            const placeholder = document.createElement('option');
-            placeholder.value = '';
-            placeholder.textContent = 'Pilih peraturan, K3, atau SOP';
-            pilihanSoalSelect.append(placeholder);
+    function filterDepartmentJobs() {
 
-            const jabatanTujuan = jabatanBankSoals.find((jabatan) => String(jabatan.id) === jabatanSelect.value);
-            const siapPilih = Boolean(jabatanTujuan && departemenSelect.value);
+        const allowed = (
+            departmentJobs[departemenSelect.value] || []
+        ).map(String);
 
-            if (siapPilih) {
-                for (let level = 1; level <= jabatanTujuan.level; level++) {
-                    if (!jabatanPadaLevel(jabatanTujuan, level)) {
-                        continue;
-                    }
+        Array.from(jabatanSelect.options).forEach((option) => {
 
-                    const tipeProsedurLevel = level === 1
-                        ? ['peraturan_perusahaan', 'keselamatan_kerja', 'pengoperasian_jabatan']
-                        : ['pengoperasian_jabatan'];
-
-                    tipeProsedurLevel.forEach((tipeProsedur) => {
-                        const key = `${level}|${tipeProsedur}`;
-                        if (pilihanDitambahkan.some((item) => item.key === key)) {
-                            return;
-                        }
-
-                        const option = document.createElement('option');
-                        option.value = key;
-                        option.textContent = labelPilihanSoal(level, tipeProsedur);
-                        pilihanSoalSelect.append(option);
-                    });
-                }
-            }
-
-            pilihanSoalSelect.disabled = !siapPilih || pilihanSoalSelect.options.length === 1;
-            tambahSoalButton.disabled = pilihanSoalSelect.disabled || !pilihanSoalSelect.value;
-        }
-
-        function renderBankSoal() {
-            bankContainer.replaceChildren();
-            const levels = [...new Set(pilihanDitambahkan.map((item) => item.level))]
-                .sort((a, b) => a - b);
-            const jabatanTujuan = jabatanBankSoals.find((jabatan) => String(jabatan.id) === jabatanSelect.value);
-
-            if (levels.length === 0) {
-                bankSoalInfo.textContent = '';
-                renderKonfigurasiSoal();
+            if (!option.value) {
                 return;
             }
 
-            const bankPerLevel = new Map();
+            const job = jabatanBankSoals.find(
 
-            levels.forEach((level) => {
-                const jabatanLevel = jabatanTujuan ? jabatanPadaLevel(jabatanTujuan, level) : null;
-                const bankTersedia = bankSoals.filter((bank) =>
-                    jabatanLevel
-                    && bank.jabatan_id === jabatanLevel.id
-                    && String(bank.departemen_id) === departemenSelect.value
+                (item) => String(item.id) === option.value
+
+            );
+
+            option.disabled =
+                !allowed.includes(option.value)
+                || !targetAllowed(job);
+
+            option.hidden = option.disabled;
+
+        });
+
+        if (jabatanSelect.selectedOptions[0]?.disabled) {
+
+            jabatanSelect.value = '';
+
+        }
+
+        jabatanSelect.disabled =
+            !departemenSelect.value ||
+            !jenisSelect.value;
+
+    }
+
+    // ==========================================
+    // NORMALISASI NAMA JABATAN
+    // ==========================================
+
+    function normalizeBase(value) {
+
+        return String(value ?? '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .toLowerCase();
+
+    }
+
+    // ==========================================
+    // VALIDASI JABATAN AWAL KARYAWAN
+    // ==========================================
+
+    function validOrigin(row, target) {
+
+        const kind = jenisSelect.value;
+
+        const crew = row.dataset.crew === '1';
+
+        const level = Number(row.dataset.jabatanLevel);
+
+        const type = row.dataset.jabatanJenis;
+
+        const operational =
+            !crew &&
+            type === 'operasional' &&
+            level >= 1 &&
+            level <= 5;
+
+        const sameBase =
+            normalizeBase(row.dataset.jabatanBase) ===
+            normalizeBase(target.nama_dasar);
+
+        if (row.dataset.jabatanId === String(target.id)) {
+
+            return false;
+
+        }
+
+        // PEMINDAHAN JABATAN
+
+        if (kind === 'pemindahan_jabatan') {
+
+            return crew
+
+                ? target.level === 1
+
+                : operational
+                    && !sameBase
+                    && (
+                        target.level === level ||
+                        target.level === 1
+                    );
+
+        }
+
+        // PENINGKATAN SKILL
+
+        if (kind === 'peningkatan_skill') {
+
+            return operational
+                && sameBase
+                && target.level === level + 1;
+
+        }
+
+        // KENAIKAN JABATAN
+
+        if (kind === 'kenaikan_jabatan') {
+
+            const order = Number(
+                row.dataset.jabatanUrutanStruktural
+            );
+
+            return !crew && (
+
+                (
+                    type === 'operasional'
+                    && target.urutan_struktural === 1
+                )
+
+                ||
+
+                (
+                    type === 'struktural'
+                    && order >= 1
+                    && order < 6
+                    && target.urutan_struktural === order + 1
+                )
+
+            );
+
+        }
+
+        return false;
+
+    }
+
+    // ==========================================
+    // FILTER PESERTA ASSESSMENT
+    // ==========================================
+
+    function updateDepartmentParticipants() {
+
+        filterDepartmentJobs();
+
+        const dep = departemenSelect.value;
+
+        const target = jabatanBankSoals.find(
+
+            (job) => String(job.id) === jabatanSelect.value
+
+        );
+
+        const allowed = (
+            departmentJobs[dep] || []
+        ).map(String);
+
+        const key =
+            `${dep}|${jabatanSelect.value}|${jenisSelect.value}`;
+
+        let count = 0;
+
+        document.querySelectorAll('[data-karyawan-row]')
+            .forEach((row) => {
+
+                const eligible = Boolean(
+
+                    dep &&
+                    target &&
+                    jenisSelect.value &&
+                    row.dataset.departemenId === dep &&
+                    allowed.includes(row.dataset.jabatanId) &&
+                    row.dataset.rencana.split(',').includes(key) &&
+                    validOrigin(row, target)
+
                 );
 
-                const field = document.createElement('div');
-                field.className = 'rounded-xl border border-gray-200 bg-[#fbfdfb] p-4';
+                row.hidden = !eligible;
 
-                const label = document.createElement('label');
-                label.htmlFor = `bank-upload-${level}`;
-                label.className = 'mb-2 block text-sm font-medium text-gray-700';
-                label.textContent = jabatanTujuan?.jenis === 'struktural'
-                    ? `Bank Soal Jabatan — ${jabatanLevel ? jabatanLevel.nama : ''}`
-                    : `Bank Soal Level ${level}${jabatanLevel ? ` — ${jabatanLevel.nama}` : ''}`;
+                if (eligible) {
 
-                const select = document.createElement('select');
-                select.id = `bank-upload-${level}`;
-                select.name = `bank_uploads[${level}]`;
-                select.required = true;
-                select.className = 'w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-[#4a7c59] focus:outline-none';
+                    count++;
 
-                const placeholder = document.createElement('option');
-                placeholder.value = '';
-                placeholder.textContent = bankTersedia.length > 0
-                    ? 'Pilih file bank soal'
-                    : 'Belum ada bank soal di departemen ini';
-                select.append(placeholder);
-
-                bankTersedia.forEach((bank) => {
-                    const option = document.createElement('option');
-                    option.value = bank.id;
-                    option.textContent = `${bank.nama_file} (${bank.jumlah_soal} soal aktif)`;
-                    option.selected = bankSumberTerpilih.get(String(level)) === String(bank.id);
-                    select.append(option);
-                });
-
-                field.append(label, select);
-                bankContainer.append(field);
-                if (select.value) {
-                    bankPerLevel.set(level, bankSoals.find((bank) => String(bank.id) === select.value));
                 }
-                select.addEventListener('change', () => {
-                    if (select.value) {
-                        bankSumberTerpilih.set(String(level), select.value);
-                    } else {
-                        bankSumberTerpilih.delete(String(level));
-                    }
-                    renderKonfigurasiSoal();
-                });
+
             });
 
-            const levelTanpaBank = levels.filter((level) => !bankPerLevel.has(level));
-            bankSoalInfo.textContent = jabatanTujuan?.jenis === 'struktural'
-                ? (levelTanpaBank.length === 0
-                    ? 'Bank soal jabatan struktural sudah dipilih.'
-                    : 'Pilih file bank soal untuk jabatan struktural ini.')
-                : (levelTanpaBank.length === 0
-                    ? `Bank dipilih untuk Level/SOP ${levels.join(', ')}.`
-                    : `Pilih file bank soal untuk Level/SOP ${levelTanpaBank.join(', ')}.`);
+        pesertaKosong.hidden = count > 0;
+
+        if (!target || !dep || !jenisSelect.value) {
+
+            pesertaInfo.textContent =
+                'Pilih departemen, jenis assessment, dan jabatan tujuan untuk melihat peserta yang sesuai.';
+
+        } else if (count > 0) {
+
+            pesertaInfo.textContent =
+                `${count} karyawan memiliki rencana assessment yang sesuai. Penugasan diverifikasi saat disimpan.`;
+
+        } else {
+
+            pesertaInfo.textContent =
+                'Belum ada rencana peserta yang sesuai. Assessment tetap dapat dibuat tanpa peserta.';
+
+        }
+
+    }
+
+    // ==========================================
+    // LABEL KATEGORI SOAL
+    // ==========================================
+
+    function labelPilihanSoal(level, tipeProsedur) {
+
+        const jabatanTujuan = jabatanBankSoals.find(
+
+            (jabatan) =>
+                String(jabatan.id) === jabatanSelect.value
+
+        );
+
+        if (jabatanTujuan?.jenis === 'struktural') {
+
+            return {
+
+                peraturan_perusahaan:
+                    'Peraturan Perusahaan',
+
+                keselamatan_kerja:
+                    'K3 / Keselamatan Kerja',
+
+                pengoperasian_jabatan:
+                    'Prosedur Jabatan'
+
+            }[tipeProsedur];
+
+        }
+
+        if (tipeProsedur === 'peraturan_perusahaan') {
+
+            return 'Peraturan Perusahaan / SOP Level 1';
+
+        }
+
+        if (tipeProsedur === 'keselamatan_kerja') {
+
+            return 'K3 / Keselamatan Kerja / SOP Level 1';
+
+        }
+
+        return `Prosedur Pengoperasian Jabatan / SOP Level ${level}`;
+
+    }
+
+    // ==========================================
+    // MENCARI JABATAN BERDASARKAN LEVEL
+    // ==========================================
+
+    function jabatanPadaLevel(jabatanTujuan, level) {
+
+        if (jabatanTujuan.jenis === 'struktural') {
+
+            return level === 1 ? jabatanTujuan : null;
+
+        }
+
+        const allowed = (
+            departmentJobs[departemenSelect.value] || []
+        ).map(String);
+
+        return jabatanBankSoals.find((jabatan) =>
+
+            jabatan.jenis === 'operasional' &&
+
+            allowed.includes(String(jabatan.id)) &&
+
+            jabatan.nama_dasar === jabatanTujuan.nama_dasar &&
+
+            jabatan.level === level
+
+        );
+
+    }
+
+    function levelDitambahkan(level) {
+
+        return pilihanDitambahkan.some(
+
+            (item) => item.level === level
+
+        );
+
+    }
+
+    // ==========================================
+    // MENAMPILKAN PILIHAN KATEGORI
+    // ==========================================
+
+    function renderPilihanSoal() {
+
+        pilihanSoalSelect.replaceChildren();
+
+        const placeholder = document.createElement('option');
+
+        placeholder.value = '';
+
+        placeholder.textContent =
+            'Pilih Peraturan Perusahaan, K3, atau SOP';
+
+        pilihanSoalSelect.append(placeholder);
+
+        const jabatanTujuan = jabatanBankSoals.find(
+
+            (jabatan) =>
+                String(jabatan.id) === jabatanSelect.value
+
+        );
+
+        const siapPilih = Boolean(
+
+            jabatanTujuan && departemenSelect.value
+
+        );
+
+        if (siapPilih) {
+
+            for (
+                let level = 1;
+                level <= jabatanTujuan.level;
+                level++
+            ) {
+
+                if (!jabatanPadaLevel(jabatanTujuan, level)) {
+
+                    continue;
+
+                }
+
+                const tipeProsedurLevel = level === 1
+
+                    ? [
+
+                        'peraturan_perusahaan',
+
+                        'keselamatan_kerja',
+
+                        'pengoperasian_jabatan'
+
+                    ]
+
+                    : ['pengoperasian_jabatan'];
+
+                tipeProsedurLevel.forEach((tipeProsedur) => {
+
+                    const key = `${level}|${tipeProsedur}`;
+
+                    if (pilihanDitambahkan.some(
+
+                        (item) => item.key === key
+
+                    )) {
+
+                        return;
+
+                    }
+
+                    const option = document.createElement('option');
+
+                    option.value = key;
+
+                    option.textContent = labelPilihanSoal(
+                        level,
+                        tipeProsedur
+                    );
+
+                    pilihanSoalSelect.append(option);
+
+                });
+
+            }
+
+        }
+
+        pilihanSoalSelect.disabled =
+            !siapPilih ||
+            pilihanSoalSelect.options.length === 1;
+
+        tambahSoalButton.disabled =
+            pilihanSoalSelect.disabled ||
+            !pilihanSoalSelect.value;
+
+    }
+
+    // ==========================================
+    // MENAMPILKAN BANK SOAL
+    // ==========================================
+
+    function renderBankSoal() {
+
+        bankContainer.replaceChildren();
+
+        const levels = [
+
+            ...new Set(
+
+                pilihanDitambahkan.map((item) => item.level)
+
+            )
+
+        ].sort((a, b) => a - b);
+
+        const jabatanTujuan = jabatanBankSoals.find(
+
+            (jabatan) =>
+                String(jabatan.id) === jabatanSelect.value
+
+        );
+
+        if (levels.length === 0) {
+
+            bankSoalInfo.textContent = '';
 
             renderKonfigurasiSoal();
+
+            return;
+
         }
 
-        function renderKonfigurasiSoal() {
-            konfigurasiContainer.replaceChildren();
-            const bankPerLevel = new Map(
-                Array.from(bankContainer.querySelectorAll('select[name^="bank_uploads["]'))
-                    .map((select) => [
-                        Number(select.name.match(/\[(\d+)\]/)?.[1]),
-                        bankSoals.find((bank) => String(bank.id) === select.value),
-                    ])
-                    .filter(([, bank]) => Boolean(bank))
+        const bankPerLevel = new Map();
+
+        levels.forEach((level) => {
+
+            const jabatanLevel = jabatanTujuan
+
+                ? jabatanPadaLevel(jabatanTujuan, level)
+
+                : null;
+
+            const bankTersedia = bankSoals.filter((bank) =>
+
+                jabatanLevel &&
+
+                bank.jabatan_id === jabatanLevel.id &&
+
+                String(bank.departemen_id) ===
+                    departemenSelect.value
+
             );
 
-            if (pilihanDitambahkan.length === 0) {
-                const message = document.createElement('p');
-                message.className = 'text-sm text-gray-500';
-                message.textContent = 'Belum ada kategori soal yang ditambahkan.';
-                konfigurasiContainer.append(message);
-                return;
-            }
+            const field = document.createElement('div');
 
-            const levels = [...new Set(pilihanDitambahkan.map((item) => item.level))];
-            levels.forEach((level) => {
-                const levelInput = document.createElement('input');
-                levelInput.type = 'hidden';
-                levelInput.name = 'soal_levels[]';
-                levelInput.value = String(level);
-                konfigurasiContainer.append(levelInput);
+            field.className =
+                'min-w-0 rounded-lg border border-[#D8E0DA] bg-[#F7F9F7] p-4';
+
+            const label = document.createElement('label');
+
+            label.htmlFor = `bank-upload-${level}`;
+
+            label.className =
+                'mb-2 block text-sm font-semibold text-[#374151]';
+
+            label.textContent =
+                jabatanTujuan?.jenis === 'struktural'
+
+                    ? `Bank Soal Jabatan — ${jabatanLevel ? jabatanLevel.nama : ''}`
+
+                    : `Bank Soal Level ${level}${jabatanLevel ? ` — ${jabatanLevel.nama}` : ''}`;
+
+            const select = document.createElement('select');
+
+            select.id = `bank-upload-${level}`;
+
+            select.name = `bank_uploads[${level}]`;
+
+            select.required = true;
+
+            select.className =
+                'w-full min-w-0 rounded-lg border border-[#D1D5DB] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#4A7C59]';
+
+            const placeholder = document.createElement('option');
+
+            placeholder.value = '';
+
+            placeholder.textContent = bankTersedia.length > 0
+
+                ? 'Pilih file bank soal'
+
+                : 'Belum ada bank soal di departemen ini';
+
+            select.append(placeholder);
+
+            bankTersedia.forEach((bank) => {
+
+                const option = document.createElement('option');
+
+                option.value = bank.id;
+
+                option.textContent =
+                    `${bank.nama_file} (${bank.jumlah_soal} soal aktif)`;
+
+                option.selected =
+                    bankSumberTerpilih.get(String(level)) ===
+                    String(bank.id);
+
+                select.append(option);
+
             });
 
-            let index = 0;
-            pilihanDitambahkan.forEach((item, pilihanIndex) => {
-                const card = document.createElement('section');
-                card.className = 'rounded-lg border border-gray-200 p-4 md:col-span-3';
+            field.append(label, select);
 
-                const header = document.createElement('div');
-                header.className = 'mb-4 flex items-center justify-between gap-3';
+            bankContainer.append(field);
 
-                const heading = document.createElement('h3');
-                heading.className = 'font-semibold text-gray-800';
-                heading.textContent = `${pilihanIndex + 1}. ${labelPilihanSoal(item.level, item.tipeProsedur)}`;
+            if (select.value) {
 
-                const removeButton = document.createElement('button');
-                removeButton.type = 'button';
-                removeButton.className = 'text-sm font-medium text-red-600 hover:text-red-800';
-                removeButton.textContent = 'Hapus';
-                removeButton.addEventListener('click', () => {
-                    pilihanDitambahkan.splice(pilihanIndex, 1);
-                    if (!levelDitambahkan(item.level)) {
-                        bankSumberTerpilih.delete(String(item.level));
-                    }
-                    renderPilihanSoal();
-                    renderBankSoal();
-                });
+                bankPerLevel.set(
 
-                header.append(heading, removeButton);
-                card.append(header);
+                    level,
 
-                const prosedurLevelInput = document.createElement('input');
-                prosedurLevelInput.type = 'hidden';
-                prosedurLevelInput.name = `prosedur_levels[${item.level}][]`;
-                prosedurLevelInput.value = item.tipeProsedur;
-                card.append(prosedurLevelInput);
+                    bankSoals.find(
+                        (bank) => String(bank.id) === select.value
+                    )
 
-                const jumlahContainer = document.createElement('div');
-                jumlahContainer.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+                );
 
-                Object.entries(tipeSoals).forEach(([tipeSoal, labelSoal]) => {
-                    const tersedia = bankPerLevel.get(item.level)
-                        ?.jumlah_tersedia[item.tipeProsedur][tipeSoal] ?? 0;
+            }
+
+            select.addEventListener('change', () => {
+
+                if (select.value) {
+
+                    bankSumberTerpilih.set(
+                        String(level),
+                        select.value
+                    );
+
+                } else {
+
+                    bankSumberTerpilih.delete(String(level));
+
+                }
+
+                renderKonfigurasiSoal();
+
+            });
+
+        });
+
+        const levelTanpaBank = levels.filter(
+
+            (level) => !bankPerLevel.has(level)
+
+        );
+
+        if (jabatanTujuan?.jenis === 'struktural') {
+
+            bankSoalInfo.textContent =
+                levelTanpaBank.length === 0
+
+                    ? 'Bank soal jabatan struktural sudah dipilih.'
+
+                    : 'Pilih file bank soal untuk jabatan struktural ini.';
+
+        } else {
+
+            bankSoalInfo.textContent =
+                levelTanpaBank.length === 0
+
+                    ? `Bank soal dipilih untuk Level/SOP ${levels.join(', ')}.`
+
+                    : `Pilih file bank soal untuk Level/SOP ${levelTanpaBank.join(', ')}.`;
+
+        }
+
+        renderKonfigurasiSoal();
+
+    }
+
+    // ==========================================
+    // MENAMPILKAN KONFIGURASI SOAL
+    // ==========================================
+
+    function renderKonfigurasiSoal() {
+
+        konfigurasiContainer.replaceChildren();
+
+        const bankPerLevel = new Map(
+
+            Array.from(
+
+                bankContainer.querySelectorAll(
+                    'select[name^="bank_uploads["]'
+                )
+
+            ).map((select) => [
+
+                Number(select.name.match(/\[(\d+)\]/)?.[1]),
+
+                bankSoals.find(
+                    (bank) => String(bank.id) === select.value
+                )
+
+            ]).filter(([, bank]) => Boolean(bank))
+
+        );
+
+        // JIKA BELUM ADA KATEGORI
+
+        if (pilihanDitambahkan.length === 0) {
+
+            const message = document.createElement('p');
+
+            message.className =
+                'rounded-lg border border-dashed border-gray-300 p-5 text-center text-sm text-gray-500';
+
+            message.textContent =
+                'Belum ada kategori soal yang ditambahkan.';
+
+            konfigurasiContainer.append(message);
+
+            hitungTotalSoal();
+
+            return;
+
+        }
+
+        // INPUT LEVEL SOAL
+
+        const levels = [
+
+            ...new Set(
+
+                pilihanDitambahkan.map((item) => item.level)
+
+            )
+
+        ];
+
+        levels.forEach((level) => {
+
+            const levelInput = document.createElement('input');
+
+            levelInput.type = 'hidden';
+
+            levelInput.name = 'soal_levels[]';
+
+            levelInput.value = String(level);
+
+            konfigurasiContainer.append(levelInput);
+
+        });
+
+        let index = 0;
+
+        pilihanDitambahkan.forEach((item, pilihanIndex) => {
+
+            // CARD KATEGORI
+
+            const card = document.createElement('section');
+
+            card.className =
+                'w-full rounded-lg border border-[#D8E0DA] bg-white p-5';
+
+            const header = document.createElement('div');
+
+            header.className =
+                'mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-3';
+
+            const heading = document.createElement('h3');
+
+            heading.className =
+                'text-[15px] font-bold text-[#2C4A3E]';
+
+            heading.textContent =
+                `${pilihanIndex + 1}. ${labelPilihanSoal(item.level, item.tipeProsedur)}`;
+
+            // TOMBOL HAPUS KATEGORI
+
+            const removeButton = document.createElement('button');
+
+            removeButton.type = 'button';
+
+            removeButton.className =
+                'rounded-lg border border-[#DC2626] px-4 py-2 text-sm font-semibold text-[#DC2626] transition-colors hover:bg-[#DC2626] hover:text-white';
+
+            removeButton.textContent = 'Hapus';
+
+            removeButton.addEventListener('click', () => {
+
+                pilihanDitambahkan.splice(pilihanIndex, 1);
+
+                if (!levelDitambahkan(item.level)) {
+
+                    bankSumberTerpilih.delete(
+                        String(item.level)
+                    );
+
+                }
+
+                renderPilihanSoal();
+
+                renderBankSoal();
+
+            });
+
+            header.append(heading, removeButton);
+
+            card.append(header);
+
+            // INPUT PROSEDUR
+
+            const prosedurLevelInput =
+                document.createElement('input');
+
+            prosedurLevelInput.type = 'hidden';
+
+            prosedurLevelInput.name =
+                `prosedur_levels[${item.level}][]`;
+
+            prosedurLevelInput.value = item.tipeProsedur;
+
+            card.append(prosedurLevelInput);
+
+            // GRID TIPE SOAL
+
+            const jumlahContainer =
+                document.createElement('div');
+
+            jumlahContainer.className =
+                'grid w-full grid-cols-1 gap-5 md:grid-cols-3';
+
+            Object.entries(tipeSoals).forEach(
+
+                ([tipeSoal, labelSoal]) => {
+
+                    const tersedia =
+                        bankPerLevel.get(item.level)
+                            ?.jumlah_tersedia
+                            ?.[item.tipeProsedur]
+                            ?.[tipeSoal] ?? 0;
+
                     const field = document.createElement('div');
 
-                    const levelInput = document.createElement('input');
+                    field.className = 'min-w-0';
+
+                    // LEVEL SOAL
+
+                    const levelInput =
+                        document.createElement('input');
+
                     levelInput.type = 'hidden';
-                    levelInput.name = `konfigurasi[${index}][level_soal]`;
+
+                    levelInput.name =
+                        `konfigurasi[${index}][level_soal]`;
+
                     levelInput.value = item.level;
 
-                    const tipeProsedurInput = document.createElement('input');
+                    // TIPE PROSEDUR
+
+                    const tipeProsedurInput =
+                        document.createElement('input');
+
                     tipeProsedurInput.type = 'hidden';
-                    tipeProsedurInput.name = `konfigurasi[${index}][tipe_prosedur]`;
+
+                    tipeProsedurInput.name =
+                        `konfigurasi[${index}][tipe_prosedur]`;
+
                     tipeProsedurInput.value = item.tipeProsedur;
 
-                    const tipeSoalInput = document.createElement('input');
+                    // TIPE SOAL
+
+                    const tipeSoalInput =
+                        document.createElement('input');
+
                     tipeSoalInput.type = 'hidden';
-                    tipeSoalInput.name = `konfigurasi[${index}][tipe_soal]`;
+
+                    tipeSoalInput.name =
+                        `konfigurasi[${index}][tipe_soal]`;
+
                     tipeSoalInput.value = tipeSoal;
 
-                    const label = document.createElement('label');
-                    label.htmlFor = `jumlah-soal-${index}`;
-                    label.className = 'mb-1 block text-sm text-gray-700';
-                    label.textContent = `${labelSoal} (tersedia ${tersedia})`;
+                    // LABEL JUMLAH SOAL
 
-                    const jumlahInput = document.createElement('input');
+                    const label =
+                        document.createElement('label');
+
+                    label.htmlFor = `jumlah-soal-${index}`;
+
+                    label.className =
+                        'mb-2 block text-sm font-medium text-[#374151]';
+
+                    label.textContent =
+                        `${labelSoal} (tersedia ${tersedia})`;
+
+                    // INPUT JUMLAH SOAL
+
+                    const jumlahInput =
+                        document.createElement('input');
+
                     jumlahInput.id = `jumlah-soal-${index}`;
+
                     jumlahInput.type = 'number';
-                    jumlahInput.name = `konfigurasi[${index}][jumlah_soal]`;
+
+                    jumlahInput.name =
+                        `konfigurasi[${index}][jumlah_soal]`;
+
                     jumlahInput.min = '0';
+
                     jumlahInput.max = String(tersedia);
+
+                    jumlahInput.step = '1';
+
                     jumlahInput.required = true;
-                    jumlahInput.value = item.jumlahSoal[tipeSoal] ?? 0;
-                    jumlahInput.className = 'w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-[#4a7c59] focus:outline-none';
+
+                    jumlahInput.value =
+                        item.jumlahSoal[tipeSoal] ?? 0;
+
+                    jumlahInput.className =
+                        'w-full rounded-lg border border-[#D1D5DB] bg-white px-3.5 py-3 text-[15px] text-[#111827] outline-none focus:border-[#4A7C59]';
+
                     jumlahInput.addEventListener('input', () => {
-                        item.jumlahSoal[tipeSoal] = Number(jumlahInput.value);
+
+                        item.jumlahSoal[tipeSoal] =
+                            Number(jumlahInput.value);
+
+                        hitungTotalSoal();
+
                     });
 
-                    field.append(levelInput, tipeProsedurInput, tipeSoalInput, label, jumlahInput);
+                    field.append(
+
+                        levelInput,
+
+                        tipeProsedurInput,
+
+                        tipeSoalInput,
+
+                        label,
+
+                        jumlahInput
+
+                    );
+
                     jumlahContainer.append(field);
+
                     index++;
-                });
 
-                card.append(jumlahContainer);
-                konfigurasiContainer.append(card);
-            });
-        }
+                }
 
-        function tambahPilihanSoal() {
-            const [levelValue, tipeProsedur] = pilihanSoalSelect.value.split('|');
-            const level = Number(levelValue);
-            const key = `${level}|${tipeProsedur}`;
-
-            if (!level || !tipeProsedur || pilihanDitambahkan.some((item) => item.key === key)) {
-                return;
-            }
-
-            const nilaiLama = (Array.isArray(konfigurasiLama) ? konfigurasiLama : []).filter((konfigurasi) =>
-                Number(konfigurasi.level_soal) === level
-                && konfigurasi.tipe_prosedur === tipeProsedur
             );
 
-            pilihanDitambahkan.push({
-                level,
-                tipeProsedur,
-                key,
-                jumlahSoal: Object.fromEntries(
-                    nilaiLama.map((konfigurasi) => [konfigurasi.tipe_soal, Number(konfigurasi.jumlah_soal)])
-                ),
-            });
+            card.append(jumlahContainer);
 
-            pilihanSoalSelect.value = '';
-            renderPilihanSoal();
-            renderBankSoal();
+            konfigurasiContainer.append(card);
+
+        });
+
+        // PERBARUI TOTAL SOAL
+
+        hitungTotalSoal();
+
+    }
+
+    // ==========================================
+    // MENAMBAHKAN KATEGORI SOAL
+    // ==========================================
+
+    function tambahPilihanSoal() {
+
+        const [levelValue, tipeProsedur] =
+            pilihanSoalSelect.value.split('|');
+
+        const level = Number(levelValue);
+
+        const key = `${level}|${tipeProsedur}`;
+
+        if (
+
+            !level ||
+
+            !tipeProsedur ||
+
+            pilihanDitambahkan.some(
+                (item) => item.key === key
+            )
+
+        ) {
+
+            return;
+
         }
 
-        departemenSelect.addEventListener('change', () => {
-            const before = jabatanSelect.value;
-            updateDepartmentParticipants();
-            if (before !== jabatanSelect.value) pilihanDitambahkan.splice(0, pilihanDitambahkan.length);
-            bankSumberTerpilih.clear();
-            renderPilihanSoal();
-            renderBankSoal();
+        const nilaiLama = (
+
+            Array.isArray(konfigurasiLama)
+
+                ? konfigurasiLama
+
+                : []
+
+        ).filter((konfigurasi) =>
+
+            Number(konfigurasi.level_soal) === level &&
+
+            konfigurasi.tipe_prosedur === tipeProsedur
+
+        );
+
+        pilihanDitambahkan.push({
+
+            level,
+
+            tipeProsedur,
+
+            key,
+
+            jumlahSoal: Object.fromEntries(
+
+                nilaiLama.map((konfigurasi) => [
+
+                    konfigurasi.tipe_soal,
+
+                    Number(konfigurasi.jumlah_soal)
+
+                ])
+
+            )
+
         });
-        jenisSelect.addEventListener('change', () => {
-            const before = jabatanSelect.value;
-            updateDepartmentParticipants();
-            if (before !== jabatanSelect.value) {
-                bankSumberTerpilih.clear();
-                pilihanDitambahkan.splice(0, pilihanDitambahkan.length);
-            }
-            renderPilihanSoal();
-            renderBankSoal();
-        });
-        jabatanSelect.addEventListener('change', () => {
-            updateDepartmentParticipants();
-            bankSumberTerpilih.clear();
-            pilihanDitambahkan.splice(0, pilihanDitambahkan.length);
-            renderPilihanSoal();
-            renderBankSoal();
-        });
-        pilihanSoalSelect.addEventListener('change', () => {
-            tambahSoalButton.disabled = !pilihanSoalSelect.value;
-        });
-        tambahSoalButton.addEventListener('click', tambahPilihanSoal);
-        updateDepartmentParticipants();
+
+        pilihanSoalSelect.value = '';
+
         renderPilihanSoal();
+
         renderBankSoal();
-    </script>
+
+    }
+
+    // ==========================================
+    // EVENT DEPARTEMEN
+    // ==========================================
+
+    departemenSelect.addEventListener('change', () => {
+
+        const before = jabatanSelect.value;
+
+        updateDepartmentParticipants();
+
+        if (before !== jabatanSelect.value) {
+
+            pilihanDitambahkan.splice(
+                0,
+                pilihanDitambahkan.length
+            );
+
+        }
+
+        bankSumberTerpilih.clear();
+
+        renderPilihanSoal();
+
+        renderBankSoal();
+
+    });
+
+    // ==========================================
+    // EVENT JENIS ASSESSMENT
+    // ==========================================
+
+    jenisSelect.addEventListener('change', () => {
+
+        const before = jabatanSelect.value;
+
+        updateDepartmentParticipants();
+
+        if (before !== jabatanSelect.value) {
+
+            bankSumberTerpilih.clear();
+
+            pilihanDitambahkan.splice(
+                0,
+                pilihanDitambahkan.length
+            );
+
+        }
+
+        renderPilihanSoal();
+
+        renderBankSoal();
+
+    });
+
+    // ==========================================
+    // EVENT JABATAN
+    // ==========================================
+
+    jabatanSelect.addEventListener('change', () => {
+
+        updateDepartmentParticipants();
+
+        bankSumberTerpilih.clear();
+
+        pilihanDitambahkan.splice(
+            0,
+            pilihanDitambahkan.length
+        );
+
+        renderPilihanSoal();
+
+        renderBankSoal();
+
+    });
+
+    // ==========================================
+    // EVENT KATEGORI SOAL
+    // ==========================================
+
+    pilihanSoalSelect.addEventListener('change', () => {
+
+        tambahSoalButton.disabled =
+            !pilihanSoalSelect.value;
+
+    });
+
+    tambahSoalButton.addEventListener(
+        'click',
+        tambahPilihanSoal
+    );
+
+    // ==========================================
+    // INITIALISASI HALAMAN
+    // ==========================================
+
+    updateDepartmentParticipants();
+
+    renderPilihanSoal();
+
+    renderBankSoal();
+
+    hitungTotalSoal();
+
+})();
+
+</script>
+
 @endsection

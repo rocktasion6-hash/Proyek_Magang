@@ -5,7 +5,6 @@
 @section('page_description', 'Informasi profil, akun login, pekerjaan, skill, dan riwayat jabatan karyawan.')
 
 @section('content')
-<a class="mb-4 inline-block rounded-lg bg-[#2c4a3e] px-4 py-2 font-semibold text-white" href="{{ route('hrd.karyawan.plan',$karyawan) }}">Kelola Rencana Assessment</a>
 
 @php
 

@@ -90,13 +90,6 @@ class JabatanController extends Controller
                 'required_if:tipe_jabatan,operasional',
             ],
 
-            'standar_nilai' => [
-                'required',
-                'numeric',
-                'min:0',
-                'max:100',
-            ],
-
             'deskripsi' => [
                 'nullable',
                 'string',
@@ -187,13 +180,6 @@ class JabatanController extends Controller
                 'integer',
                 'min:0',
                 'required_if:tipe_jabatan,operasional',
-            ],
-
-            'standar_nilai' => [
-                'required',
-                'numeric',
-                'min:0',
-                'max:100',
             ],
 
             'deskripsi' => [

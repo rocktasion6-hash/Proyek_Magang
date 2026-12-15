@@ -10,16 +10,33 @@
         content="width=device-width, initial-scale=1.0"
     >
 
+    {{-- JUDUL HALAMAN --}}
     <title>
         @yield('title', 'HRD')
     </title>
+
+    {{-- LOGO TAB BROWSER / FAVICON --}}
+    <link
+        rel="icon"
+        type="image/png"
+        href="{{ asset('logo.png') }}"
+    >
+
+    <link
+        rel="apple-touch-icon"
+        href="{{ asset('logo.png') }}"
+    >
 
     {{-- TAILWIND CSS --}}
     <script src="https://cdn.tailwindcss.com"></script>
 
     {{-- ALPINE JS --}}
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script
+        defer
+        src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
 
+    {{-- TAMBAHAN STYLE HALAMAN --}}
     @stack('styles')
 
 </head>
@@ -726,84 +743,48 @@
             ========================================== --}}
 
             <div
-                x-data="{ open: false }"
-
-                @keydown.escape.window="open = false"
-
-                class="
-                    hrd-account-wrap
-                    relative inline-block
-                "
+                id="hrdAccountWrapper"
+                class="relative z-[950] inline-block shrink-0"
             >
 
                 {{-- TOMBOL AKUN --}}
 
                 <button
                     type="button"
-
-                    @click="open = !open"
-
-                    :aria-expanded="open.toString()"
-
-                    class="
-                        hrd-account-trigger
-
-                        inline-flex
-                        cursor-pointer
-                        items-center
-                        justify-between
-                        gap-4
-
-                        rounded-xl
-                        border
-                        border-[#233c32]
-
-                        bg-white
-                        px-4 py-2
-
-                        text-left
-                        text-[#111827]
-
-                        transition-[background-color]
-                        duration-150
-                        ease-[ease]
-
-                        hover:bg-[#f9fafb]
-                    "
+                    id="hrdAccountTrigger"
+                    aria-expanded="false"
+                    aria-controls="hrdAccountDropdown"
+                    class="inline-flex min-w-[138px]
+                           cursor-pointer items-center
+                           justify-between gap-4
+                           rounded-xl border border-[#233c32]
+                           bg-white px-4 py-2 text-left
+                           text-[#111827] outline-none
+                           transition-colors duration-150
+                           hover:bg-[#f4f6f3]"
                 >
 
-                    {{-- INFORMASI AKUN --}}
-
-                    <span class="
-                        hrd-account-info
-                        flex flex-col items-end
-                    ">
+                    <span class="flex flex-col items-end">
 
                         {{-- NAMA AKUN --}}
 
-                        <span class="
-                            hrd-account-name
-                            block
-                            text-[14.5px]
-                            font-bold
-                            leading-[1.2]
-                            text-[#111827]
-                        ">
+                        <span
+                            class="block text-[14.5px]
+                                   font-bold leading-tight
+                                   text-[#111827]"
+                        >
 
                             {{ auth()->user()->name }}
 
                         </span>
 
-                        {{-- ROLE AKUN --}}
+                        {{-- ROLE --}}
 
-                        <span class="
-                            hrd-account-role
-                            mt-0.5 block
-                            text-[12.5px]
-                            font-normal
-                            leading-[1.2]
-                            text-[#4b5563]
-                        ">
+                        <span
+                            class="mt-1 block text-[12.5px]
+                                   font-normal leading-tight
+                                   text-gray-600"
+                        >
 
                             HRD
 
@@ -811,56 +792,39 @@
 
                     </span>
 
-                    {{-- ICON DROPDOWN --}}
+                    {{-- ICON PANAH --}}
 
-                    <span
+                    <svg
+                        id="hrdAccountCaret"
+                        class="h-3.5 w-3.5 shrink-0
+                               transition-transform duration-200"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
                         aria-hidden="true"
-
-                        class="
-                            hrd-caret
-                            mt-[3px]
-                            text-[9px]
-                            leading-none
-                            text-[#111827]
-                        "
                     >
 
-                        &#9662;
+                        <path d="m6 9 6 6 6-6"/>
 
-                    </span>
+                    </svg>
 
                 </button>
 
-                {{-- ==========================================
+                {{-- ======================================
                      DROPDOWN LOGOUT
-                ========================================== --}}
+                ====================================== --}}
 
                 <div
-                    :class="{ 'hidden': !open }"
-
-                    @click.outside="open = false"
-
-                    class="
-                        hrd-dropdown-menu
-                        hidden
-                        absolute
-                        left-0 right-0
-                        top-[calc(100%_+_6px)]
-
-                        z-50
-                        w-full
-
-                        rounded-[14px]
-                        border
-                        border-[#d1d5db]
-
-                        bg-white
-                        p-2
-
-                        shadow-[0_6px_16px_rgba(0,0,0,0.1)]
-                    "
-
-                    role="menu"
+                    id="hrdAccountDropdown"
+                    hidden
+                    class="absolute right-0 top-full z-[9999]
+                           mt-2 min-w-full rounded-xl
+                           border border-[#dce3dc]
+                           bg-white p-2 shadow-lg
+                           [&[hidden]]:!hidden"
                 >
 
                     <form
@@ -872,41 +836,39 @@
 
                         <button
                             type="submit"
-
-                            class="
-                                hrd-btn-logout
-
-                                flex w-full
-                                cursor-pointer
-                                items-center
-                                justify-center
-
-                                whitespace-nowrap
-                                rounded-[10px]
-                                border
-                                border-[#8f1919]
-
-                                bg-[#fffafa]
-                                px-3.5 py-[9px]
-
-                                text-[14.5px]
-                                font-bold
-                                leading-[1.25]
-                                text-[#8f1919]
-
-                                transition-[background-color,color,border-color]
-                                duration-[120ms]
-                                ease-[ease]
-
-                                hover:border-[#8f1919]
-                                hover:bg-[#8f1919]
-                                hover:text-white
-
-                                active:border-[#8f1919]
-                                active:bg-[#8f1919]
-                                active:text-white
-                            "
+                            class="flex h-10 w-full
+                                   cursor-pointer
+                                   items-center justify-center
+                                   gap-2 whitespace-nowrap
+                                   rounded-lg border
+                                   border-red-300
+                                   bg-white px-4
+                                   text-sm font-semibold
+                                   text-red-600
+                                   transition-colors duration-150
+                                   hover:border-red-600
+                                   hover:bg-red-600
+                                   hover:text-white"
                         >
+
+                            <svg
+                                class="h-4 w-4 shrink-0"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+
+                                <path d="M10 17l5-5-5-5"/>
+
+                                <path d="M15 12H3"/>
+
+                                <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+
+                            </svg>
 
                             Logout
 
@@ -924,13 +886,11 @@
              ISI HALAMAN
         ========================================== --}}
 
-        <section class="content p-6">
+        <section class="content box-border w-full min-w-0 p-6">
 
-            {{-- ==========================================
-                 NOTIFIKASI BERHASIL
-            ========================================== --}}
+            {{-- NOTIFIKASI BERHASIL --}}
 
-            @if(session('success'))
+            @if (session('success'))
 
                 <div class="alert alert-success">
 
@@ -940,11 +900,9 @@
 
             @endif
 
-            {{-- ==========================================
-                 NOTIFIKASI ERROR
-            ========================================== --}}
+            {{-- NOTIFIKASI ERROR --}}
 
-            @if(session('error'))
+            @if (session('error'))
 
                 <div class="alert alert-error">
 
@@ -954,7 +912,9 @@
 
             @endif
 
-            {{-- KONTEN SETIAP HALAMAN --}}
+            {{-- ======================================
+                 KONTEN SETIAP HALAMAN
+            ====================================== --}}
 
             @yield('content')
 
@@ -975,6 +935,12 @@
         const app = document.getElementById('hrd-app');
 
         const sidebar = document.getElementById('hrd-sidebar');
+
+        if (!app || !sidebar) {
+
+            return;
+
+        }
 
         const isOpen = sidebar.classList.contains('is-open');
 
@@ -998,10 +964,6 @@
 
     }
 
-    /*
-     * Menutup sidebar ketika tombol Escape ditekan.
-     */
-
     document.addEventListener('keydown', function (event) {
 
         if (event.key === 'Escape') {
@@ -1011,6 +973,113 @@
         }
 
     });
+
+</script>
+
+{{-- ==========================================
+     JAVASCRIPT DROPDOWN AKUN
+========================================== --}}
+
+<script>
+
+    (() => {
+
+        const wrapper = document.getElementById(
+            'hrdAccountWrapper'
+        );
+
+        const trigger = document.getElementById(
+            'hrdAccountTrigger'
+        );
+
+        const dropdown = document.getElementById(
+            'hrdAccountDropdown'
+        );
+
+        const caret = document.getElementById(
+            'hrdAccountCaret'
+        );
+
+        if (!wrapper || !trigger || !dropdown || !caret) {
+
+            return;
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | BUKA DAN TUTUP DROPDOWN
+        |--------------------------------------------------------------------------
+        */
+
+        const setDropdown = (isOpen) => {
+
+            dropdown.hidden = !isOpen;
+
+            trigger.setAttribute(
+                'aria-expanded',
+                String(isOpen)
+            );
+
+            caret.classList.toggle(
+                'rotate-180',
+                isOpen
+            );
+
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | EVENT KLIK AKUN
+        |--------------------------------------------------------------------------
+        */
+
+        trigger.addEventListener('click', (event) => {
+
+            event.stopPropagation();
+
+            setDropdown(dropdown.hidden);
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | KLIK DI LUAR DROPDOWN
+        |--------------------------------------------------------------------------
+        */
+
+        document.addEventListener('click', (event) => {
+
+            if (!wrapper.contains(event.target)) {
+
+                setDropdown(false);
+
+            }
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOMBOL ESCAPE
+        |--------------------------------------------------------------------------
+        */
+
+        document.addEventListener('keydown', (event) => {
+
+            if (
+                event.key === 'Escape' &&
+                !dropdown.hidden
+            ) {
+
+                setDropdown(false);
+
+                trigger.focus();
+
+            }
+
+        });
+
+    })();
 
 </script>
 

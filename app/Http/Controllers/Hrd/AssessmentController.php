@@ -59,6 +59,7 @@ class AssessmentController extends Controller
     public function index(Request $request): View
     {
         $validated = $request->validate([
+
             'kategori' => [
                 'sometimes',
                 Rule::in([
@@ -74,12 +75,99 @@ class AssessmentController extends Controller
                 'integer',
                 'exists:assessments,id',
             ],
+
+            'search' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'departemen_id' => [
+                'nullable',
+                'integer',
+                'exists:departemens,id',
+            ],
+
+            'jabatan_id' => [
+                'nullable',
+                'integer',
+                'exists:jabatans,id',
+            ],
+
+            'status' => [
+                'nullable',
+                Rule::in([
+                    'aktif',
+                    'draft',
+                    'selesai',
+                    'dibatalkan',
+                ]),
+            ],
+
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | PARAMETER FILTER
+        |--------------------------------------------------------------------------
+        */
 
         $kategori = $validated['kategori'] ?? 'semua';
 
         $assessmentTerpilih =
             $validated['assessment_id'] ?? null;
+
+        $search = trim(
+            $validated['search'] ?? ''
+        );
+
+        $departemenTerpilih =
+            $validated['departemen_id'] ?? null;
+
+        $jabatanTerpilih =
+            $validated['jabatan_id'] ?? null;
+
+        $statusTerpilih =
+            $validated['status'] ?? null;
+
+        $filterAktif =
+            $search !== '' ||
+            $assessmentTerpilih !== null ||
+            $departemenTerpilih !== null ||
+            $jabatanTerpilih !== null ||
+            $statusTerpilih !== null;
+
+        /*
+        |--------------------------------------------------------------------------
+        | DATA PILIHAN DEPARTEMEN
+        |--------------------------------------------------------------------------
+        */
+
+        $departemens = Departemen::query()
+            ->orderBy('nama_departemen')
+            ->get([
+                'id',
+                'nama_departemen',
+            ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | DATA PILIHAN JABATAN
+        |--------------------------------------------------------------------------
+        */
+
+        $jabatans = Jabatan::query()
+            ->orderBy('nama_jabatan')
+            ->get([
+                'id',
+                'nama_jabatan',
+            ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | DATA PILIHAN ASSESSMENT
+        |--------------------------------------------------------------------------
+        */
 
         $pilihanQuery = Assessment::query();
 
@@ -96,6 +184,12 @@ class AssessmentController extends Controller
                 'nama_assessment',
             ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | QUERY UTAMA ASSESSMENT
+        |--------------------------------------------------------------------------
+        */
+
         $query = Assessment::query()
             ->with([
                 'jabatan',
@@ -104,28 +198,152 @@ class AssessmentController extends Controller
             ])
             ->withCount('peserta');
 
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER KATEGORI
+        |--------------------------------------------------------------------------
+        */
+
         $this->filterKategoriAssessment(
             $query,
             $kategori
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER ASSESSMENT
+        |--------------------------------------------------------------------------
+        */
+
         $query->when(
             $assessmentTerpilih,
-            fn (Builder $query) =>
-                $query->whereKey($assessmentTerpilih)
+            fn (Builder $q) =>
+                $q->whereKey($assessmentTerpilih)
         );
+
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER PENCARIAN
+        |--------------------------------------------------------------------------
+        */
+
+        if ($search !== '') {
+
+            $keyword = '%' . $search . '%';
+
+            $query->where(
+                function (Builder $q) use ($keyword) {
+
+                    $q->where(
+                        'nama_assessment',
+                        'like',
+                        $keyword
+                    )
+
+                    ->orWhereHas(
+                        'soalUpload',
+                        fn (Builder $q) =>
+                            $q->where(
+                                'nama_file',
+                                'like',
+                                $keyword
+                            )
+                    )
+
+                    ->orWhereHas(
+                        'jabatan',
+                        fn (Builder $q) =>
+                            $q->where(
+                                'nama_jabatan',
+                                'like',
+                                $keyword
+                            )
+                    );
+
+                }
+            );
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER DEPARTEMEN
+        |--------------------------------------------------------------------------
+        */
+
+        $query->when(
+            $departemenTerpilih,
+            fn (Builder $q) =>
+                $q->where(
+                    'departemen_id',
+                    $departemenTerpilih
+                )
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER JABATAN
+        |--------------------------------------------------------------------------
+        */
+
+        $query->when(
+            $jabatanTerpilih,
+            fn (Builder $q) =>
+                $q->where(
+                    'jabatan_id',
+                    $jabatanTerpilih
+                )
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        $query->when(
+            $statusTerpilih,
+            fn (Builder $q) =>
+                $q->where(
+                    'status',
+                    $statusTerpilih
+                )
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | PENGURUTAN DAN PAGINATION
+        |--------------------------------------------------------------------------
+        */
 
         $assessments = $query
             ->latest()
+            ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
-        return view('hrd.assessment.index', compact(
-            'assessments',
-            'kategori',
-            'pilihanAssessments',
-            'assessmentTerpilih'
-        ));
+        /*
+        |--------------------------------------------------------------------------
+        | KIRIM DATA KE VIEW
+        |--------------------------------------------------------------------------
+        */
+
+        return view(
+            'hrd.assessment.index',
+            compact(
+                'assessments',
+                'kategori',
+                'pilihanAssessments',
+                'assessmentTerpilih',
+                'departemens',
+                'jabatans',
+                'search',
+                'departemenTerpilih',
+                'jabatanTerpilih',
+                'statusTerpilih',
+                'filterAktif'
+            )
+        );
     }
 
     /*
@@ -192,6 +410,14 @@ class AssessmentController extends Controller
                 'required',
                 'string',
                 'max:255',
+            ],
+
+            'standar_nilai' => [
+                'required',
+                'numeric',
+                'min:0',
+                'max:100',
+                'decimal:0,2',
             ],
 
             'durasi' => [
@@ -960,6 +1186,14 @@ class AssessmentController extends Controller
                 ),
             ],
 
+            'standar_nilai' => [
+                'required',
+                'numeric',
+                'min:0',
+                'max:100',
+                'decimal:0,2',
+            ],
+
             'durasi' => [
                 'required',
                 'integer',
@@ -1226,7 +1460,7 @@ class AssessmentController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | LEVEL SOAL DAN STANDAR NILAI
+        | LEVEL SOAL
         |--------------------------------------------------------------------------
         */
 
@@ -1236,8 +1470,6 @@ class AssessmentController extends Controller
 
             : (int) $jabatan->level_jabatan;
 
-        $validated['standar_nilai'] =
-            $jabatan->standar_nilai;
 
         $levelSoals = array_map(
             'intval',
