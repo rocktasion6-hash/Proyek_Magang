@@ -99,4 +99,5 @@ class Jabatan extends Model
     {
         return $this->hasMany(Soal::class);
     }
+    public function departemens() { return $this->belongsToMany(Departemen::class, "departemen_jabatan")->withTimestamps(); }
 }

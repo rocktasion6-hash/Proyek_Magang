@@ -5,6 +5,9 @@
 @section('page_title', 'Detail Assessment')
 
 @section('content')
+@if($assessment->status === 'aktif' && $assessment->jabatan?->tipe_jabatan === 'operasional')
+@endif
+
 
 @php
     $labelProsedur = [
@@ -203,6 +206,7 @@
 
             @foreach ([
                 ['Departemen', $assessment->departemen?->nama_departemen ?? '-'],
+                ['Jenis Ujian', $assessment->jenis_assessment_label],
                 ['Jabatan', $assessment->jabatan?->nama_jabatan ?? '-'],
                 ['Standar Nilai', number_format($assessment->standar_nilai, 0)],
                 ['Durasi Ujian', $assessment->durasi . ' menit'],
@@ -253,9 +257,7 @@
                     </p>
 
                     <p class="mt-1 text-xs text-gray-500">
-                        Kumpulan soal:
-                        Level 1 sampai Level
-                        {{ $assessment->jabatan?->level_jabatan ?? '-' }}
+                        Kumpulan soal: {{ $assessment->jabatan?->tipe_jabatan === 'struktural' ? 'Jabatan struktural' : 'Level/SOP sesuai konfigurasi' }}
                     </p>
 
                 </div>

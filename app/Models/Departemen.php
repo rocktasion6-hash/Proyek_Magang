@@ -29,4 +29,5 @@ class Departemen extends Model
     {
         return $this->hasMany(Assessment::class);
     }
+    public function jabatans() { return $this->belongsToMany(Jabatan::class, "departemen_jabatan")->withTimestamps(); }
 }

@@ -27,6 +27,10 @@ class RoleMiddleware
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
+        if ($role === 'karyawan') {
+            if (Auth::user()->karyawan?->status !== 'aktif') abort(403,'Akun karyawan tidak aktif.');
+            if (Auth::user()->must_change_password && !$request->routeIs('karyawan.password.*')) return redirect()->route('karyawan.password.show');
+        }
         return $next($request);
     }
 }

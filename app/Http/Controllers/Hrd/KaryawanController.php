@@ -94,243 +94,14 @@ class KaryawanController extends Controller
 
     public function create()
     {
-        $departemens = Departemen::orderBy(
-            'nama_departemen'
-        )->get();
-
-        return view(
-            'hrd.karyawan.create',
-            compact('departemens')
-        );
+        return view('hrd.karyawan.create', ['departemens'=>Departemen::with('jabatans')->orderBy('nama_departemen')->get()]);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | SIMPAN KARYAWAN BARU
-    |--------------------------------------------------------------------------
-    */
-
-    public function store(Request $request)
+    public function store(Request $request, \App\Services\ExamRegistrationService $service)
     {
-        $validated = $request->validate([
-
-            'nik' => [
-                'required',
-                'string',
-                'max:50',
-                'unique:karyawans,nik',
-            ],
-
-            'nama' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'pt' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                'unique:users,email',
-            ],
-
-            'username' => [
-                'required',
-                'string',
-                'max:50',
-                'unique:users,username',
-            ],
-
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-            ],
-
-            'departemen_id' => [
-                'required',
-                'exists:departemens,id',
-            ],
-
-            'tanggal_masuk' => [
-                'required',
-                'date',
-            ],
-
-            'status' => [
-                'required',
-                Rule::in([
-                    'aktif',
-                    'nonaktif',
-                ]),
-            ],
-        ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | JABATAN AWAL CREW
-        |--------------------------------------------------------------------------
-        */
-
-        $jabatanCrew = Jabatan::whereRaw(
-            'LOWER(TRIM(nama_jabatan)) = ?',
-            ['crew']
-        )->first();
-
-        if (! $jabatanCrew) {
-
-            return back()
-                ->with(
-                    'error',
-                    'Jabatan "Crew" belum ada di database. '
-                    .'Silakan tambahkan jabatan Crew terlebih dahulu.'
-                )
-                ->withInput();
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | DATABASE TRANSACTION
-        |--------------------------------------------------------------------------
-        */
-
-        DB::transaction(function () use (
-            $validated,
-            $jabatanCrew
-        ) {
-
-            /*
-            |--------------------------------------------------------------------------
-            | 1. BUAT AKUN USER
-            |--------------------------------------------------------------------------
-            */
-
-            $user = User::create([
-
-                'username' =>
-                    $validated['username'],
-
-                'name' =>
-                    $validated['nama'],
-
-                'email' =>
-                    $validated['email'],
-
-                'password' =>
-                    Hash::make(
-                        $validated['password']
-                    ),
-
-                'role' => 'karyawan',
-
-            ]);
-
-            /*
-            |--------------------------------------------------------------------------
-            | 2. BUAT DATA KARYAWAN
-            |--------------------------------------------------------------------------
-            */
-
-            $karyawan = Karyawan::create([
-
-                'user_id' =>
-                    $user->id,
-
-                'nik' =>
-                    $validated['nik'],
-
-                'nama' =>
-                    $validated['nama'],
-
-                'pt' =>
-                    $validated['pt'] ?? null,
-
-                'departemen_id' =>
-                    $validated['departemen_id'],
-
-                'jabatan_id' =>
-                    $jabatanCrew->id,
-
-                'level' => null,
-
-                'tanggal_masuk' =>
-                    $validated['tanggal_masuk'],
-
-                'status' =>
-                    $validated['status'],
-
-            ]);
-
-            /*
-            |--------------------------------------------------------------------------
-            | 3. BUAT RIWAYAT JABATAN AWAL
-            |--------------------------------------------------------------------------
-            */
-
-            RiwayatJabatan::create([
-
-                'karyawan_id' =>
-                    $karyawan->id,
-
-                'jabatan_id' =>
-                    $karyawan->jabatan_id,
-
-                'jenis_perubahan' =>
-                    'awal',
-
-                'pengajuan_pengembangan_id' =>
-                    null,
-
-                'hasil_assessment_id' =>
-                    null,
-
-                'tanggal_mulai' =>
-                    $karyawan->tanggal_masuk,
-
-                'tanggal_selesai' =>
-                    null,
-
-                'keterangan' =>
-                    'Jabatan awal saat karyawan mulai bekerja.',
-
-            ]);
-
-            /*
-            |--------------------------------------------------------------------------
-            | 4. CATAT EVENT BLOCKCHAIN
-            |--------------------------------------------------------------------------
-            |
-            | Event karyawan_dibuat disimpan pada ledger
-            | pusat dalam transaksi database yang sama.
-            |
-            | Scheduler akan mendeteksi blok baru dan
-            | menjalankan konsensus melalui Queue Worker.
-            |
-            */
-
-            $karyawan->refresh();
-
-            app(BlockchainService::class)
-                ->recordKaryawanEvent(
-                    'karyawan_dibuat',
-                    $karyawan
-                );
-
-        });
-
-        return redirect()
-            ->route('hrd.karyawan.index')
-            ->with(
-                'success',
-                'Karyawan dan akun login berhasil dibuat.'
-            );
+        $data=$request->validate($service::rules());
+        $service->register($data);
+        return redirect()->route('hrd.karyawan.index')->with('success','Karyawan, akun dan rencana assessment berhasil disimpan.');
     }
 
     /*
@@ -432,6 +203,7 @@ class KaryawanController extends Controller
                     'karyawans',
                     'nik'
                 )->ignore($karyawan->id),
+                Rule::unique('users','username')->ignore($karyawan->user_id),
             ],
 
             'nama' => [
@@ -452,7 +224,7 @@ class KaryawanController extends Controller
             ],
 
             'tanggal_masuk' => [
-                'required',
+                'nullable',
                 'date',
             ],
 
@@ -472,6 +244,7 @@ class KaryawanController extends Controller
         |--------------------------------------------------------------------------
         */
 
+        if ((int)$validated['departemen_id'] !== (int)$karyawan->departemen_id && !Departemen::findOrFail($validated['departemen_id'])->jabatans()->where('jabatans.id',$karyawan->jabatan_id)->exists()) return back()->withInput()->withErrors(['departemen_id'=>'Jabatan karyawan belum terdaftar di departemen tersebut.']);
         $changed = DB::transaction(
             function () use (
                 $validated,
@@ -510,7 +283,7 @@ class KaryawanController extends Controller
                         $validated['departemen_id'],
 
                     'tanggal_masuk' =>
-                        $validated['tanggal_masuk'],
+                        $validated['tanggal_masuk'] ?? $employee->tanggal_masuk,
 
                     'status' =>
                         $validated['status'],
@@ -537,7 +310,9 @@ class KaryawanController extends Controller
                 |--------------------------------------------------------------------------
                 */
 
+                $oldNik = $employee->getOriginal('nik');
                 $employee->save();
+                $employee->user()->update(array_merge(['name'=>$employee->nama], $oldNik !== $employee->nik ? ['username'=>$employee->nik] : []));
 
                 $employee->refresh();
 

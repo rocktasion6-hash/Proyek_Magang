@@ -5,7 +5,6 @@
 @section('page_description', 'Informasi departemen dan daftar karyawan yang terdaftar di dalamnya.')
 
 @section('content')
-
 @php
 
     /*

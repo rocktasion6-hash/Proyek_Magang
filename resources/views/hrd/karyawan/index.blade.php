@@ -8,108 +8,108 @@
 
 @php
 
-    /*
-    |--------------------------------------------------------------------------
-    | DATA KARYAWAN
-    |--------------------------------------------------------------------------
-    */
+/*
+|--------------------------------------------------------------------------
+| DATA KARYAWAN
+|--------------------------------------------------------------------------
+*/
 
-    $totalKaryawan = $karyawans->total();
+$totalKaryawan = $karyawans->total();
 
-    $firstNum = $karyawans->firstItem() ?? 0;
+$firstNum = $karyawans->firstItem() ?? 0;
 
-    $lastNum = $karyawans->lastItem() ?? 0;
+$lastNum = $karyawans->lastItem() ?? 0;
 
-    /*
-    |--------------------------------------------------------------------------
-    | CLASS TAILWIND
-    |--------------------------------------------------------------------------
-    */
+/*
+|--------------------------------------------------------------------------
+| CLASS TAILWIND
+|--------------------------------------------------------------------------
+*/
 
-    $sectionClass = '
-        box-border w-full min-w-0 max-w-full
-        rounded-xl border border-[#e0e5df]
-        bg-white
-    ';
+$sectionClass = '
+box-border w-full min-w-0 max-w-full
+rounded-xl border border-[#e0e5df]
+bg-white
+';
 
-    $buttonClass = '
-        inline-flex h-10 shrink-0
-        cursor-pointer items-center justify-center
-        gap-2 whitespace-nowrap rounded-lg
-        border px-4 text-sm font-semibold
-        no-underline transition-colors duration-200
-        focus-visible:outline
-        focus-visible:outline-2
-        focus-visible:outline-offset-2
-    ';
+$buttonClass = '
+inline-flex h-10 shrink-0
+cursor-pointer items-center justify-center
+gap-2 whitespace-nowrap rounded-lg
+border px-4 text-sm font-semibold
+no-underline transition-colors duration-200
+focus-visible:outline
+focus-visible:outline-2
+focus-visible:outline-offset-2
+';
 
-    $greenButtonClass = '
-        border-[#4c7b58] bg-[#4c7b58]
-        text-white
-        hover:border-[#2c4a3e]
-        hover:bg-[#2c4a3e]
-        focus-visible:outline-[#4c7b58]
-    ';
+$greenButtonClass = '
+border-[#4c7b58] bg-[#4c7b58]
+text-white
+hover:border-[#2c4a3e]
+hover:bg-[#2c4a3e]
+focus-visible:outline-[#4c7b58]
+';
 
-    $outlineButtonClass = '
-        border-[#dce3dc] bg-white
-        text-[#304c3f]
-        hover:border-[#4c7b58]
-        hover:bg-[#f4f6f3]
-        focus-visible:outline-[#4c7b58]
-    ';
+$outlineButtonClass = '
+border-[#dce3dc] bg-white
+text-[#304c3f]
+hover:border-[#4c7b58]
+hover:bg-[#f4f6f3]
+focus-visible:outline-[#4c7b58]
+';
 
-    $redButtonClass = '
-        border-red-300 bg-white
-        text-red-600
-        hover:border-red-600
-        hover:bg-red-50
-        focus-visible:outline-red-600
-    ';
+$redButtonClass = '
+border-red-300 bg-white
+text-red-600
+hover:border-red-600
+hover:bg-red-50
+focus-visible:outline-red-600
+';
 
-    $inputClass = '
-        box-border block h-10 w-full min-w-0
-        rounded-lg border border-[#dce3dc]
-        bg-white px-3 text-sm text-gray-800
-        outline-none placeholder:text-gray-400
-        transition-colors duration-200
-        focus:border-[#4c7b58]
-        focus:ring-2 focus:ring-[#4c7b58]/15
-    ';
+$inputClass = '
+box-border block h-10 w-full min-w-0
+rounded-lg border border-[#dce3dc]
+bg-white px-3 text-sm text-gray-800
+outline-none placeholder:text-gray-400
+transition-colors duration-200
+focus:border-[#4c7b58]
+focus:ring-2 focus:ring-[#4c7b58]/15
+';
 
-    $selectClass = '
-        box-border block h-10 min-w-0
-        cursor-pointer rounded-lg border
-        border-[#dce3dc] bg-white px-3
-        text-sm text-gray-800 outline-none
-        transition-colors duration-200
-        focus:border-[#4c7b58]
-        focus:ring-2 focus:ring-[#4c7b58]/15
-    ';
+$selectClass = '
+box-border block h-10 min-w-0
+cursor-pointer rounded-lg border
+border-[#dce3dc] bg-white px-3
+text-sm text-gray-800 outline-none
+transition-colors duration-200
+focus:border-[#4c7b58]
+focus:ring-2 focus:ring-[#4c7b58]/15
+';
 
-    $tableHeaderClass = '
-        px-4 py-3.5 text-xs
-        font-bold text-[#304c3f]
-        align-middle whitespace-nowrap
-    ';
+$tableHeaderClass = '
+px-4 py-3.5 text-xs
+font-bold text-[#304c3f]
+align-middle whitespace-nowrap
+';
 
-    $tableBodyClass = '
-        px-4 py-4 text-sm
-        leading-relaxed align-middle
-        text-gray-700
-    ';
+$tableBodyClass = '
+px-4 py-4 text-sm
+leading-relaxed align-middle
+text-gray-700
+';
 
-    $dropdownLinkClass = '
-        block rounded-md px-3 py-2.5
-        text-sm text-[#304c3f]
-        transition-colors duration-150
-        hover:bg-[#edf3ee]
-    ';
+$dropdownLinkClass = '
+block rounded-md px-3 py-2.5
+text-sm text-[#304c3f]
+transition-colors duration-150
+hover:bg-[#edf3ee]
+';
 
 @endphp
 
 <div id="daftar-karyawan"
-     class="box-border w-full min-w-0
+    class="box-border w-full min-w-0
             max-w-full space-y-5">
 
     {{-- =========================================
@@ -118,8 +118,8 @@
 
     @if (session('success'))
 
-        <div role="status"
-             class="flex items-center gap-3
+    <div role="status"
+        class="flex items-center gap-3
                     rounded-lg border
                     border-[#d3e3d6]
                     border-l-4 border-l-[#4c7b58]
@@ -127,24 +127,24 @@
                     text-sm font-medium
                     text-[#304c3f]">
 
-            <svg
-                aria-hidden="true"
-                class="h-5 w-5 shrink-0 text-[#4c7b58]"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round">
+        <svg
+            aria-hidden="true"
+            class="h-5 w-5 shrink-0 text-[#4c7b58]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round">
 
-                <circle cx="12" cy="12" r="9"/>
-                <path d="m8 12 3 3 5-6"/>
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8 12 3 3 5-6" />
 
-            </svg>
+        </svg>
 
-            {{ session('success') }}
+        {{ session('success') }}
 
-        </div>
+    </div>
 
     @endif
 
@@ -205,8 +205,8 @@
                         stroke-linecap="round"
                         stroke-linejoin="round">
 
-                        <circle cx="11" cy="11" r="7"/>
-                        <path d="m16 16 4 4"/>
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m16 16 4 4" />
 
                     </svg>
 
@@ -248,14 +248,14 @@
 
                     @foreach ($departemens as $departemen)
 
-                        <option
-                            value="{{ $departemen->id }}"
+                    <option
+                        value="{{ $departemen->id }}"
 
-                            @selected(request('departemen_id') == $departemen->id)>
+                        @selected(request('departemen_id')==$departemen->id)>
 
-                            {{ $departemen->nama_departemen }}
+                        {{ $departemen->nama_departemen }}
 
-                        </option>
+                    </option>
 
                     @endforeach
 
@@ -288,7 +288,7 @@
 
                     <option
                         value="aktif"
-                        @selected(request('status') === 'aktif')>
+                        @selected(request('status')==='aktif' )>
 
                         Aktif
 
@@ -296,7 +296,7 @@
 
                     <option
                         value="nonaktif"
-                        @selected(request('status') === 'nonaktif')>
+                        @selected(request('status')==='nonaktif' )>
 
                         Nonaktif
 
@@ -501,93 +501,93 @@
 
                         @forelse ($karyawans as $karyawan)
 
-                            @php
+                        @php
 
-                                $aktif = $karyawan->status === 'aktif';
+                        $aktif = $karyawan->status === 'aktif';
 
-                            @endphp
+                        @endphp
 
-                            <tr class="transition-colors
+                        <tr class="transition-colors
                                        duration-150
                                        hover:bg-[#fafbf9]">
 
-                                {{-- =========================================
+                            {{-- =========================================
                                      NOMOR
                                 ========================================= --}}
 
-                                <td class="{{ $tableBodyClass }}
+                            <td class="{{ $tableBodyClass }}
                                            text-center tabular-nums">
 
-                                    {{ $karyawans->firstItem() + $loop->index }}
+                                {{ $karyawans->firstItem() + $loop->index }}
 
-                                </td>
+                            </td>
 
-                                {{-- =========================================
+                            {{-- =========================================
                                      NIK
                                 ========================================= --}}
 
-                                <td class="{{ $tableBodyClass }}
+                            <td class="{{ $tableBodyClass }}
                                            tabular-nums
                                            [overflow-wrap:anywhere]">
 
-                                    {{ $karyawan->nik }}
+                                {{ $karyawan->nik }}
 
-                                </td>
+                            </td>
 
-                                {{-- =========================================
+                            {{-- =========================================
                                      NAMA KARYAWAN
                                 ========================================= --}}
 
-                                <td class="{{ $tableBodyClass }}
+                            <td class="{{ $tableBodyClass }}
                                            font-semibold
                                            text-[#304c3f]
                                            [overflow-wrap:anywhere]">
 
-                                    {{ $karyawan->nama }}
+                                {{ $karyawan->nama }}
 
-                                </td>
+                            </td>
 
-                                {{-- =========================================
+                            {{-- =========================================
                                      PT / PERUSAHAAN
                                 ========================================= --}}
 
-                                <td class="{{ $tableBodyClass }}
+                            <td class="{{ $tableBodyClass }}
                                            [overflow-wrap:anywhere]">
 
-                                    {{ $karyawan->pt ?: '-' }}
+                                {{ $karyawan->pt ?: '-' }}
 
-                                </td>
+                            </td>
 
-                                {{-- =========================================
+                            {{-- =========================================
                                      DEPARTEMEN
                                 ========================================= --}}
 
-                                <td class="{{ $tableBodyClass }}
+                            <td class="{{ $tableBodyClass }}
                                            [overflow-wrap:anywhere]">
 
-                                    {{ $karyawan->departemen?->nama_departemen ?? '-' }}
+                                {{ $karyawan->departemen?->nama_departemen ?? '-' }}
 
-                                </td>
+                            </td>
 
-                                {{-- =========================================
+                            {{-- =========================================
                                      JABATAN
                                 ========================================= --}}
 
-                                <td class="{{ $tableBodyClass }}
+                            <td class="{{ $tableBodyClass }}
                                            [overflow-wrap:anywhere]">
 
-                                    {{ $karyawan->jabatan?->nama_jabatan ?? '-' }}
+                                {{ $karyawan->jabatan?->nama_jabatan ?? '-' }}
 
-                                </td>
+                            </td>
 
-                                {{-- =========================================
+                            {{-- =========================================
                                      STATUS KARYAWAN
                                 ========================================= --}}
 
-                                <td class="{{ $tableBodyClass }}
+                            <td class="{{ $tableBodyClass }}
                                            text-center">
 
-                                    <span class="inline-flex items-center
+                                <span class="inline-flex items-center
                                                  justify-center gap-2
                                                  whitespace-nowrap
                                                  text-xs font-medium
@@ -596,12 +596,12 @@
                                                     ? 'text-[#4c7b58]'
                                                     : 'text-gray-500' }}">
 
-                                        {{-- INDIKATOR STATUS --}}
+                                    {{-- INDIKATOR STATUS --}}
 
-                                        <span
-                                            aria-hidden="true"
+                                    <span
+                                        aria-hidden="true"
 
-                                            class="inline-flex h-[24px]
+                                        class="inline-flex h-[24px]
                                                    w-[44px] shrink-0
                                                    items-center rounded-full
                                                    p-[3px]
@@ -610,87 +610,87 @@
                                                         ? 'justify-end bg-[#4c7b58]'
                                                         : 'justify-start bg-gray-400' }}">
 
-                                            <span class="block h-[18px]
+                                        <span class="block h-[18px]
                                                          w-[18px]
                                                          rounded-full
                                                          bg-white shadow-sm">
-                                            </span>
-
                                         </span>
-
-                                        {{-- TEKS STATUS --}}
-
-                                        {{ ucfirst($karyawan->status ?? '') ?: '-' }}
 
                                     </span>
 
-                                </td>
+                                    {{-- TEKS STATUS --}}
 
-                                {{-- =========================================
+                                    {{ ucfirst($karyawan->status ?? '') ?: '-' }}
+
+                                </span>
+
+                            </td>
+
+                            {{-- =========================================
                                      AKSI KARYAWAN
                                 ========================================= --}}
 
-                                <td class="{{ $tableBodyClass }}
+                            <td class="{{ $tableBodyClass }}
                                            text-center">
 
-                                    <div class="inline-flex items-center
+                                <div class="inline-flex items-center
                                                 justify-center gap-2">
 
-                                        {{-- =========================================
+                                    {{-- =========================================
                                              TOMBOL KELOLA
                                         ========================================= --}}
 
-                                        <button
-                                            type="button"
+                                    <button
+                                        type="button"
 
-                                            data-kelola-karyawan
+                                        data-kelola-karyawan
 
-                                            data-menu-id="aksi-karyawan-{{ $karyawan->id }}"
+                                        data-menu-id="aksi-karyawan-{{ $karyawan->id }}"
 
-                                            aria-label="Kelola {{ $karyawan->nama }}"
+                                        aria-label="Kelola {{ $karyawan->nama }}"
 
-                                            aria-controls="aksi-karyawan-{{ $karyawan->id }}"
+                                        aria-controls="aksi-karyawan-{{ $karyawan->id }}"
 
-                                            aria-expanded="false"
+                                        aria-expanded="false"
 
-                                            class="{{ $buttonClass }}
+                                        class="{{ $buttonClass }}
                                                    {{ $greenButtonClass }}
                                                    group w-[92px]">
 
-                                            Kelola
+                                        Kelola
 
-                                            <svg
-                                                aria-hidden="true"
+                                        <svg
+                                            aria-hidden="true"
 
-                                                class="h-3.5 w-3.5 shrink-0
+                                            class="h-3.5 w-3.5 shrink-0
                                                        transition-transform
                                                        duration-150
                                                        group-aria-expanded:rotate-180
                                                        motion-reduce:transition-none"
 
-                                                viewBox="0 0 16 16"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.7"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round">
+                                            viewBox="0 0 16 16"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round">
 
-                                                <path d="m3 6 5 5 5-5"/>
+                                            <path d="m3 6 5 5 5-5" />
 
-                                            </svg>
+                                        </svg>
 
-                                        </button>
+                                    </button>
 
-                                        {{-- =========================================
+                                    {{-- =========================================
                                              DROPDOWN KELOLA
                                         ========================================= --}}
 
-                                        <div
-                                            popover="auto"
+                                    <div
+                                        popover="auto"
 
-                                            id="aksi-karyawan-{{ $karyawan->id }}"
+                                        id="aksi-karyawan-{{ $karyawan->id }}"
 
-                                            class="fixed inset-auto m-0
+                                        class="fixed inset-auto m-0
                                                    hidden w-[208px]
                                                    max-w-[calc(100vw-16px)]
                                                    overflow-y-auto
@@ -700,204 +700,215 @@
                                                    text-left shadow-lg
                                                    [&:popover-open]:block">
 
-                                            {{-- TAMBAH KARYAWAN --}}
+                                        {{-- TAMBAH KARYAWAN --}}
 
-                                            <a
-                                                href="{{ route('hrd.karyawan.create') }}"
+                                        <a
+                                            href="{{ route('hrd.karyawan.create') }}"
 
-                                                class="{{ $dropdownLinkClass }}
+                                            class="{{ $dropdownLinkClass }}
                                                        bg-[#edf3ee]
                                                        font-semibold">
 
-                                                Tambah Karyawan
+                                            Tambah Karyawan
 
-                                            </a>
+                                        </a>
 
-                                            {{-- DETAIL KARYAWAN --}}
+                                        {{-- DETAIL KARYAWAN --}}
 
-                                            <a
-                                                href="{{ route('hrd.karyawan.show', $karyawan) }}"
+                                        <a
+                                            href="{{ route('hrd.karyawan.show', $karyawan) }}"
 
-                                                class="{{ $dropdownLinkClass }}">
+                                            class="{{ $dropdownLinkClass }}">
 
-                                                Detail Karyawan
+                                            Detail Karyawan
 
-                                            </a>
+                                        </a>
 
-                                            {{-- EDIT KARYAWAN --}}
+                                        {{-- IMPORT EXCEL KARYAWAN --}}
 
-                                            <a
-                                                href="{{ route('hrd.karyawan.edit', $karyawan) }}"
+                                        <a
+                                            href="{{ route('hrd.karyawan.import') }}"
 
-                                                class="{{ $dropdownLinkClass }}">
+                                            class="{{ $dropdownLinkClass }}">
 
-                                                Edit Karyawan
+                                            Import Excel Karyawan
 
-                                            </a>
+                                        </a>
 
-                                        </div>
+                                        {{-- EDIT KARYAWAN --}}
 
-                                        {{-- =========================================
-                                             TOMBOL HAPUS
-                                        ========================================= --}}
+                                        <a
+                                            href="{{ route('hrd.karyawan.edit', $karyawan) }}"
 
-                                        <form
-                                            action="{{ route('hrd.karyawan.destroy', $karyawan) }}"
+                                            class="{{ $dropdownLinkClass }}">
 
-                                            method="POST"
+                                            Edit Karyawan
 
-                                            class="inline"
-
-                                            onsubmit="return confirm('Hapus karyawan ini beserta akun login, hasil assessment, dan seluruh riwayat terkait? Tindakan ini tidak dapat dibatalkan.')">
-
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button
-                                                type="submit"
-
-                                                class="{{ $buttonClass }}
-                                                       {{ $redButtonClass }}
-                                                       w-[78px]">
-
-                                                Hapus
-
-                                            </button>
-
-                                        </form>
+                                        </a>
 
                                     </div>
 
-                                </td>
+                                    {{-- =========================================
+                                             TOMBOL HAPUS
+                                        ========================================= --}}
 
-                            </tr>
+                                    <form
+                                        action="{{ route('hrd.karyawan.destroy', $karyawan) }}"
+
+                                        method="POST"
+
+                                        class="inline"
+
+                                        onsubmit="return confirm('Hapus karyawan ini beserta akun login, hasil assessment, dan seluruh riwayat terkait? Tindakan ini tidak dapat dibatalkan.')">
+
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button
+                                            type="submit"
+
+                                            class="{{ $buttonClass }}
+                                                       {{ $redButtonClass }}
+                                                       w-[78px]">
+
+                                            Hapus
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
 
                         @empty
 
-                            {{-- =========================================
+                        {{-- =========================================
                                  DATA KARYAWAN KOSONG
                             ========================================= --}}
 
-                            <tr>
+                        <tr>
 
-                                <td colspan="8"
-                                    class="px-5 py-12 text-center">
+                            <td colspan="8"
+                                class="px-5 py-12 text-center">
 
-                                    @if (
-                                        request()->filled('search') ||
-                                        request()->filled('departemen_id') ||
-                                        request()->filled('status')
-                                    )
+                                @if (
+                                request()->filled('search') ||
+                                request()->filled('departemen_id') ||
+                                request()->filled('status')
+                                )
 
-                                        {{-- HASIL FILTER KOSONG --}}
+                                {{-- HASIL FILTER KOSONG --}}
 
-                                        <svg
-                                            aria-hidden="true"
+                                <svg
+                                    aria-hidden="true"
 
-                                            class="mx-auto mb-3
+                                    class="mx-auto mb-3
                                                    h-10 w-10
                                                    text-[#9caf9f]"
 
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="1.5"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round">
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round">
 
-                                            <circle cx="10" cy="10" r="6"/>
-                                            <path d="m15 15 5 5"/>
+                                    <circle cx="10" cy="10" r="6" />
+                                    <path d="m15 15 5 5" />
 
-                                        </svg>
+                                </svg>
 
-                                        <p class="text-sm font-semibold
+                                <p class="text-sm font-semibold
                                                   text-gray-700">
 
-                                            Karyawan tidak ditemukan
+                                    Karyawan tidak ditemukan
 
-                                        </p>
+                                </p>
 
-                                        <p class="mt-1.5 text-xs
+                                <p class="mt-1.5 text-xs
                                                   text-gray-500">
 
-                                            Tidak ada karyawan yang
-                                            sesuai dengan pencarian
-                                            atau filter yang dipilih.
+                                    Tidak ada karyawan yang
+                                    sesuai dengan pencarian
+                                    atau filter yang dipilih.
 
-                                        </p>
+                                </p>
 
-                                        <button
-                                            type="button"
+                                <button
+                                    type="button"
 
-                                            data-reset-filter-karyawan
+                                    data-reset-filter-karyawan
 
-                                            class="mt-4 text-sm
+                                    class="mt-4 text-sm
                                                    font-semibold
                                                    text-[#4c7b58]
                                                    transition-colors
                                                    hover:text-[#2c4a3e]
                                                    hover:underline">
 
-                                            Reset Filter
+                                    Reset Filter
 
-                                        </button>
+                                </button>
 
-                                    @else
+                                @else
 
-                                        {{-- BELUM ADA DATA KARYAWAN --}}
+                                {{-- BELUM ADA DATA KARYAWAN --}}
 
-                                        <svg
-                                            aria-hidden="true"
+                                <svg
+                                    aria-hidden="true"
 
-                                            class="mx-auto mb-3
+                                    class="mx-auto mb-3
                                                    h-10 w-10
                                                    text-[#9caf9f]"
 
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="1.5"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round">
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round">
 
-                                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                                            <circle cx="9" cy="7" r="4"/>
-                                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
 
-                                        </svg>
+                                </svg>
 
-                                        <p class="text-sm font-semibold
+                                <p class="text-sm font-semibold
                                                   text-gray-700">
 
-                                            Belum ada karyawan
+                                    Belum ada karyawan
 
-                                        </p>
+                                </p>
 
-                                        <p class="mt-1.5 text-xs
+                                <p class="mt-1.5 text-xs
                                                   text-gray-500">
 
-                                            Belum ada data karyawan
-                                            yang terdaftar dalam sistem.
+                                    Belum ada data karyawan
+                                    yang terdaftar dalam sistem.
 
-                                        </p>
+                                </p>
 
-                                        <a
-                                            href="{{ route('hrd.karyawan.create') }}"
+                                <a
+                                    href="{{ route('hrd.karyawan.create') }}"
 
-                                            class="{{ $buttonClass }}
+                                    class="{{ $buttonClass }}
                                                    {{ $greenButtonClass }}
                                                    mt-4">
 
-                                            Tambah Karyawan
+                                    Tambah Karyawan
 
-                                        </a>
+                                </a>
 
-                                    @endif
+                                @endif
 
-                                </td>
+                            </td>
 
-                            </tr>
+                        </tr>
 
                         @endforelse
 
@@ -913,66 +924,66 @@
 
             @if ($totalKaryawan > 0)
 
-                <div class="flex min-w-0 flex-wrap
+            <div class="flex min-w-0 flex-wrap
                             items-center justify-between
                             gap-3 border-t border-[#e0e5df]
                             px-5 py-4">
 
-                    {{-- INFORMASI DATA --}}
+                {{-- INFORMASI DATA --}}
 
-                    <div class="text-xs leading-relaxed
+                <div class="text-xs leading-relaxed
                                 text-gray-500">
 
-                        Menampilkan
+                    Menampilkan
 
-                        <strong class="font-semibold
+                    <strong class="font-semibold
                                        tabular-nums
                                        text-[#304c3f]">
 
-                            {{ $firstNum }}
+                        {{ $firstNum }}
 
-                        </strong>
+                    </strong>
 
-                        –
+                    –
 
-                        <strong class="font-semibold
+                    <strong class="font-semibold
                                        tabular-nums
                                        text-[#304c3f]">
 
-                            {{ $lastNum }}
+                        {{ $lastNum }}
 
-                        </strong>
+                    </strong>
 
-                        dari
+                    dari
 
-                        <strong class="font-semibold
+                    <strong class="font-semibold
                                        tabular-nums
                                        text-[#304c3f]">
 
-                            {{ $totalKaryawan }}
+                        {{ $totalKaryawan }}
 
-                        </strong>
+                    </strong>
 
-                        data karyawan
-
-                    </div>
-
-                    {{-- PAGINATION --}}
-
-                    @if ($karyawans->hasPages())
-
-                        <div
-                            data-karyawan-pagination
-
-                            class="w-full sm:w-auto">
-
-                            {{ $karyawans->withQueryString()->links() }}
-
-                        </div>
-
-                    @endif
+                    data karyawan
 
                 </div>
+
+                {{-- PAGINATION --}}
+
+                @if ($karyawans->hasPages())
+
+                <div
+                    data-karyawan-pagination
+
+                    class="w-full sm:w-auto">
+
+                    {{ $karyawans->withQueryString()->links() }}
+
+                </div>
+
+                @endif
+
+            </div>
 
             @endif
 
@@ -1113,7 +1124,10 @@
 
             if (!activeMenu) return;
 
-            const { button, menu } = activeMenu;
+            const {
+                button,
+                menu
+            } = activeMenu;
 
             activeMenu = null;
 
@@ -1357,9 +1371,9 @@
                     '[data-karyawan-table-wrapper]'
                 );
 
-                const scrollLeft = wrapperLama
-                    ? wrapperLama.scrollLeft
-                    : 0;
+                const scrollLeft = wrapperLama ?
+                    wrapperLama.scrollLeft :
+                    0;
 
                 closeMenu();
 
@@ -1389,8 +1403,7 @@
                 |--------------------------------------------------------------------------
                 */
 
-                window.history.replaceState(
-                    {},
+                window.history.replaceState({},
                     '',
                     url.toString()
                 );
@@ -1586,7 +1599,10 @@
 
             if (!activeMenu) return;
 
-            const { button, menu } = activeMenu;
+            const {
+                button,
+                menu
+            } = activeMenu;
 
             if (
                 !button.isConnected ||
@@ -1608,8 +1624,8 @@
             const safeSpace = 8;
 
             const availableBelow =
-                viewportHeight - rect.bottom
-                - gap - safeSpace;
+                viewportHeight - rect.bottom -
+                gap - safeSpace;
 
             const availableAbove =
                 rect.top - gap - safeSpace;
@@ -1622,9 +1638,9 @@
 
             const maxHeight = Math.max(
                 0,
-                openAbove
-                    ? availableAbove
-                    : availableBelow
+                openAbove ?
+                availableAbove :
+                availableBelow
             );
 
             menu.style.maxHeight =
@@ -1638,17 +1654,19 @@
                 Math.min(
                     rect.right - menuWidth,
 
-                    viewportWidth
-                        - menuWidth
-                        - safeSpace
+                    viewportWidth -
+                    menuWidth -
+                    safeSpace
                 )
             );
 
             const top = openAbove
 
-                ? rect.top - menu.offsetHeight - gap
+                ?
+                rect.top - menu.offsetHeight - gap
 
-                : rect.bottom + gap;
+                :
+                rect.bottom + gap;
 
             menu.style.left = `${left}px`;
 
@@ -1706,8 +1724,7 @@
             ) {
 
                 menu.animate(
-                    [
-                        {
+                    [{
                             opacity: 0,
                             transform: 'translateY(-4px)'
                         },

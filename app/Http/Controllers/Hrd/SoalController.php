@@ -117,6 +117,7 @@ class SoalController extends Controller
             ? Departemen::findOrFail($request->integer('departemen_id'))
             : null;
         $jabatans = $this->queryJabatansBankSoal()
+            ->when($departemen, fn ($q) => $q->whereHas('departemens', fn ($d) => $d->where('departemens.id', $departemen->id)))
             ->orderBy('tipe_jabatan')
             ->orderByRaw('LOWER(TRIM(nama_jabatan))')
             ->orderBy('level_jabatan')
@@ -142,6 +143,7 @@ class SoalController extends Controller
 
         $jabatan = Jabatan::findOrFail($validated['jabatan_id']);
         $departemen = Departemen::findOrFail($validated['departemen_id']);
+        if (!$departemen->jabatans()->where('jabatans.id',$jabatan->id)->exists()) return back()->withInput()->withErrors(['jabatan_id'=>'Jabatan tidak tersedia pada departemen ini.']);
 
         $isJabatanStruktural = $jabatan->tipe_jabatan === 'struktural';
 
@@ -162,6 +164,7 @@ class SoalController extends Controller
             $levelTujuan = 1;
         } else {
             $jabatanPerLevel = Jabatan::query()
+                ->whereHas('departemens',fn($d)=>$d->where('departemens.id',$departemen->id))
                 ->where('tipe_jabatan', 'operasional')
                 ->whereBetween('level_jabatan', [1, (int) $jabatan->level_jabatan])
                 ->get()

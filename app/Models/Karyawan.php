@@ -88,4 +88,5 @@ class Karyawan extends Model
     {
         return $this->hasMany(AssessmentPeserta::class);
     }
+    public function rencanaAssessments() { return $this->hasMany(RencanaAssessment::class); }
 }

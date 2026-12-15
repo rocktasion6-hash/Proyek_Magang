@@ -34,7 +34,7 @@ Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
-    ->name('login.process');
+    ->middleware('throttle:10,1')->name('login.process');
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
@@ -70,6 +70,7 @@ Route::middleware(['auth', 'role:hrd'])->group(function () {
     Route::put('/hrd/assessment/{assessment}', [HrdAssessmentController::class, 'update'])->name('hrd.assessment.update');
     Route::post('/hrd/assessment/{assessment}/status', [HrdAssessmentController::class, 'toggleStatus'])->name('hrd.assessment.toggle-status');
     Route::delete('/hrd/assessment/{assessment}', [HrdAssessmentController::class, 'destroy'])->name('hrd.assessment.destroy');
+    Route::post('/hrd/assessment/{assessment}/sinkron-peserta', [\App\Http\Controllers\Hrd\ExamRegistrationController::class,'syncAssessment'])->name('hrd.assessment.sync-peserta');
     Route::get('/hrd/assessment/{assessment}', [HrdAssessmentController::class, 'show'])->name('hrd.assessment.show');
     Route::post('/hrd/assessment/{assessment}/tugaskan-ulang', [HrdAssessmentController::class, 'tugaskanUlang'])->name('hrd.assessment.tugaskan-ulang');
     Route::get('/hrd/assessment/{assessment}/tugaskan-ulang', fn ($assessment) => redirect()->route('hrd.assessment.show', $assessment));
@@ -99,6 +100,16 @@ Route::middleware(['auth', 'role:hrd'])->group(function () {
     Route::post('/hrd/peningkatan-skill/{pengajuan}/tolak', [PeningkatanSkillController::class, 'reject'])->name('hrd.peningkatan-skill.reject');
     Route::get('/hrd/riwayat', [RiwayatController::class, 'index'])->name('hrd.riwayat.index');
     Route::get('/hrd/riwayat/{karyawan}', [RiwayatController::class, 'show'])->name('hrd.riwayat.show');
+    Route::get('/hrd/karyawan/import', [\App\Http\Controllers\Hrd\ExamRegistrationController::class,'index'])->name('hrd.karyawan.import');
+    Route::post('/hrd/karyawan/import/preview', [\App\Http\Controllers\Hrd\ExamRegistrationController::class,'preview'])->name('hrd.karyawan.import.read');
+    Route::get('/hrd/karyawan/import/preview', [\App\Http\Controllers\Hrd\ExamRegistrationController::class,'showPreview'])->name('hrd.karyawan.import.preview');
+    Route::post('/hrd/karyawan/import/commit', [\App\Http\Controllers\Hrd\ExamRegistrationController::class,'commit'])->name('hrd.karyawan.import.commit');
+    Route::get('/hrd/karyawan/template', [\App\Http\Controllers\Hrd\ExamRegistrationController::class,'template'])->name('hrd.karyawan.template');
+    Route::get('/hrd/karyawan/{karyawan}/rencana', [\App\Http\Controllers\Hrd\ExamRegistrationController::class,'plan'])->name('hrd.karyawan.plan');
+    Route::post('/hrd/karyawan/{karyawan}/rencana', [\App\Http\Controllers\Hrd\ExamRegistrationController::class,'savePlan'])->name('hrd.karyawan.plan.save');
+    Route::delete('/hrd/karyawan/{karyawan}/rencana/{rencana}', [\App\Http\Controllers\Hrd\ExamRegistrationController::class,'cancelPlan'])->name('hrd.karyawan.plan.cancel');
+    Route::get('/hrd/departemen/{departemen}/jabatan', [\App\Http\Controllers\Hrd\ExamRegistrationController::class,'department'])->name('hrd.departemen.jabatan');
+    Route::post('/hrd/departemen/{departemen}/jabatan', [\App\Http\Controllers\Hrd\ExamRegistrationController::class,'saveDepartment'])->name('hrd.departemen.jabatan.save');
     Route::get('/hrd/karyawan', [KaryawanController::class, 'index'])->name('hrd.karyawan.index');
     Route::get('/hrd/karyawan/tambah', [KaryawanController::class, 'create'])->name('hrd.karyawan.create');
     Route::post('/hrd/karyawan', [KaryawanController::class, 'store'])->name('hrd.karyawan.store');
@@ -144,6 +155,8 @@ Route::middleware(['auth', 'role:hrd'])->group(function () {
 */
 
 Route::middleware(['auth', 'role:karyawan'])->group(function () {
+    Route::get('/karyawan/password-awal',[\App\Http\Controllers\InitialPasswordController::class,'show'])->name('karyawan.password.show');
+    Route::post('/karyawan/password-awal',[\App\Http\Controllers\InitialPasswordController::class,'store'])->middleware('throttle:10,1')->name('karyawan.password.store');
     Route::get('/karyawan/dashboard', [KaryawanDashboardController::class, 'index'])->name('karyawan.dashboard');
     Route::get('/karyawan/assessment', [AssessmentController::class, 'index'])->name('karyawan.assessment.index');
     Route::get('/karyawan/assessment/{peserta}', [AssessmentController::class, 'show'])->name('karyawan.assessment.show');

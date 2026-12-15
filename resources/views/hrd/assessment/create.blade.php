@@ -122,6 +122,18 @@
 
 
                     <div>
+                        <label for="jenis_assessment" class="block text-sm font-semibold text-gray-700 mb-2">Jenis Ujian <span class="text-red-500">*</span></label>
+                        <select name="jenis_assessment" id="jenis_assessment" required
+                            class="w-full h-11 border border-gray-300 rounded-xl px-4 py-2.5 bg-white text-sm text-gray-800 outline-none focus:border-[#4a7c59] focus:ring-2 focus:ring-[#e2efe5] transition">
+                            <option value="">Pilih Jenis Ujian</option>
+                            @foreach (\App\Models\Assessment::jenisAssessmentOptions() as $value => $label)
+                                <option value="{{ $value }}" @selected(old('jenis_assessment', $sumber?->jenis_assessment) === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @error('jenis_assessment') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
 
                         <label class="block text-sm font-semibold text-gray-700 mb-2">
                             Jabatan Tujuan
@@ -277,14 +289,14 @@
                     </div>
 
                     <p class="text-sm text-gray-500 mt-1">
-                        Peserta yang memenuhi ketentuan akan muncul otomatis berdasarkan departemen dan jabatan tujuan.
+                        Peserta yang memenuhi ketentuan akan muncul otomatis berdasarkan departemen, jabatan tujuan, dan jenis ujian.
                     </p>
 
                 </div>
 
 
                 <p id="peserta-info" class="text-sm text-gray-600 mb-3">
-                    Pilih departemen dan jabatan tujuan untuk melihat peserta yang akan ditugaskan.
+                    Pilih departemen, jenis ujian, dan jabatan tujuan untuk melihat peserta yang sesuai.
                 </p>
 
                 <div class="overflow-x-auto rounded-xl border border-gray-200">
@@ -322,6 +334,10 @@
 
                                 <tr
                                     data-karyawan-row
+                                    data-rencana="{{ $karyawan->rencanaAssessments->map(fn ($r) => $r->departemen_tujuan_id . '|' . $r->jabatan_tujuan_id . '|' . $r->jenis_assessment)->implode(',') }}"
+                                    data-jabatan-id="{{ $karyawan->jabatan_id }}"
+                                    data-crew="{{ $karyawan->jabatan?->isCrew() ? '1' : '0' }}"
+                                    data-jabatan-base="{{ $karyawan->jabatan?->namaDasar() ?? '' }}"
                                     data-departemen-id="{{ $karyawan->departemen_id }}"
                                     data-jabatan-nama="{{ $karyawan->jabatan?->nama_jabatan ?? '' }}"
                                     data-jabatan-level="{{ $karyawan->jabatan?->level_jabatan ?? '' }}"
@@ -389,6 +405,7 @@
         const bankLama = {{ \Illuminate\Support\Js::from(old('bank_uploads', session()->hasOldInput() ? [] : $bankAwal)) }};
         const departemenSelect = document.getElementById('departemen_id');
         const jabatanSelect = document.getElementById('jabatan_id');
+        const jenisSelect = document.getElementById('jenis_assessment');
         const pilihanSoalSelect = document.getElementById('pilihan-soal');
         const tambahSoalButton = document.getElementById('tambah-soal');
         const bankContainer = document.getElementById('bank-soal-container');
@@ -414,39 +431,64 @@
             pilihan.jumlahSoal[konfigurasi.tipe_soal] = Number(konfigurasi.jumlah_soal);
         });
 
-        function updateDepartmentParticipants() {
-            const departemenId = departemenSelect.value;
-            const jabatanTujuan = jabatanBankSoals.find((jabatan) => String(jabatan.id) === jabatanSelect.value);
-            let jumlahPeserta = 0;
-
-            document.querySelectorAll('[data-karyawan-row]').forEach((row) => {
-                let isEligible = departemenId !== ''
-                    && row.dataset.departemenId === departemenId
-                    && Boolean(jabatanTujuan);
-
-                if (isEligible && jabatanTujuan.level === 1) {
-                    if (jabatanTujuan.jenis === 'struktural') {
-                        isEligible = jabatanTujuan.urutan_struktural === 1
-                            ? row.dataset.jabatanJenis === 'operasional'
-                            : row.dataset.jabatanJenis === 'struktural'
-                                && Number(row.dataset.jabatanUrutanStruktural) === jabatanTujuan.urutan_struktural - 1;
-                    } else {
-                        isEligible = row.dataset.jabatanNama.trim().toLowerCase() === 'crew';
-                    }
-                } else if (isEligible) {
-                    isEligible = Number(row.dataset.jabatanLevel) === jabatanTujuan.level - 1
-                        && normalizeNamaJabatan(row.dataset.jabatanNama) === jabatanTujuan.nama_dasar;
-                }
-
-                row.hidden = !isEligible;
-                jumlahPeserta += isEligible ? 1 : 0;
+        const departmentJobs = {{ \Illuminate\Support\Js::from($departemens->mapWithKeys(fn($d)=>[$d->id=>$d->jabatans->modelKeys()])) }};
+        function targetAllowed(job) {
+            if (!job) return false;
+            const kind = jenisSelect.value;
+            if (kind === 'kenaikan_jabatan') return job.jenis === 'struktural' && job.urutan_struktural >= 1 && job.urutan_struktural <= 6;
+            if (job.jenis !== 'operasional' || job.level > 5) return false;
+            if (kind === 'pemindahan_jabatan') return job.level >= 1;
+            if (kind === 'peningkatan_skill') return job.level >= 2;
+            return false;
+        }
+        function filterDepartmentJobs() {
+            const allowed = (departmentJobs[departemenSelect.value] || []).map(String);
+            [...jabatanSelect.options].forEach(o => {
+                if (!o.value) return;
+                const job = jabatanBankSoals.find(j => String(j.id) === o.value);
+                o.disabled = !allowed.includes(o.value) || !targetAllowed(job);
+                o.hidden = o.disabled;
             });
-
-            pesertaInfo.textContent = !jabatanTujuan || departemenId === ''
-                ? 'Pilih departemen dan jabatan tujuan untuk melihat peserta yang akan ditugaskan.'
-                : jumlahPeserta > 0
-                    ? `${jumlahPeserta} karyawan akan otomatis ditugaskan ke assessment ini.`
-                    : 'Belum ada karyawan yang sesuai dengan departemen dan jabatan tujuan.';
+            if (jabatanSelect.selectedOptions[0]?.disabled) jabatanSelect.value = '';
+            jabatanSelect.disabled = !departemenSelect.value || !jenisSelect.value;
+        }
+        const normalizeBase = value => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+        function validOrigin(row, target) {
+            const kind = jenisSelect.value;
+            const crew = row.dataset.crew === '1';
+            const level = Number(row.dataset.jabatanLevel);
+            const type = row.dataset.jabatanJenis;
+            const operational = !crew && type === 'operasional' && level >= 1 && level <= 5;
+            const sameBase = normalizeBase(row.dataset.jabatanBase) === normalizeBase(target.nama_dasar);
+            if (row.dataset.jabatanId === String(target.id)) return false;
+            if (kind === 'pemindahan_jabatan') {
+                return crew ? target.level === 1 : operational && !sameBase && (target.level === level || target.level === 1);
+            }
+            if (kind === 'peningkatan_skill') return operational && sameBase && target.level === level + 1;
+            if (kind === 'kenaikan_jabatan') {
+                const order = Number(row.dataset.jabatanUrutanStruktural);
+                return !crew && ((type === 'operasional' && target.urutan_struktural === 1) ||
+                    (type === 'struktural' && order >= 1 && order < 6 && target.urutan_struktural === order + 1));
+            }
+            return false;
+        }
+        function updateDepartmentParticipants() {
+            filterDepartmentJobs();
+            const dep = departemenSelect.value;
+            const target = jabatanBankSoals.find(j => String(j.id) === jabatanSelect.value);
+            const allowed = (departmentJobs[dep] || []).map(String);
+            const key = `${dep}|${jabatanSelect.value}|${jenisSelect.value}`;
+            let count = 0;
+            document.querySelectorAll('[data-karyawan-row]').forEach(row => {
+                const eligible = Boolean(dep && target && jenisSelect.value && row.dataset.departemenId === dep &&
+                    allowed.includes(row.dataset.jabatanId) && row.dataset.rencana.split(',').includes(key) && validOrigin(row, target));
+                row.hidden = !eligible;
+                if (eligible) count++;
+            });
+            pesertaInfo.textContent = !target || !dep || !jenisSelect.value
+                ? 'Pilih departemen, jenis ujian, dan jabatan tujuan untuk melihat peserta yang sesuai.'
+                : count > 0 ? `${count} karyawan memiliki rencana ujian yang sesuai. Penugasan diverifikasi kembali saat disimpan.`
+                : 'Belum ada rencana peserta yang sesuai. Assessment dapat dibuat tanpa peserta.';
         }
 
         function normalizeNamaJabatan(namaJabatan) {
@@ -485,7 +527,7 @@
             }
 
             return jabatanBankSoals.find((jabatan) =>
-                jabatan.nama_dasar === jabatanTujuan.nama_dasar && jabatan.level === level
+                jabatan.jenis === 'operasional' && (departmentJobs[departemenSelect.value] || []).map(String).includes(String(jabatan.id)) && jabatan.nama_dasar === jabatanTujuan.nama_dasar && jabatan.level === level
             );
         }
 
@@ -753,8 +795,20 @@
         }
 
         departemenSelect.addEventListener('change', () => {
+            const before = jabatanSelect.value;
             updateDepartmentParticipants();
+            if (before !== jabatanSelect.value) pilihanDitambahkan.splice(0, pilihanDitambahkan.length);
             bankSumberTerpilih.clear();
+            renderPilihanSoal();
+            renderBankSoal();
+        });
+        jenisSelect.addEventListener('change', () => {
+            const before = jabatanSelect.value;
+            updateDepartmentParticipants();
+            if (before !== jabatanSelect.value) {
+                bankSumberTerpilih.clear();
+                pilihanDitambahkan.splice(0, pilihanDitambahkan.length);
+            }
             renderPilihanSoal();
             renderBankSoal();
         });

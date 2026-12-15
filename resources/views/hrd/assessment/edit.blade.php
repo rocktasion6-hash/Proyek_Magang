@@ -38,6 +38,9 @@
 
             <section class="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                    <div class="md:col-span-2 rounded-lg bg-[#edf1ed] p-3 text-sm text-[#2c4a3e]">
+                        Jenis Ujian: <strong>{{ $assessment->jenis_assessment_label }}</strong> — tidak diubah pada form ini.
+                    </div>
                     <div class="md:col-span-2">
                         <label for="nama_assessment" class="mb-2 block text-sm font-medium text-gray-700">
                             Nama Assessment

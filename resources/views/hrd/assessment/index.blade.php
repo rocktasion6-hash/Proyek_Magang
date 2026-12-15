@@ -353,6 +353,7 @@
                                         {{ $assessment->nama_assessment }}
 
                                     </a>
+                                    <p class="mt-1 text-xs font-medium text-[#3b6649]">{{ $assessment->jenis_assessment_label }}</p>
 
                                     <p class="{{ $textWrapClass }}
                                               m-0 text-xs

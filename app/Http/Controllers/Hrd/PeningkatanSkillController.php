@@ -9,6 +9,7 @@ use App\Models\Jabatan;
 use App\Models\PengajuanPengembangan;
 use App\Models\RiwayatJabatan;
 use App\Services\BlockchainService;
+use App\Services\ExamResultEligibilityService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -57,43 +58,17 @@ class PeningkatanSkillController extends Controller
             ->with([
                 'assessmentPeserta.karyawan.jabatan',
                 'assessmentPeserta.assessment.jabatan',
+                'assessmentPeserta.assessment.departemen',
             ])
             ->where('status', 'lulus')
-            ->whereHas('assessmentPeserta', function (Builder $query) {
-                $query->where('status', 'selesai')
-                    ->whereHas('karyawan', function (Builder $query) {
-                        $query->where('status', 'aktif')
-                            ->whereHas('jabatan', function (Builder $query) {
-                                $query->where('tipe_jabatan', 'operasional')
-                                    ->whereBetween('level_jabatan', [1, 4])
-                                    ->whereRaw(
-                                        'LOWER(TRIM(nama_jabatan)) != ?',
-                                        ['crew']
-                                    );
-                            });
-                    });
-            })
-            ->whereDoesntHave(
-                'assessmentPeserta.karyawan.pengajuanPengembangans',
-                function (Builder $query) {
-                    $query->whereIn('status', ['diajukan', 'diproses']);
-                }
-            )
+            ->whereHas('assessmentPeserta', fn (Builder $q) => $q->where('status', 'selesai')
+                ->whereHas('assessment', fn (Builder $q) => $q->where('jenis_assessment', 'peningkatan_skill'))
+                ->whereHas('karyawan', fn (Builder $q) => $q->where('status', 'aktif')))
+            ->whereDoesntHave('assessmentPeserta.karyawan.pengajuanPengembangans', fn (Builder $q) => $q->whereIn('status', ['diajukan', 'diproses']))
+            ->whereDoesntHave('pengajuanPengembangans', fn (Builder $q) => $q->whereIn('status', ['diajukan', 'diproses', 'disetujui']))
             ->latest('tanggal_ujian')
             ->get()
-            ->filter(function (HasilAssessment $hasilAssessment): bool {
-                $peserta = $hasilAssessment->assessmentPeserta;
-                $jabatanAsal = $peserta?->karyawan?->jabatan;
-                $jabatanTujuan = $peserta?->assessment?->jabatan;
-
-                return $jabatanAsal !== null
-                    && $jabatanTujuan !== null
-                    && $this->isEligibleSourcePosition($jabatanAsal)
-                    && $this->isNextLevelPosition(
-                        $jabatanAsal,
-                        $jabatanTujuan
-                    );
-            })
+            ->filter(fn (HasilAssessment $hasil) => app(ExamResultEligibilityService::class)->matches($hasil->assessmentPeserta, 'peningkatan_skill'))
             ->values();
 
         return view(
@@ -147,27 +122,15 @@ class PeningkatanSkillController extends Controller
         $karyawan = $peserta->karyawan;
         $jabatanAsal = $karyawan->jabatan;
 
-        if ($karyawan->status !== 'aktif') {
-            return back()
-                ->withErrors(['hasil_assessment_id' => 'Hanya karyawan aktif yang dapat mengajukan peningkatan skill.'])
-                ->withInput();
-        }
-
-        if (! $jabatanAsal || ! $this->isEligibleSourcePosition($jabatanAsal)) {
-            return back()
-                ->withErrors(['hasil_assessment_id' => 'Karyawan harus berada di jabatan operasional non-Crew Level 1 sampai 4.'])
-                ->withInput();
-        }
-
         $jabatanTujuan = $peserta->assessment->jabatan;
 
-        if (
-            ! $jabatanTujuan ||
-            ! $this->isNextLevelPosition($jabatanAsal, $jabatanTujuan)
-        ) {
-            return back()
-                ->withErrors(['hasil_assessment_id' => 'Assessment yang digunakan harus untuk jabatan operasional satu level di atas jabatan karyawan saat ini dan pada jalur jabatan yang sama.'])
-                ->withInput();
+        if (!app(ExamResultEligibilityService::class)->matches($peserta, 'peningkatan_skill')) {
+            return back()->withErrors(['hasil_assessment_id' => 'Hasil ujian, departemen atau jalur jabatan tidak sesuai dengan jenis pengajuan.'])->withInput();
+        }
+
+        if (PengajuanPengembangan::where('hasil_assessment_id', $hasilAssessment->id)
+            ->whereIn('status', ['diajukan', 'diproses', 'disetujui'])->exists()) {
+            return back()->withErrors(['hasil_assessment_id' => 'Hasil assessment sudah digunakan untuk pengajuan.'])->withInput();
         }
 
         $sudahAda = PengajuanPengembangan::query()
@@ -362,15 +325,8 @@ class PeningkatanSkillController extends Controller
             $jabatanAsal = Jabatan::find($dataPengajuan->jabatan_asal_id);
             $jabatanTujuan = Jabatan::find($dataPengajuan->jabatan_tujuan_id);
 
-            if (
-                ! $jabatanAsal ||
-                ! $jabatanTujuan ||
-                ! $this->isEligibleSourcePosition($jabatanAsal) ||
-                ! $this->isNextLevelPosition($jabatanAsal, $jabatanTujuan)
-            ) {
-                $approvalError =
-                    'Jabatan tujuan harus satu level di atas jabatan operasional karyawan dengan nama jabatan yang sama.';
-
+            if (!$jabatanAsal || !$jabatanTujuan || !app(ExamResultEligibilityService::class)->matches($peserta->setRelation('karyawan', $karyawan), 'peningkatan_skill')) {
+                $approvalError = 'Jalur peningkatan skill atau jenis ujian tidak sesuai dengan aturan terbaru.';
                 return;
             }
 
@@ -411,6 +367,7 @@ class PeningkatanSkillController extends Controller
 
             $karyawan->update([
                 'jabatan_id' => $jabatanTujuan->id,
+                'level' => (string) $jabatanTujuan->level_jabatan,
             ]);
 
             RiwayatJabatan::create([

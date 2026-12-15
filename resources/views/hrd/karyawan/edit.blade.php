@@ -810,7 +810,7 @@
 
                         Tanggal Masuk
 
-                        <span class="text-red-600">*</span>
+                        <span class="font-normal text-gray-400">(Opsional)</span>
 
                     </label>
 
@@ -823,7 +823,6 @@
 
                         value="{{ old('tanggal_masuk', $tanggalMasuk) }}"
 
-                        required
 
                         @error('tanggal_masuk')
                             aria-invalid="true"

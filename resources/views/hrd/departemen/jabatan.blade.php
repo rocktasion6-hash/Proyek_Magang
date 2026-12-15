@@ -1,0 +1,6 @@
+@extends('layouts.hrd')
+@section('title','Kelola Jabatan Departemen')
+@section('page_title','Kelola Jabatan Departemen')
+@section('content')
+<div class="mx-auto max-w-4xl space-y-4"><h1 class="text-2xl font-bold text-[#2c4a3e]">Jabatan — {{ $departemen->nama_departemen }}</h1>@include('hrd.karyawan.exam-errors')<form method="POST" action="{{ route('hrd.departemen.jabatan.save',$departemen) }}" class="rounded-xl border bg-white p-6 space-y-4">@csrf<h2 class="rounded-md border-l-4 border-[#3b6649] bg-[#edf1ed] p-3 font-bold">Daftar Jabatan</h2><p class="text-sm text-gray-600">Jabatan yang sama dapat digunakan di departemen berbeda. Pilih Crew dan setiap level jabatan yang benar-benar tersedia.</p><div class="grid gap-3 md:grid-cols-2">@foreach($jabatans as $j)<label class="flex items-center gap-3 rounded-lg border p-3"><input type="checkbox" name="jabatan_ids[]" value="{{ $j->id }}" @checked(in_array($j->id,old('jabatan_ids',$selected)))>{{ $j->nama_jabatan }}</label>@endforeach</div><div class="flex justify-end gap-3"><a href="{{ route('hrd.departemen.show',$departemen) }}" class="rounded-lg border border-red-600 px-4 py-2 text-red-600">Kembali</a><button class="rounded-lg bg-[#2c4a3e] px-5 py-2 text-white">Simpan Jabatan</button></div></form></div>
+@endsection
