@@ -14,9 +14,12 @@ use Illuminate\Support\Facades\DB;
 
 class AssessmentController extends Controller
 {
-    /**
-     * Daftar assessment milik karyawan.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | DAFTAR ASSESSMENT KARYAWAN
+    |--------------------------------------------------------------------------
+    */
+
     public function index()
     {
         $karyawan = Auth::user()->karyawan;
@@ -33,14 +36,18 @@ class AssessmentController extends Controller
             ->latest()
             ->get();
 
-        return view('karyawan.assessment.index', compact(
-            'assessmentPeserta'
-        ));
+        return view(
+            'karyawan.assessment.index',
+            compact('assessmentPeserta')
+        );
     }
 
-    /**
-     * Detail assessment.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | DETAIL ASSESSMENT
+    |--------------------------------------------------------------------------
+    */
+
     public function show(AssessmentPeserta $peserta)
     {
         $karyawan = Auth::user()->karyawan;
@@ -59,12 +66,18 @@ class AssessmentController extends Controller
             'assessment.soals.pilihanJawabans',
         ]);
 
-        return view('karyawan.assessment.show', compact('peserta'));
+        return view(
+            'karyawan.assessment.show',
+            compact('peserta')
+        );
     }
 
-    /**
-     * Memulai ujian.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | MULAI ASSESSMENT
+    |--------------------------------------------------------------------------
+    */
+
     public function start(AssessmentPeserta $peserta)
     {
         $karyawan = Auth::user()->karyawan;
@@ -77,20 +90,30 @@ class AssessmentController extends Controller
             abort(403, 'Anda tidak memiliki akses ke assessment ini.');
         }
 
-        if ($peserta->status === 'ditugaskan' && $peserta->assessment->status !== 'aktif') {
+        if (
+            $peserta->status === 'ditugaskan'
+            && $peserta->assessment->status !== 'aktif'
+        ) {
             return redirect()
                 ->route('karyawan.assessment.show', $peserta)
-                ->with('error', 'Assessment ini sedang tidak aktif dan belum dapat dikerjakan.');
+                ->with(
+                    'error',
+                    'Assessment ini sedang tidak aktif dan belum dapat dikerjakan.'
+                );
         }
 
         if ($peserta->status === 'selesai') {
+
             return redirect()
                 ->route('karyawan.assessment.hasil', $peserta)
                 ->with('error', 'Assessment ini sudah selesai.');
+
         }
 
         if ($peserta->status === 'ditugaskan') {
+
             DB::transaction(function () use ($peserta): void {
+
                 $participant = AssessmentPeserta::query()
                     ->whereKey($peserta->id)
                     ->lockForUpdate()
@@ -110,9 +133,11 @@ class AssessmentController extends Controller
                         'assessment_dimulai',
                         $participant->refresh()
                     );
+
             });
 
             $peserta->refresh();
+
         }
 
         return redirect()->route(
@@ -121,9 +146,12 @@ class AssessmentController extends Controller
         );
     }
 
-    /**
-     * Menampilkan halaman pengerjaan ujian.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | HALAMAN PENGERJAAN ASSESSMENT
+    |--------------------------------------------------------------------------
+    */
+
     public function kerjakan(AssessmentPeserta $peserta)
     {
         $karyawan = Auth::user()->karyawan;
@@ -137,20 +165,30 @@ class AssessmentController extends Controller
         }
 
         if ($peserta->status === 'selesai') {
-            return redirect()
-                ->route('karyawan.assessment.hasil', $peserta);
+
+            return redirect()->route(
+                'karyawan.assessment.hasil',
+                $peserta
+            );
+
         }
 
         if ($peserta->status !== 'sedang_mengerjakan') {
+
             return redirect()
                 ->route('karyawan.assessment.show', $peserta)
                 ->with('error', 'Assessment belum dimulai.');
+
         }
 
         $peserta->load([
+
             'assessment',
+
             'assessment.jabatan',
+
             'assessment.soals' => function ($query) {
+
                 $query->with('pilihanJawabans')
                     ->orderByRaw("
                         CASE soals.tipe_soal
@@ -161,29 +199,46 @@ class AssessmentController extends Controller
                         END
                     ")
                     ->orderBy('assessment_soal.nomor_soal');
+
             },
+
         ]);
 
-        $peserta->assessment->soals->each(function (Soal $soal) use ($peserta): void {
-            $soal->setAttribute(
-                'nilai_point',
-                $peserta->assessment->nilaiPointUntukSoal($soal)
-            );
-        });
+        $peserta->assessment->soals->each(
+            function (Soal $soal) use ($peserta): void {
 
-        $soalsPerTipe = $peserta->assessment->soals->groupBy('tipe_soal');
+                $soal->setAttribute(
+                    'nilai_point',
+                    $peserta->assessment->nilaiPointUntukSoal($soal)
+                );
 
-        return view('karyawan.assessment.kerjakan', compact(
-            'peserta',
-            'soalsPerTipe'
-        ));
+            }
+        );
+
+        $soalsPerTipe = $peserta->assessment
+            ->soals
+            ->groupBy('tipe_soal');
+
+        return view(
+            'karyawan.assessment.kerjakan',
+            compact(
+                'peserta',
+                'soalsPerTipe'
+            )
+        );
     }
 
-    /**
-     * Menyimpan jawaban dan menghitung hasil ujian.
-     */
-    public function submit(Request $request, AssessmentPeserta $peserta)
-    {
+    /*
+    |--------------------------------------------------------------------------
+    | SUBMIT DAN PENILAIAN ASSESSMENT
+    |--------------------------------------------------------------------------
+    */
+
+    public function submit(
+        Request $request,
+        AssessmentPeserta $peserta
+    ) {
+
         $karyawan = Auth::user()->karyawan;
 
         if (! $karyawan) {
@@ -195,9 +250,14 @@ class AssessmentController extends Controller
         }
 
         if ($peserta->status !== 'sedang_mengerjakan') {
+
             return redirect()
                 ->route('karyawan.assessment.hasil', $peserta)
-                ->with('error', 'Assessment sudah tidak dapat dikerjakan.');
+                ->with(
+                    'error',
+                    'Assessment sudah tidak dapat dikerjakan.'
+                );
+
         }
 
         $peserta->load([
@@ -220,7 +280,13 @@ class AssessmentController extends Controller
             &$totalBobot,
             &$totalNilai
         ) {
-            // Hapus jawaban lama jika ada
+
+            /*
+            |--------------------------------------------------------------------------
+            | HAPUS JAWABAN SEBELUMNYA
+            |--------------------------------------------------------------------------
+            */
+
             Jawaban::where(
                 'assessment_peserta_id',
                 $peserta->id
@@ -228,62 +294,86 @@ class AssessmentController extends Controller
 
             foreach ($peserta->assessment->soals as $soal) {
 
-                $bobot = $peserta->assessment->nilaiPointUntukSoal($soal);
+                $bobot = $peserta->assessment
+                    ->nilaiPointUntukSoal($soal);
 
                 $totalBobot += $bobot;
 
-                $jawabanKaryawan = $jawabanInput[$soal->id] ?? [];
+                $jawabanKaryawan =
+                    $jawabanInput[$soal->id] ?? [];
 
-                // Jika bukan array, ubah menjadi array
                 if (! is_array($jawabanKaryawan)) {
-                    $jawabanKaryawan = [$jawabanKaryawan];
+
+                    $jawabanKaryawan = [
+                        $jawabanKaryawan
+                    ];
+
                 }
 
-                // Buang nilai kosong
                 $jawabanKaryawan = array_values(
                     array_filter($jawabanKaryawan)
                 );
 
                 /*
-                 * ========================================
-                 * PILIHAN TUNGGAL / BENAR SALAH
-                 * ========================================
-                 */
+                |--------------------------------------------------------------------------
+                | PILIHAN GANDA DAN BENAR SALAH
+                |--------------------------------------------------------------------------
+                */
 
                 if (
-                    in_array($soal->tipe_soal, [
-                        'pilihan_ganda',
-                        'pilihan_tunggal',
-                        'benar_salah',
-                    ])
+                    in_array(
+                        $soal->tipe_soal,
+                        [
+                            'pilihan_ganda',
+                            'pilihan_tunggal',
+                            'benar_salah',
+                        ]
+                    )
                 ) {
-                    $pilihanId = $jawabanKaryawan[0] ?? null;
+
+                    $pilihanId =
+                        $jawabanKaryawan[0] ?? null;
 
                     if ($pilihanId) {
 
                         $pilihan = $soal->pilihanJawabans
-                            ->firstWhere('id', (int) $pilihanId);
+                            ->firstWhere(
+                                'id',
+                                (int) $pilihanId
+                            );
 
                         if ($pilihan) {
 
                             Jawaban::create([
-                                'assessment_peserta_id' => $peserta->id,
-                                'soal_id' => $soal->id,
-                                'pilihan_jawaban_id' => $pilihan->id,
+
+                                'assessment_peserta_id' =>
+                                    $peserta->id,
+
+                                'soal_id' =>
+                                    $soal->id,
+
+                                'pilihan_jawaban_id' =>
+                                    $pilihan->id,
+
                             ]);
 
                             if ($pilihan->is_benar) {
+
                                 $totalNilai += $bobot;
+
                             }
+
                         }
+
                     }
+
                 }
 
                 /*
-                 * ========================================
-                 * MULTI JAWABAN
-                 * ========================================
-                 */
+                |--------------------------------------------------------------------------
+                | MULTI JAWABAN
+                |--------------------------------------------------------------------------
+                */
 
                 if ($soal->tipe_soal === 'multi_jawaban') {
 
@@ -301,36 +391,51 @@ class AssessmentController extends Controller
                         ->values()
                         ->toArray();
 
-                    /*
-                     * Simpan semua pilihan yang dipilih karyawan.
-                     */
                     foreach ($pilihanDipilih as $pilihanId) {
 
                         $pilihan = $soal->pilihanJawabans
-                            ->firstWhere('id', (int) $pilihanId);
+                            ->firstWhere(
+                                'id',
+                                (int) $pilihanId
+                            );
 
                         if ($pilihan) {
+
                             Jawaban::create([
-                                'assessment_peserta_id' => $peserta->id,
-                                'soal_id' => $soal->id,
-                                'pilihan_jawaban_id' => $pilihan->id,
+
+                                'assessment_peserta_id' =>
+                                    $peserta->id,
+
+                                'soal_id' =>
+                                    $soal->id,
+
+                                'pilihan_jawaban_id' =>
+                                    $pilihan->id,
+
                             ]);
+
                         }
+
                     }
 
-                    /*
-                     * Nilai penuh hanya jika semua pilihan
-                     * yang dipilih tepat sama dengan kunci.
-                     */
+                    // Nilai penuh jika seluruh pilihan tepat.
+
                     if ($pilihanDipilih === $pilihanBenar) {
+
                         $totalNilai += $bobot;
+
                     }
+
                 }
+
             }
 
             /*
-             * Hitung nilai dalam skala 0 - 100.
-             */
+            |--------------------------------------------------------------------------
+            | HITUNG NILAI AKHIR
+            |--------------------------------------------------------------------------
+            */
+
             $nilaiAkhir = $totalBobot > 0
                 ? round(($totalNilai / $totalBobot) * 100, 2)
                 : 0;
@@ -344,74 +449,313 @@ class AssessmentController extends Controller
                 : 'tidak_lulus';
 
             /*
-             * Tandai assessment selesai.
-             */
+            |--------------------------------------------------------------------------
+            | UPDATE STATUS PESERTA
+            |--------------------------------------------------------------------------
+            */
+
             $peserta->update([
+
                 'status' => 'selesai',
+
                 'waktu_selesai' => $waktuSelesai,
+
             ]);
 
             /*
-             * Simpan hasil assessment.
-             */
+            |--------------------------------------------------------------------------
+            | SIMPAN HASIL ASSESSMENT
+            |--------------------------------------------------------------------------
+            */
+
             $hasil = HasilAssessment::updateOrCreate(
+
                 [
+
                     'assessment_peserta_id' => $peserta->id,
+
                 ],
+
                 [
+
                     'nilai_akhir' => $nilaiAkhir,
+
                     'standar_nilai' => $standarNilai,
+
                     'status' => $status,
+
                     'tanggal_ujian' => $peserta->waktu_mulai,
+
                     'waktu_mulai' => $peserta->waktu_mulai,
+
                     'waktu_selesai' => $waktuSelesai,
+
                 ]
 
             );
+
+            /*
+            |--------------------------------------------------------------------------
+            | RECORD BLOCKCHAIN
+            |--------------------------------------------------------------------------
+            */
+
             $blockchainRecordExists = BlockchainRecord::query()
-                ->where('entity_type', 'hasil_assessment')
-                ->where('entity_id', $hasil->id)
+
+                ->where(
+                    'entity_type',
+                    'hasil_assessment'
+                )
+
+                ->where(
+                    'entity_id',
+                    $hasil->id
+                )
+
                 ->exists();
 
             if (! $blockchainRecordExists) {
+
                 $blockchain = app(BlockchainService::class);
 
                 $blockchain->recordAssessmentParticipantEvent(
+
                     'assessment_diselesaikan',
+
                     $peserta->refresh()
+
                 );
-                $blockchain->recordAssessmentResultEvent($hasil);
+
+                $blockchain->recordAssessmentResultEvent(
+                    $hasil
+                );
+
             }
+
         });
 
         return redirect()->route(
+
             'karyawan.assessment.hasil',
+
             $peserta
+
         );
+
     }
 
-    /**
-     * Menampilkan hasil ujian.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | HASIL ASSESSMENT DAN RINGKASAN KESALAHAN
+    |--------------------------------------------------------------------------
+    */
+
     public function hasil(AssessmentPeserta $peserta)
     {
+
         $karyawan = Auth::user()->karyawan;
 
         if (! $karyawan) {
+
             abort(404, 'Data karyawan tidak ditemukan.');
+
         }
 
         if ($peserta->karyawan_id !== $karyawan->id) {
+
             abort(403, 'Anda tidak memiliki akses ke hasil ini.');
+
         }
 
         $peserta->load([
+
             'assessment',
+
             'hasilAssessment',
+
         ]);
 
-        return view('karyawan.assessment.hasil', compact(
-            'peserta'
-        ));
+        /*
+        |--------------------------------------------------------------------------
+        | SIAPKAN REKAP KESALAHAN
+        |--------------------------------------------------------------------------
+        */
+
+        $rekapKesalahan = [
+
+            'pilihan_ganda' => [
+
+                'label' => 'Pilihan Ganda (PG)',
+
+                'total' => 0,
+
+                'salah' => 0,
+
+            ],
+
+            'multi_jawaban' => [
+
+                'label' => 'Multi Jawaban (MJ)',
+
+                'total' => 0,
+
+                'salah' => 0,
+
+            ],
+
+            'benar_salah' => [
+
+                'label' => 'Benar/Salah (BS)',
+
+                'total' => 0,
+
+                'salah' => 0,
+
+            ],
+
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | HITUNG JUMLAH KESALAHAN
+        |--------------------------------------------------------------------------
+        */
+
+        if ($peserta->hasilAssessment) {
+
+            $peserta->load([
+
+                'assessment.soals.pilihanJawabans',
+
+                'jawabans',
+
+            ]);
+
+            $jawabanPerSoal = $peserta->jawabans
+                ->groupBy('soal_id');
+
+            foreach ($peserta->assessment->soals as $soal) {
+
+                /*
+                |--------------------------------------------------------------------------
+                | NORMALISASI TIPE SOAL
+                |--------------------------------------------------------------------------
+                */
+
+                $tipe = match ($soal->tipe_soal) {
+
+                    'pilihan_tunggal', 'pg' =>
+                        'pilihan_ganda',
+
+                    'mj' =>
+                        'multi_jawaban',
+
+                    'bs', 'true_false' =>
+                        'benar_salah',
+
+                    default =>
+                        $soal->tipe_soal,
+
+                };
+
+                if (! isset($rekapKesalahan[$tipe])) {
+
+                    continue;
+
+                }
+
+                $rekapKesalahan[$tipe]['total']++;
+
+                /*
+                |--------------------------------------------------------------------------
+                | JAWABAN KARYAWAN
+                |--------------------------------------------------------------------------
+                */
+
+                $dipilih = $jawabanPerSoal
+
+                    ->get(
+                        $soal->id,
+                        collect()
+                    )
+
+                    ->pluck('pilihan_jawaban_id')
+
+                    ->filter(fn ($id) => $id !== null)
+
+                    ->map(fn ($id) => (string) $id)
+
+                    ->unique()
+
+                    ->sort()
+
+                    ->values()
+
+                    ->all();
+
+                /*
+                |--------------------------------------------------------------------------
+                | KUNCI JAWABAN
+                |--------------------------------------------------------------------------
+                */
+
+                $kunci = $soal->pilihanJawabans
+
+                    ->where('is_benar', true)
+
+                    ->pluck('id')
+
+                    ->map(fn ($id) => (string) $id)
+
+                    ->unique()
+
+                    ->sort()
+
+                    ->values()
+
+                    ->all();
+
+                /*
+                |--------------------------------------------------------------------------
+                | PERIKSA KESALAHAN
+                |--------------------------------------------------------------------------
+                */
+
+                $benar = count($dipilih) > 0
+                    && $dipilih === $kunci;
+
+                if (! $benar) {
+
+                    $rekapKesalahan[$tipe]['salah']++;
+
+                }
+
+            }
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | KIRIM DATA KE HALAMAN HASIL ASSESSMENT
+        |--------------------------------------------------------------------------
+        */
+
+        return view(
+
+            'karyawan.assessment.hasil',
+
+            compact(
+
+                'peserta',
+
+                'karyawan',
+
+                'rekapKesalahan'
+
+            )
+
+        );
+
     }
+
 }

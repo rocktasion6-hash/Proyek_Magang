@@ -1,14 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{{ $peserta->assessment->nama_assessment }}</title>
 
@@ -66,24 +61,26 @@
             ?? $peserta->assessment->nama_assessment;
     @endphp
 
-    {{-- =====================================================
+    {{-- ========================================
          HEADER UJIAN
-         FIXED PADA DESKTOP
-    ===================================================== --}}
+    ======================================== --}}
+
     <header
         class="ex-fixed-header relative z-[80] w-full border-b border-[#D5DFD8] border-t-4 border-t-[#2C4A3E] bg-white px-4 py-3 shadow-[0_4px_14px_rgba(31,41,55,0.08)] min-[641px]:px-7 min-[1025px]:fixed min-[1025px]:inset-x-0 min-[1025px]:top-0"
     >
 
         <div class="mx-auto w-full max-w-[1680px]">
 
-            {{-- HEADER BAGIAN ATAS --}}
             <div class="flex flex-wrap items-center justify-between gap-4">
 
                 {{-- INFORMASI ASSESSMENT --}}
+
                 <div class="min-w-0 flex-1">
 
                     <h1 class="m-0 text-[18.5px] font-bold leading-[1.25] text-[#1F2937]">
+
                         {{ $peserta->assessment->nama_assessment }}
+
                     </h1>
 
                     <p class="mt-[3px] text-[12.5px] text-[#4B5563]">
@@ -91,7 +88,9 @@
                         Bank Soal:
 
                         <strong class="font-bold text-[#2C4A3E]">
+
                             {{ $namaBankSoal }}
+
                         </strong>
 
                     </p>
@@ -99,91 +98,126 @@
                 </div>
 
                 {{-- TOMBOL KIRIM DAN TIMER --}}
+
                 <div class="flex w-full shrink-0 items-center justify-between gap-3 min-[641px]:w-auto">
 
-                    {{-- TOMBOL KIRIM --}}
                     <button
                         type="submit"
                         form="examForm"
                         id="submitButton"
                         class="cursor-pointer whitespace-nowrap rounded-[9px] border-0 bg-[#2C4A3E] px-[22px] py-[11px] text-sm font-bold leading-[1.2] text-white transition-colors duration-150 hover:bg-[#3D6454]"
                     >
+
                         Kirim
+
                     </button>
 
-                    {{-- TIMER --}}
-                    <div class="rounded-[9px] border-[1.5px] border-[#DC2626] bg-[#FEF2F2] px-[15px] py-1.5 text-center">
+                    {{-- TIMER HITUNG MAJU --}}
 
-                        <p class="m-0 text-[10px] font-bold uppercase tracking-[0.06em] text-[#B91C1C]">
-                            Sisa Waktu
-                        </p>
+                   <div class="min-w-[112px] rounded-[9px]
+            border border-[#C6D2C9]
+            bg-[#EDF3EE] px-4 py-1.5
+            text-center">
 
-                        <p
-                            id="timer"
-                            class="mt-px text-xl font-extrabold tabular-nums leading-[1.1] text-[#991B1B]"
-                        >
-                            --:--
-                        </p>
+    <p class="m-0 text-[10px] font-bold
+              uppercase tracking-[0.06em]
+              text-[#526557]">
 
-                    </div>
+        Waktu Mulai
+
+    </p>
+
+    <p
+        id="timer"
+        class="mt-0.5 text-xl font-extrabold
+               tabular-nums leading-[1.1]
+               text-[#2C4A3E]"
+    >
+
+        00:00
+
+    </p>
+
+</div>
 
                 </div>
 
             </div>
 
-            {{-- ======================================
+            {{-- ========================================
                  IDENTITAS PESERTA
-            ====================================== --}}
+            ======================================== --}}
+
             <div class="mt-[9px] flex flex-wrap items-center gap-x-6 gap-y-1.5 border-t border-[#E7ECE8] pt-[9px] text-[12.5px]">
 
                 {{-- NAMA --}}
+
                 <div class="inline-flex items-baseline gap-1.5">
 
                     <span class="text-[10.5px] font-bold uppercase tracking-[0.04em] text-[#6B7280]">
+
                         Nama
+
                     </span>
 
                     <span class="font-bold text-[#111827]">
+
                         {{ $namaPeserta }}
+
                     </span>
 
                 </div>
 
-                {{-- ID --}}
+                {{-- ID CARD --}}
+
                 <div class="inline-flex items-baseline gap-1.5">
 
                     <span class="text-[10.5px] font-bold uppercase tracking-[0.04em] text-[#6B7280]">
+
                         ID
+
                     </span>
 
                     <span class="font-bold text-[#111827]">
+
                         {{ $idPeserta }}
+
                     </span>
 
                 </div>
 
                 {{-- PT --}}
+
                 <div class="inline-flex items-baseline gap-1.5">
 
                     <span class="text-[10.5px] font-bold uppercase tracking-[0.04em] text-[#6B7280]">
+
                         PT
+
                     </span>
 
                     <span class="font-bold text-[#111827]">
+
                         {{ $ptPeserta }}
+
                     </span>
 
                 </div>
 
                 {{-- DEPARTEMEN --}}
+
                 <div class="inline-flex items-baseline gap-1.5">
 
                     <span class="text-[10.5px] font-bold uppercase tracking-[0.04em] text-[#6B7280]">
+
                         Departemen
+
                     </span>
 
                     <span class="font-bold text-[#111827]">
+
                         {{ $deptPeserta }}
+
                     </span>
 
                 </div>
@@ -194,106 +228,90 @@
 
     </header>
 
-    {{-- =====================================================
+    {{-- ========================================
          AREA UTAMA UJIAN
-    ===================================================== --}}
-    <div
-        class="ex-shell mx-auto w-full max-w-[1680px] px-4 pb-9 pt-3.5 min-[641px]:px-7 min-[1025px]:pb-12 min-[1025px]:pt-[122px]"
-    >
+    ======================================== --}}
+
+    <div class="ex-shell mx-auto w-full max-w-[1680px] px-4 pb-9 pt-3.5 min-[641px]:px-7 min-[1025px]:pb-12 min-[1025px]:pt-[122px]">
 
         <div class="grid grid-cols-1 items-start gap-6 min-[1025px]:grid-cols-[320px_minmax(0,1fr)]">
 
-            {{-- =====================================================
+            {{-- ========================================
                  PANEL NAVIGASI SOAL
-            ===================================================== --}}
+            ======================================== --}}
+
             <aside
                 aria-label="Daftar Soal"
                 class="ex-nav-fixed relative z-50 mb-[18px] flex w-full flex-col rounded-xl border border-[#D5DFD8] bg-white px-4 py-3.5 shadow-[0_2px_8px_rgba(31,41,55,0.05)] min-[1025px]:fixed min-[1025px]:top-[122px] min-[1025px]:mb-0 min-[1025px]:max-h-[calc(100vh-138px)] min-[1025px]:w-[320px] min-[1025px]:px-4 min-[1025px]:py-[15px]"
             >
 
-                {{-- ======================================
-                     HEADER NAVIGASI
-                ====================================== --}}
                 <div class="mb-2.5 flex shrink-0 items-center justify-between gap-2 border-b border-[#E7ECE8] pb-2.5">
 
                     <h2 class="m-0 text-[15px] font-bold text-[#1F2937]">
+
                         Daftar Soal
+
                     </h2>
 
                     <span
                         id="answeredCounter"
                         class="whitespace-nowrap rounded-full bg-[#EDF3EE] px-2.5 py-[3px] text-xs font-bold text-[#2C4A3E]"
                     >
+
                         0 / {{ $totalSemuaSoal }} Terjawab
+
                     </span>
 
                 </div>
 
-                {{-- ======================================
-                     LEGENDA WARNA SOAL
-                ====================================== --}}
+                {{-- LEGENDA WARNA SOAL --}}
+
                 <div class="mb-2.5 grid shrink-0 grid-cols-2 gap-x-2 gap-y-1.5 border-b border-[#E7ECE8] pb-2.5 text-[11px] text-[#4B5563]">
 
-                    {{-- POSISI KINI --}}
                     <div class="flex items-center gap-1.5">
 
                         <span class="h-3 w-3 shrink-0 rounded-[3px] border-2 border-[#111827] bg-white"></span>
 
-                        <span>
-                            Posisi kini
-                        </span>
+                        <span>Posisi kini</span>
 
                     </div>
 
-                    {{-- BELUM DIJAWAB --}}
                     <div class="flex items-center gap-1.5">
 
                         <span class="h-3 w-3 shrink-0 rounded-[3px] border border-[#CBD5E1] bg-[#FAFBFA]"></span>
 
-                        <span>
-                            Belum dijawab
-                        </span>
+                        <span>Belum dijawab</span>
 
                     </div>
 
-                    {{-- PILIHAN GANDA --}}
                     <div class="flex items-center gap-1.5">
 
                         <span class="h-3 w-3 shrink-0 rounded-[3px] border border-[#4A7C59] bg-[#4A7C59]"></span>
 
-                        <span>
-                            PG / Tunggal
-                        </span>
+                        <span>PG / Tunggal</span>
 
                     </div>
 
-                    {{-- MULTI JAWABAN --}}
                     <div class="flex items-center gap-1.5">
 
                         <span class="h-3 w-3 shrink-0 rounded-[3px] border border-[#C89B1E] bg-[#E3B535]"></span>
 
-                        <span>
-                            Multi Jawaban
-                        </span>
+                        <span>Multi Jawaban</span>
 
                     </div>
 
-                    {{-- BENAR SALAH --}}
                     <div class="flex items-center gap-1.5">
 
                         <span class="h-3 w-3 shrink-0 rounded-[3px] border border-[#2C4A3E] bg-[#2C4A3E]"></span>
 
-                        <span>
-                            Benar / Salah
-                        </span>
+                        <span>Benar / Salah</span>
 
                     </div>
 
                 </div>
 
-                {{-- ======================================
-                     KOTAK NOMOR SOAL
-                ====================================== --}}
+                {{-- KOTAK NOMOR SOAL --}}
+
                 @php
                     $nomorNav = 1;
                 @endphp
@@ -305,6 +323,7 @@
                         @foreach ($soalsPerTipe as $tipeSoal => $soals)
 
                             @php
+
                                 $tipeClass = $getTipeClass($tipeSoal);
 
                                 $borderTipe = match ($tipeClass) {
@@ -312,9 +331,9 @@
                                     'type-multi' => 'border-l-[#D9A71C]',
                                     default => 'border-l-[#2C4A3E]',
                                 };
+
                             @endphp
 
-                            {{-- GRUP TIPE SOAL --}}
                             <div class="border-l-[3px] pl-2.5 {{ $borderTipe }}">
 
                                 <p class="mb-[7px] text-[11.5px] font-bold text-[#374151]">
@@ -335,11 +354,34 @@
 
                                         <button
                                             type="button"
-                                            class="ex-box {{ $tipeClass }} {{ $noBox === 1 ? 'is-current' : '' }} inline-flex h-8 cursor-pointer items-center justify-center rounded-[7px] border border-[#D1D9D3] bg-[#FAFBFA] text-xs font-bold text-[#374151] transition-all duration-150 hover:border-[#2C4A3E] hover:bg-[#F0F5F1] [&.is-current]:border-[#111827] [&.is-current]:shadow-[0_0_0_2.5px_#111827] [&.type-pg.is-answered]:border-[#4A7C59] [&.type-pg.is-answered]:bg-[#4A7C59] [&.type-pg.is-answered]:text-white [&.type-multi.is-answered]:border-[#C89B1E] [&.type-multi.is-answered]:bg-[#E3B535] [&.type-multi.is-answered]:text-[#111827] [&.type-bs.is-answered]:border-[#2C4A3E] [&.type-bs.is-answered]:bg-[#2C4A3E] [&.type-bs.is-answered]:text-white"
+                                            class="ex-box
+                                                   {{ $tipeClass }}
+                                                   {{ $noBox === 1 ? 'is-current' : '' }}
+                                                   inline-flex h-8 cursor-pointer
+                                                   items-center justify-center
+                                                   rounded-[7px] border border-[#D1D9D3]
+                                                   bg-[#FAFBFA] text-xs font-bold
+                                                   text-[#374151]
+                                                   transition-all duration-150
+                                                   hover:border-[#2C4A3E]
+                                                   hover:bg-[#F0F5F1]
+                                                   [&.is-current]:border-[#111827]
+                                                   [&.is-current]:shadow-[0_0_0_2.5px_#111827]
+                                                   [&.type-pg.is-answered]:border-[#4A7C59]
+                                                   [&.type-pg.is-answered]:bg-[#4A7C59]
+                                                   [&.type-pg.is-answered]:text-white
+                                                   [&.type-multi.is-answered]:border-[#C89B1E]
+                                                   [&.type-multi.is-answered]:bg-[#E3B535]
+                                                   [&.type-multi.is-answered]:text-[#111827]
+                                                   [&.type-bs.is-answered]:border-[#2C4A3E]
+                                                   [&.type-bs.is-answered]:bg-[#2C4A3E]
+                                                   [&.type-bs.is-answered]:text-white"
                                             data-target-soal="{{ $soal->id }}"
                                             title="Soal nomor {{ $noBox }}"
                                         >
+
                                             {{ $noBox }}
+
                                         </button>
 
                                     @endforeach
@@ -356,10 +398,10 @@
 
             </aside>
 
-            {{-- =====================================================
-                 KOLOM KANAN
-                 SELURUH SOAL ASSESSMENT
-            ===================================================== --}}
+            {{-- ========================================
+                 HALAMAN PENGERJAAN SOAL
+            ======================================== --}}
+
             <div class="min-w-0 min-[1025px]:col-start-2">
 
                 <form
@@ -367,6 +409,7 @@
                     method="POST"
                     action="{{ route('karyawan.assessment.submit', $peserta) }}"
                 >
+
                     @csrf
 
                     @php
@@ -379,9 +422,8 @@
                             $tipeClass = $getTipeClass($tipeSoal);
                         @endphp
 
-                        {{-- ======================================
-                             JUDUL KELOMPOK SOAL
-                        ====================================== --}}
+                        {{-- JUDUL KELOMPOK SOAL --}}
+
                         <div class="mb-3 mt-[26px] flex items-center justify-between gap-3 border-b-2 border-[#DCE4DE] pb-2 first:mt-0">
 
                             <h2 class="m-0 text-[17px] font-bold text-[#1F2937]">
@@ -401,6 +443,7 @@
                         @foreach ($soals as $soal)
 
                             @php
+
                                 $noUrut = $nomorSoal++;
 
                                 $tipeWarna = match ($tipeClass) {
@@ -408,11 +451,11 @@
                                     'type-multi' => 'bg-[#FDF6DF] text-[#785506]',
                                     default => 'bg-[#2C4A3E] text-white',
                                 };
+
                             @endphp
 
-                            {{-- ======================================
-                                 KARTU SOAL
-                            ====================================== --}}
+                            {{-- KARTU SOAL --}}
+
                             <div
                                 id="soal-card-{{ $soal->id }}"
                                 class="ex-card mb-4 scroll-mt-6 rounded-xl border border-[#D5DFD8] bg-white px-4 py-3.5 shadow-[0_2px_6px_rgba(31,41,55,0.04)] transition-colors duration-150 min-[641px]:px-[26px] min-[641px]:py-[22px] min-[1025px]:scroll-mt-[126px] [&.is-current]:border-[#2C4A3E]"
@@ -422,14 +465,17 @@
                                 <div class="flex items-start gap-4">
 
                                     {{-- NOMOR SOAL --}}
+
                                     <span class="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-sm font-bold {{ $tipeWarna }}">
+
                                         {{ $noUrut }}
+
                                     </span>
 
-                                    {{-- ISI SOAL --}}
                                     <div class="min-w-0 flex-1">
 
                                         {{-- LABEL TIPE DAN POIN --}}
+
                                         <div class="mb-2.5 flex flex-wrap items-center gap-2">
 
                                             <span class="rounded-full px-2.5 py-[3px] text-[11.5px] font-bold {{ $tipeWarna }}">
@@ -447,21 +493,22 @@
                                         </div>
 
                                         {{-- PERTANYAAN --}}
+
                                         <p class="m-0 text-[16.5px] font-semibold leading-[1.55] text-[#111827]">
 
                                             {{ $soal->pertanyaan }}
 
                                         </p>
 
-                                        {{-- ======================================
-                                             PILIHAN JAWABAN
-                                        ====================================== --}}
+                                        {{-- PILIHAN JAWABAN --}}
+
                                         <div class="mt-4 flex flex-col gap-2.5">
 
                                             @foreach ($soal->pilihanJawabans as $pilihan)
 
-                                                {{-- MULTI JAWABAN --}}
                                                 @if ($soal->tipe_soal === 'multi_jawaban')
+
+                                                    {{-- CHECKBOX MULTI JAWABAN --}}
 
                                                     <label class="ex-choice flex cursor-pointer items-start gap-3 rounded-[9px] border border-[#DCE4DE] bg-white px-4 py-3 transition-colors duration-150 hover:border-[#4A7C59] hover:bg-[#F5F8F6] [&.is-selected]:border-[#2C4A3E] [&.is-selected]:bg-[#EEF5F0]">
 
@@ -476,7 +523,9 @@
                                                         <span class="text-[14.5px] leading-[1.45] text-[#1F2937]">
 
                                                             <span class="mr-1 font-bold text-[#2C4A3E]">
+
                                                                 {{ $pilihan->kode }}.
+
                                                             </span>
 
                                                             {{ $pilihan->teks_jawaban }}
@@ -487,7 +536,8 @@
 
                                                 @else
 
-                                                    {{-- PILIHAN GANDA / BENAR SALAH --}}
+                                                    {{-- RADIO PILIHAN GANDA / BENAR SALAH --}}
+
                                                     <label class="ex-choice flex cursor-pointer items-start gap-3 rounded-[9px] border border-[#DCE4DE] bg-white px-4 py-3 transition-colors duration-150 hover:border-[#4A7C59] hover:bg-[#F5F8F6] [&.is-selected]:border-[#2C4A3E] [&.is-selected]:bg-[#EEF5F0]">
 
                                                         <input
@@ -503,7 +553,9 @@
                                                             @if ($soal->tipe_soal !== 'benar_salah')
 
                                                                 <span class="mr-1 font-bold text-[#2C4A3E]">
+
                                                                     {{ $pilihan->kode }}.
+
                                                                 </span>
 
                                                             @endif
@@ -532,9 +584,8 @@
 
                     @endforeach
 
-                    {{-- ======================================
-                         INFORMASI SEBELUM MENGIRIM
-                    ====================================== --}}
+                    {{-- INFORMASI SEBELUM MENGIRIM --}}
+
                     <div class="mt-[22px] flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#D5DFD8] bg-white px-4 py-3.5 shadow-[0_2px_6px_rgba(31,41,55,0.04)] min-[641px]:px-6 min-[641px]:py-[18px]">
 
                         <p class="m-0 text-[13.5px] text-[#374151]">
@@ -542,9 +593,7 @@
                             Pastikan seluruh jawaban sudah diperiksa sebelum
                             menekan tombol
 
-                            <strong>
-                                Kirim
-                            </strong>
+                            <strong>Kirim</strong>
 
                             di bagian atas.
 
@@ -560,61 +609,52 @@
 
     </div>
 
-    {{-- =====================================================
+    {{-- ========================================
          JAVASCRIPT UJIAN
-         FUNGSI ASLI DIPERTAHANKAN
-    ===================================================== --}}
+    ======================================== --}}
+
     <script>
 
         // ======================================
-        // TIMER UJIAN
+        // TIMER HITUNG MAJU
+        // TANPA PENGIRIMAN OTOMATIS
         // ======================================
-
-        const durasiMenit = {{ $peserta->assessment->durasi }};
 
         const waktuMulai = new Date(
             "{{ $peserta->waktu_mulai->toIso8601String() }}"
         ).getTime();
 
-        const waktuSelesai = waktuMulai + (durasiMenit * 60 * 1000);
-
         const timerElement = document.getElementById('timer');
+
         const examForm = document.getElementById('examForm');
 
         let sudahSubmit = false;
 
         function updateTimer() {
 
-            const sekarang = new Date().getTime();
-            const sisa = waktuSelesai - sekarang;
+            const sekarang = Date.now();
 
-            if (sisa <= 0) {
+            const waktuBerjalan = Math.max(
+                0,
+                sekarang - waktuMulai
+            );
 
-                timerElement.textContent = '00:00';
+            const totalDetik = Math.floor(
+                waktuBerjalan / 1000
+            );
 
-                if (!sudahSubmit) {
+            const menit = Math.floor(
+                totalDetik / 60
+            );
 
-                    sudahSubmit = true;
-
-                    alert(
-                        'Waktu ujian telah habis. Jawaban akan dikirim otomatis.'
-                    );
-
-                    examForm.submit();
-
-                }
-
-                return;
-            }
-
-            const totalDetik = Math.floor(sisa / 1000);
-
-            const menit = Math.floor(totalDetik / 60);
             const detik = totalDetik % 60;
 
             timerElement.textContent =
+
                 String(menit).padStart(2, '0') +
+
                 ':' +
+
                 String(detik).padStart(2, '0');
 
         }
@@ -641,7 +681,9 @@
                 document.querySelectorAll('.ex-answer-input')
             );
 
-            const counterEl = document.getElementById('answeredCounter');
+            const counterEl = document.getElementById(
+                'answeredCounter'
+            );
 
             const totalSoal = questionCards.length;
 
@@ -649,9 +691,7 @@
                 ? questionCards[0].dataset.soalId
                 : null;
 
-            // ======================================
             // TANDA SOAL AKTIF
-            // ======================================
 
             function setCurrentSoal(soalId) {
 
@@ -679,9 +719,7 @@
 
             }
 
-            // ======================================
             // HITUNG SOAL TERJAWAB
-            // ======================================
 
             function refreshAnsweredStates() {
 
@@ -711,13 +749,17 @@
                         }
 
                         if (input.checked) {
+
                             isAnswered = true;
+
                         }
 
                     });
 
                     if (isAnswered) {
+
                         answeredCount++;
+
                     }
 
                     navBoxes.forEach(function (box) {
@@ -738,18 +780,20 @@
                 if (counterEl) {
 
                     counterEl.textContent =
+
                         answeredCount +
+
                         ' / ' +
+
                         totalSoal +
+
                         ' Terjawab';
 
                 }
 
             }
 
-            // ======================================
             // KLIK NOMOR SOAL
-            // ======================================
 
             navBoxes.forEach(function (box) {
 
@@ -766,8 +810,11 @@
                     if (targetCard) {
 
                         targetCard.scrollIntoView({
+
                             behavior: 'smooth',
+
                             block: 'start'
+
                         });
 
                     }
@@ -776,9 +823,7 @@
 
             });
 
-            // ======================================
             // KLIK KARTU SOAL
-            // ======================================
 
             questionCards.forEach(function (card) {
 
@@ -792,9 +837,7 @@
 
             });
 
-            // ======================================
             // PERUBAHAN JAWABAN
-            // ======================================
 
             answerInputs.forEach(function (input) {
 
@@ -810,9 +853,7 @@
 
             });
 
-            // ======================================
             // DETEKSI SOAL SAAT SCROLL
-            // ======================================
 
             if ('IntersectionObserver' in window) {
 
@@ -821,14 +862,21 @@
                     function (entries) {
 
                         const visible = entries
+
                             .filter(function (entry) {
+
                                 return entry.isIntersecting;
+
                             })
+
                             .sort(function (a, b) {
 
                                 return (
+
                                     a.boundingClientRect.top -
+
                                     b.boundingClientRect.top
+
                                 );
 
                             });
@@ -844,8 +892,11 @@
                     },
 
                     {
+
                         rootMargin: '-20% 0px -65% 0px',
+
                         threshold: 0.1
+
                     }
 
                 );
@@ -865,13 +916,15 @@
         })();
 
         // ======================================
-        // KONFIRMASI KIRIM JAWABAN
+        // KONFIRMASI PENGIRIMAN MANUAL
         // ======================================
 
         examForm.addEventListener('submit', function (event) {
 
             if (sudahSubmit) {
+
                 return;
+
             }
 
             const yakin = confirm(
@@ -883,6 +936,7 @@
                 event.preventDefault();
 
                 return;
+
             }
 
             sudahSubmit = true;

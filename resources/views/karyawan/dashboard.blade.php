@@ -2,751 +2,834 @@
 <html lang="id">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Dashboard Karyawan - Sistem Penilaian Jabatan</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            min-height: 100vh;
-            background: #f4f6f4;
-            color: #1f2937;
-            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-
-        #dkEmployeePage.dk-shell {
-            width: 100%;
-            min-height: 100vh;
-            background: #f4f6f4;
-        }
-
-        /* Navbar */
-        #dkEmployeePage .dk-topbar {
-            width: 100%;
-            background: #ffffff;
-            border-bottom: 2px solid #2c4a3e;
-            padding: 15px 32px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        #dkEmployeePage .dk-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        #dkEmployeePage .dk-brand-bar {
-            width: 6px;
-            height: 36px;
-            background: #e3b535;
-            border-radius: 3px;
-            flex-shrink: 0;
-        }
-
-        #dkEmployeePage .dk-brand-title {
-            margin: 0;
-            font-size: 18.5px;
-            font-weight: 700;
-            color: #2c4a3e;
-            line-height: 1.2;
-        }
-
-        #dkEmployeePage .dk-brand-sub {
-            margin: 3px 0 0;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #4a7c59;
-        }
-
-        /* Account Dropdown (Dropdown Mengikuti Panjang Kotak Nama di Atas) */
-        #dkEmployeePage .dk-account-wrap {
-            position: relative;
-            display: inline-block;
-        }
-
-        #dkEmployeePage .dk-account-trigger {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 14px;
-            border-radius: 8px;
-            border: 1px solid #c6d2c9;
-            background: #fdfdfc;
-            color: #111827;
-            cursor: pointer;
-            text-align: right;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        #dkEmployeePage .dk-account-trigger:hover,
-        #dkEmployeePage .dk-account-trigger[aria-expanded="true"] {
-            background: #f4f6f4;
-            border-color: #2c4a3e;
-        }
-
-        #dkEmployeePage .dk-account-info {
-            text-align: right;
-        }
-
-        #dkEmployeePage .dk-account-name {
-            margin: 0;
-            font-size: 13.5px;
-            font-weight: 700;
-            color: #111827;
-            line-height: 1.2;
-            white-space: nowrap;
-        }
-
-        #dkEmployeePage .dk-account-jabatan {
-            margin: 2px 0 0;
-            font-size: 12px;
-            color: #4b5563;
-            line-height: 1.2;
-            white-space: nowrap;
-        }
-
-        #dkEmployeePage .dk-caret {
-            font-size: 11px;
-            color: #2c4a3e;
-            font-weight: 700;
-            margin-left: 2px;
-            flex-shrink: 0;
-        }
-
-        #dkEmployeePage .dk-dropdown-menu {
-            display: none;
-            position: absolute;
-            top: calc(100% + 6px);
-            right: 0;
-            left: 0;
-            width: 100%;
-            background: #ffffff;
-            border: 1px solid #c6d2c9;
-            border-radius: 8px;
-            padding: 6px;
-            z-index: 50;
-            box-shadow: 0 6px 16px rgba(44, 74, 62, 0.08);
-        }
-
-        #dkEmployeePage .dk-dropdown-menu.is-open {
-            display: block;
-        }
-
-        #dkEmployeePage .dk-btn-logout {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            padding: 8px 12px;
-            border-radius: 6px;
-            border: 1.5px solid #991b1b;
-            background: #ffffff;
-            color: #991b1b;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            line-height: 1.2;
-            white-space: nowrap;
-            transition: background-color 0.15s ease, color 0.15s ease;
-        }
-
-        #dkEmployeePage .dk-btn-logout:hover,
-        #dkEmployeePage .dk-btn-logout:active {
-            background: #991b1b;
-            color: #ffffff;
-            border-color: #991b1b;
-        }
-
-        /* Content */
-        #dkEmployeePage .dk-content {
-            width: 100%;
-            padding: 22px 32px 34px;
-        }
-
-        /* Welcome Banner */
-        #dkEmployeePage .dk-welcome {
-            background: #2c4a3e;
-            color: #fdfdfc;
-            border: 1px solid #2c4a3e;
-            border-bottom: 3px solid #e3b535;
-            border-radius: 10px;
-            padding: 18px 24px;
-            margin-bottom: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        #dkEmployeePage .dk-welcome h2 {
-            margin: 0 0 4px;
-            font-size: 21px;
-            font-weight: 700;
-            color: #fdfdfc;
-            line-height: 1.25;
-        }
-
-        #dkEmployeePage .dk-welcome p {
-            margin: 0;
-            font-size: 13.5px;
-            color: #dce5df;
-        }
-
-        #dkEmployeePage .dk-welcome-tags {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        #dkEmployeePage .dk-tag {
-            background: #4a7c59;
-            color: #fdfdfc;
-            border-radius: 6px;
-            padding: 6px 12px;
-            font-size: 12.5px;
-            font-weight: 600;
-        }
-
-        #dkEmployeePage .dk-tag.mustard {
-            background: #e3b535;
-            color: #111827;
-            font-weight: 700;
-        }
-
-        /* Metrics */
-        #dkEmployeePage .dk-metrics {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-            margin-bottom: 18px;
-        }
-
-        #dkEmployeePage .dk-metric-card {
-            background: #ffffff;
-            border: 1px solid #d8e0da;
-            border-left: 4px solid #2c4a3e;
-            border-radius: 9px;
-            padding: 16px 20px;
-            box-shadow: 0 2px 6px rgba(44, 74, 62, 0.04);
-        }
-
-        #dkEmployeePage .dk-metric-card.is-mustard {
-            border-left-color: #e3b535;
-        }
-
-        #dkEmployeePage .dk-metric-card.is-sage {
-            border-left-color: #4a7c59;
-        }
-
-        #dkEmployeePage .dk-metric-label {
-            margin: 0;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: #4b5563;
-        }
-
-        #dkEmployeePage .dk-metric-role {
-            margin: 8px 0 3px;
-            font-size: 18px;
-            font-weight: 700;
-            color: #2c4a3e;
-            line-height: 1.25;
-        }
-
-        #dkEmployeePage .dk-metric-sub {
-            margin: 2px 0 0;
-            font-size: 13px;
-            color: #4b5563;
-        }
-
-        #dkEmployeePage .dk-metric-num {
-            margin: 8px 0 0;
-            font-size: 28px;
-            font-weight: 700;
-            color: #2c4a3e;
-            line-height: 1.15;
-        }
-
-        #dkEmployeePage .dk-metric-num.sage {
-            color: #4a7c59;
-        }
-
-        /* Section Cards */
-        #dkEmployeePage .dk-card {
-            background: #ffffff;
-            border: 1px solid #d8e0da;
-            border-radius: 9px;
-            margin-bottom: 18px;
-            overflow: hidden;
-            box-shadow: 0 2px 6px rgba(44, 74, 62, 0.04);
-        }
-
-        #dkEmployeePage .dk-card:last-child {
-            margin-bottom: 0;
-        }
-
-        #dkEmployeePage .dk-card-head {
-            padding: 14px 20px;
-            border-bottom: 1px solid #e2e8e4;
-            border-left: 4px solid #4a7c59;
-            background: #fdfdfc;
-        }
-
-        #dkEmployeePage .dk-card-head.is-mustard {
-            border-left-color: #e3b535;
-        }
-
-        #dkEmployeePage .dk-card-head.is-green {
-            border-left-color: #2c4a3e;
-        }
-
-        #dkEmployeePage .dk-card-head h3 {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 700;
-            color: #2c4a3e;
-        }
-
-        #dkEmployeePage .dk-card-head p {
-            margin: 3px 0 0;
-            font-size: 13px;
-            color: #6b7280;
-        }
-
-        #dkEmployeePage .dk-card-body {
-            padding: 16px 20px;
-        }
-
-        /* Last Result */
-        #dkEmployeePage .dk-last-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr;
-            gap: 14px;
-            align-items: center;
-        }
-
-        #dkEmployeePage .dk-last-box {
-            background: #f4f6f4;
-            border: 1px solid #dfe6e1;
-            border-radius: 7px;
-            padding: 12px 16px;
-        }
-
-        #dkEmployeePage .dk-last-label {
-            margin: 0 0 4px;
-            font-size: 11.5px;
-            font-weight: 600;
-            color: #6b7280;
-        }
-
-        #dkEmployeePage .dk-last-title {
-            margin: 0;
-            font-size: 14px;
-            font-weight: 700;
-            color: #2c4a3e;
-        }
-
-        #dkEmployeePage .dk-last-score {
-            margin: 0;
-            font-size: 21px;
-            font-weight: 700;
-            color: #2c4a3e;
-        }
-
-        /* Tables */
-        #dkEmployeePage .dk-table-wrap {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        #dkEmployeePage .dk-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 600px;
-        }
-
-        #dkEmployeePage .dk-table th {
-            background: #f4f6f4;
-            color: #2c4a3e;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            padding: 11px 16px;
-            border-bottom: 1px solid #d8e0da;
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        #dkEmployeePage .dk-table th.dk-center,
-        #dkEmployeePage .dk-table td.dk-center {
-            text-align: center;
-        }
-
-        #dkEmployeePage .dk-table td {
-            padding: 12px 16px;
-            font-size: 13.5px;
-            color: #1f2937;
-            border-bottom: 1px solid #e5e7eb;
-            vertical-align: middle;
-        }
-
-        #dkEmployeePage .dk-table tbody tr {
-            transition: background-color 0.15s ease;
-        }
-
-        #dkEmployeePage .dk-table tbody tr:hover {
-            background: #f4f6f4;
-        }
-
-        #dkEmployeePage .dk-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        /* Badges */
-        #dkEmployeePage .dk-badge {
-            display: inline-block;
-            padding: 4px 11px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 700;
-            line-height: 1.2;
-            white-space: nowrap;
-        }
-
-        #dkEmployeePage .dk-badge.ditugaskan,
-        #dkEmployeePage .dk-badge.diajukan {
-            background: #fdf6df;
-            color: #2c4a3e;
-            border: 1px solid #e3b535;
-        }
-
-        #dkEmployeePage .dk-badge.sedang_mengerjakan,
-        #dkEmployeePage .dk-badge.diproses {
-            background: #f4f6f4;
-            color: #2c4a3e;
-            border: 1px solid #4a7c59;
-        }
-
-        #dkEmployeePage .dk-badge.lulus,
-        #dkEmployeePage .dk-badge.disetujui {
-            background: #2c4a3e;
-            color: #fdfdfc;
-            border: 1px solid #2c4a3e;
-        }
-
-        #dkEmployeePage .dk-badge.tidak_lulus,
-        #dkEmployeePage .dk-badge.ditolak {
-            background: #991b1b;
-            color: #ffffff;
-            border: 1px solid #991b1b;
-        }
-
-        #dkEmployeePage .dk-empty-note {
-            background: #fdfdfc;
-            border: 1px dashed #c6d2c9;
-            border-radius: 7px;
-            padding: 12px 16px;
-            text-align: center;
-            font-size: 13px;
-            color: #4b5563;
-        }
-
-        @media (max-width: 900px) {
-            #dkEmployeePage .dk-metrics,
-            #dkEmployeePage .dk-last-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 768px) {
-            #dkEmployeePage .dk-topbar,
-            #dkEmployeePage .dk-content {
-                padding-left: 16px;
-                padding-right: 16px;
-            }
-        }
-    </style>
 </head>
 
-<body id="dkEmployeePage" class="dk-shell">
+<body class="min-h-screen w-full bg-[#f4f6f4] font-sans text-[#1f2937] antialiased">
 
-    <!-- Navbar -->
-    <header class="dk-topbar">
-        <div class="dk-brand">
-            <span class="dk-brand-bar" aria-hidden="true"></span>
+    @php
+
+        $card = 'overflow-hidden rounded-[9px] border border-[#d8e0da] bg-white shadow-[0_2px_6px_rgba(44,74,62,0.04)]';
+
+        $cardHead = 'border-b border-[#e2e8e4] bg-[#fdfdfc] px-5 py-3.5 border-l-4';
+
+        $metricCard = 'rounded-[9px] border border-[#d8e0da] border-l-4 bg-white px-5 py-4 shadow-[0_2px_6px_rgba(44,74,62,0.04)]';
+
+        $metricLabel = 'text-xs font-bold uppercase tracking-wide text-[#4b5563]';
+
+        $th = 'whitespace-nowrap bg-[#f4f6f4] px-4 py-[11px] text-xs font-bold uppercase tracking-wide text-[#2c4a3e]';
+
+        $td = 'px-4 py-3 text-[13.5px] text-[#1f2937] align-middle';
+
+        $empty = 'rounded-[7px] border border-dashed border-[#c6d2c9] bg-[#fdfdfc] px-4 py-3 text-center text-[13px] text-[#4b5563]';
+
+        $badge = 'inline-block whitespace-nowrap rounded-md border px-[11px] py-1 text-xs font-bold leading-tight';
+
+        $badgeMenunggu = $badge . ' border-[#e3b535] bg-[#fdf6df] text-[#2c4a3e]';
+
+        $badgeProses = $badge . ' border-[#4a7c59] bg-[#f4f6f4] text-[#2c4a3e]';
+
+        $badgeLulus = $badge . ' border-[#2c4a3e] bg-[#2c4a3e] text-[#fdfdfc]';
+
+        $badgeGagal = $badge . ' border-[#991b1b] bg-[#991b1b] text-white';
+
+        $lastBox = 'rounded-[7px] border border-[#dfe6e1] bg-[#f4f6f4] px-4 py-3';
+
+        $lastLabel = 'mb-1 text-[11.5px] font-semibold text-[#6b7280]';
+
+    @endphp
+
+    {{-- ========================================
+         NAVBAR
+    ======================================== --}}
+
+    <header class="flex w-full flex-wrap items-center justify-between gap-4 border-b-2 border-[#2c4a3e] bg-white px-4 py-[15px] md:px-8">
+
+        <div class="flex items-center gap-3">
+
+            <span
+                class="h-9 w-1.5 shrink-0 rounded-[3px] bg-[#e3b535]"
+                aria-hidden="true"
+            ></span>
+
             <div>
-                <h1 class="dk-brand-title">Sistem Penilaian Jabatan</h1>
-                <p class="dk-brand-sub">Dashboard Karyawan</p>
+
+                <h1 class="text-[18.5px] font-bold leading-tight text-[#2c4a3e]">
+
+                    Sistem Penilaian Jabatan
+
+                </h1>
+
+                <p class="mt-[3px] text-[12.5px] font-semibold text-[#4a7c59]">
+
+                    Dashboard Karyawan
+
+                </p>
+
             </div>
+
         </div>
 
-        <div class="dk-account-wrap" id="dkAccountDropdown">
+        {{-- ACCOUNT DROPDOWN --}}
+
+        <div class="relative inline-block" id="dkAccountDropdown">
+
             <button
                 type="button"
-                class="dk-account-trigger"
                 id="dkAccountTrigger"
                 aria-expanded="false"
                 aria-controls="dkAccountMenu"
+                class="inline-flex cursor-pointer items-center gap-2.5
+                       rounded-lg border border-[#c6d2c9]
+                       bg-[#fdfdfc] px-3.5 py-2 text-right
+                       transition-colors
+                       hover:border-[#2c4a3e]
+                       hover:bg-[#f4f6f4]
+                       aria-expanded:border-[#2c4a3e]
+                       aria-expanded:bg-[#f4f6f4]"
             >
-                <span class="dk-account-info">
-                    <span class="dk-account-name" style="display:block;">{{ $karyawan->nama }}</span>
-                    <span class="dk-account-jabatan" style="display:block;">{{ $karyawan->jabatan->nama_jabatan }}</span>
+
+                <span class="text-right">
+
+                    <span class="block whitespace-nowrap text-[13.5px] font-bold leading-tight text-[#111827]">
+
+                        {{ $karyawan->nama }}
+
+                    </span>
+
+                    <span class="mt-0.5 block whitespace-nowrap text-xs leading-tight text-[#4b5563]">
+
+                        {{ $karyawan->jabatan->nama_jabatan }}
+
+                    </span>
+
                 </span>
-                <span class="dk-caret" aria-hidden="true">&#9662;</span>
+
+                <span
+                    class="ml-0.5 shrink-0 text-[11px] font-bold text-[#2c4a3e]"
+                    aria-hidden="true"
+                >
+
+                    &#9662;
+
+                </span>
+
             </button>
 
-            <div class="dk-dropdown-menu" id="dkAccountMenu" role="menu">
+            {{-- MENU LOGOUT --}}
+
+            <div
+                id="dkAccountMenu"
+                class="absolute inset-x-0 top-[calc(100%+6px)] z-50
+                       hidden w-full rounded-lg border border-[#c6d2c9]
+                       bg-white p-1.5
+                       shadow-[0_6px_16px_rgba(44,74,62,0.08)]"
+            >
+
                 <form method="POST" action="{{ route('logout') }}">
+
                     @csrf
-                    <button type="submit" class="dk-btn-logout">
+
+                    <button
+                        type="submit"
+                        class="flex w-full cursor-pointer items-center
+                               justify-center whitespace-nowrap
+                               rounded-md border border-[#991b1b]
+                               bg-white px-3 py-2
+                               text-[13px] font-bold leading-tight
+                               text-[#991b1b] transition-colors
+                               hover:bg-[#991b1b] hover:text-white"
+                    >
+
                         Logout
+
                     </button>
+
                 </form>
+
             </div>
+
         </div>
+
     </header>
 
-    <!-- Main Content -->
-    <main class="dk-content">
+    {{-- ========================================
+         MAIN CONTENT
+    ======================================== --}}
 
-        <!-- Welcome -->
-        <section class="dk-welcome">
+    <main class="w-full space-y-[18px] px-4 pb-[34px] pt-[22px] md:px-8">
+
+        {{-- ========================================
+             WELCOME BANNER
+        ======================================== --}}
+
+        <section class="flex flex-wrap items-center justify-between
+                        gap-4 rounded-[10px] border border-[#2c4a3e]
+                        border-b-[3px] border-b-[#e3b535]
+                        bg-[#2c4a3e] px-6 py-[18px] text-[#fdfdfc]">
+
             <div>
-                <h2>Selamat Datang, {{ $karyawan->nama }}</h2>
-                <p>Berikut informasi penilaian dan pengembangan jabatan Anda.</p>
+
+                <h2 class="mb-1 text-[21px] font-bold leading-tight">
+
+                    Selamat Datang, {{ $karyawan->nama }}
+
+                </h2>
+
+                <p class="text-[13.5px] text-[#dce5df]">
+
+                    Berikut informasi penilaian dan pengembangan jabatan Anda.
+
+                </p>
+
             </div>
 
-            <div class="dk-welcome-tags">
-                <span class="dk-tag">{{ $karyawan->departemen->nama_departemen }}</span>
-                <span class="dk-tag mustard">PT: {{ $karyawan->pt ?: '-' }}</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+
+                {{-- DEPARTEMEN --}}
+
+                <span class="rounded-md bg-[#4a7c59]
+                             px-3 py-1.5 text-[12.5px]
+                             font-semibold text-[#fdfdfc]">
+
+                    {{ $karyawan->departemen->nama_departemen }}
+
+                </span>
+
+                {{-- PT --}}
+
+                <span class="rounded-md bg-[#e3b535]
+                             px-3 py-1.5 text-[12.5px]
+                             font-bold text-[#111827]">
+
+                    PT: {{ $karyawan->pt ?: '-' }}
+
+                </span>
+
+                {{-- TOMBOL ASSESSMENT --}}
+
+                <a
+                    href="{{ route('karyawan.assessment.index') }}"
+                    class="inline-flex items-center justify-center gap-2
+                           whitespace-nowrap rounded-md
+                           bg-[#fdfdfc] px-[18px] py-2
+                           text-[13.5px] font-bold text-[#2c4a3e]
+                           no-underline transition-colors duration-200
+                           hover:bg-[#4a7c59] hover:text-white
+                           focus-visible:bg-[#4a7c59]
+                           focus-visible:text-white
+                           focus-visible:outline-2
+                           focus-visible:outline-offset-2
+                           focus-visible:outline-[#e3b535]"
+                >
+
+                    Assessment
+
+                    <span aria-hidden="true">
+
+                        &rarr;
+
+                    </span>
+
+                </a>
+
             </div>
+
         </section>
 
-        <!-- Summary Metrics -->
-        <section class="dk-metrics">
-            <div class="dk-metric-card">
-                <p class="dk-metric-label">Jabatan Saat Ini</p>
-                <p class="dk-metric-role">{{ $karyawan->jabatan->nama_jabatan }}</p>
-                <p class="dk-metric-sub">{{ $karyawan->departemen->nama_departemen }}</p>
-                <p class="dk-metric-sub">PT: {{ $karyawan->pt ?: '-' }}</p>
+        {{-- ========================================
+             RINGKASAN DATA KARYAWAN
+        ======================================== --}}
+
+        <section class="grid grid-cols-1 gap-[18px] min-[901px]:grid-cols-3">
+
+            {{-- JABATAN SAAT INI --}}
+
+            <div class="{{ $metricCard }} border-l-[#2c4a3e]">
+
+                <p class="{{ $metricLabel }}">
+
+                    Jabatan Saat Ini
+
+                </p>
+
+                <p class="mb-[3px] mt-2 text-lg font-bold leading-tight text-[#2c4a3e]">
+
+                    {{ $karyawan->jabatan->nama_jabatan }}
+
+                </p>
+
+                <p class="mt-0.5 text-[13px] text-[#4b5563]">
+
+                    {{ $karyawan->departemen->nama_departemen }}
+
+                </p>
+
+                <p class="mt-0.5 text-[13px] text-[#4b5563]">
+
+                    PT: {{ $karyawan->pt ?: '-' }}
+
+                </p>
+
             </div>
 
-            <div class="dk-metric-card is-mustard">
-                <p class="dk-metric-label">Total Assessment</p>
-                <p class="dk-metric-num">{{ $totalAssessment }}</p>
+            {{-- TOTAL ASSESSMENT --}}
+
+            <div class="{{ $metricCard }} border-l-[#e3b535]">
+
+                <p class="{{ $metricLabel }}">
+
+                    Total Assessment
+
+                </p>
+
+                <p class="mt-2 text-[28px] font-bold leading-[1.15] text-[#2c4a3e]">
+
+                    {{ $totalAssessment }}
+
+                </p>
+
             </div>
 
-            <div class="dk-metric-card is-sage">
-                <p class="dk-metric-label">Assessment Lulus</p>
-                <p class="dk-metric-num sage">{{ $totalLulus }}</p>
+            {{-- ASSESSMENT LULUS --}}
+
+            <div class="{{ $metricCard }} border-l-[#4a7c59]">
+
+                <p class="{{ $metricLabel }}">
+
+                    Assessment Lulus
+
+                </p>
+
+                <p class="mt-2 text-[28px] font-bold leading-[1.15] text-[#4a7c59]">
+
+                    {{ $totalLulus }}
+
+                </p>
+
             </div>
+
         </section>
 
-        <!-- Assessment Aktif -->
-        <section class="dk-card">
-            <div class="dk-card-head is-green">
-                <h3>Assessment yang Harus Dikerjakan</h3>
-                <p>Selesaikan assessment yang telah diberikan oleh HRD.</p>
+        {{-- ========================================
+             ASSESSMENT YANG HARUS DIKERJAKAN
+        ======================================== --}}
+
+        <section class="{{ $card }}">
+
+            <div class="{{ $cardHead }} border-l-[#2c4a3e]">
+
+                <h3 class="text-base font-bold text-[#2c4a3e]">
+
+                    Assessment yang Harus Dikerjakan
+
+                </h3>
+
+                <p class="mt-[3px] text-[13px] text-[#6b7280]">
+
+                    Selesaikan assessment yang telah diberikan oleh HRD.
+
+                </p>
+
             </div>
 
-            <div class="dk-table-wrap">
-                <table class="dk-table">
-                    <thead>
+            <div class="w-full overflow-x-auto">
+
+                <table class="w-full min-w-[600px] border-collapse text-left">
+
+                    <thead class="border-b border-[#d8e0da]">
+
                         <tr>
-                            <th>Assessment</th>
-                            <th>Jabatan</th>
-                            <th>Skill</th>
-                            <th class="dk-center" style="width: 115px;">Standar</th>
-                            <th class="dk-center" style="width: 175px;">Status</th>
+
+                            <th class="{{ $th }}">
+
+                                Assessment
+
+                            </th>
+
+                            <th class="{{ $th }}">
+
+                                Jabatan
+
+                            </th>
+
+                            <th class="{{ $th }}">
+
+                                Skill
+
+                            </th>
+
+                            <th class="{{ $th }} w-[115px] text-center">
+
+                                Standar
+
+                            </th>
+
+                            <th class="{{ $th }} w-[175px] text-center">
+
+                                Status
+
+                            </th>
+
                         </tr>
+
                     </thead>
-                    <tbody>
+
+                    <tbody class="divide-y divide-[#e5e7eb]">
+
                         @forelse ($assessmentAktif as $peserta)
-                            <tr>
-                                <td><strong>{{ $peserta->assessment->nama_assessment }}</strong></td>
-                                <td>{{ $peserta->assessment->jabatan?->nama_jabatan ?? '-' }}</td>
-                                <td>{{ $peserta->assessment->soalUpload?->nama_file_tampilan ?? '-' }}</td>
-                                <td class="dk-center">
-                                    <strong>{{ number_format($peserta->assessment->standar_nilai, 0) }}</strong>
+
+                            <tr class="transition-colors hover:bg-[#f4f6f4]">
+
+                                {{-- NAMA ASSESSMENT --}}
+
+                                <td class="{{ $td }} font-bold">
+
+                                    {{ $peserta->assessment->nama_assessment }}
+
                                 </td>
-                                <td class="dk-center">
+
+                                {{-- JABATAN --}}
+
+                                <td class="{{ $td }}">
+
+                                    {{ $peserta->assessment->jabatan?->nama_jabatan ?? '-' }}
+
+                                </td>
+
+                                {{-- SKILL --}}
+
+                                <td class="{{ $td }}">
+
+                                    {{ $peserta->assessment->soalUpload?->nama_file_tampilan ?? '-' }}
+
+                                </td>
+
+                                {{-- STANDAR NILAI --}}
+
+                                <td class="{{ $td }} text-center font-bold">
+
+                                    {{ number_format($peserta->assessment->standar_nilai, 0) }}
+
+                                </td>
+
+                                {{-- STATUS --}}
+
+                                <td class="{{ $td }} text-center">
+
                                     @if ($peserta->status === 'ditugaskan')
-                                        <span class="dk-badge ditugaskan">Ditugaskan</span>
+
+                                        <span class="{{ $badgeMenunggu }}">
+
+                                            Ditugaskan
+
+                                        </span>
+
                                     @elseif ($peserta->status === 'sedang_mengerjakan')
-                                        <span class="dk-badge sedang_mengerjakan">Sedang Mengerjakan</span>
+
+                                        <span class="{{ $badgeProses }}">
+
+                                            Sedang Mengerjakan
+
+                                        </span>
+
                                     @endif
+
                                 </td>
+
                             </tr>
+
                         @empty
+
                             <tr>
-                                <td colspan="5" style="padding: 14px 16px;">
-                                    <div class="dk-empty-note">Tidak ada assessment yang harus dikerjakan.</div>
+
+                                <td colspan="5" class="px-4 py-3.5">
+
+                                    <div class="{{ $empty }}">
+
+                                        Tidak ada assessment yang harus dikerjakan.
+
+                                    </div>
+
                                 </td>
+
                             </tr>
+
                         @endforelse
+
                     </tbody>
+
                 </table>
+
             </div>
+
         </section>
 
-        <!-- Hasil Assessment Terakhir -->
-        <section class="dk-card">
-            <div class="dk-card-head is-mustard">
-                <h3>Hasil Assessment Terakhir</h3>
+        {{-- ========================================
+             HASIL ASSESSMENT TERAKHIR
+        ======================================== --}}
+
+        <section class="{{ $card }}">
+
+            <div class="{{ $cardHead }} border-l-[#e3b535]">
+
+                <h3 class="text-base font-bold text-[#2c4a3e]">
+
+                    Hasil Assessment Terakhir
+
+                </h3>
+
             </div>
 
-            <div class="dk-card-body">
+            <div class="px-5 py-4">
+
                 @if ($hasilAssessmentTerakhir)
-                    <div class="dk-last-grid">
-                        <div class="dk-last-box">
-                            <p class="dk-last-label">Assessment</p>
-                            <p class="dk-last-title">
+
+                    <div class="grid grid-cols-1 items-center gap-3.5 min-[901px]:grid-cols-[2fr_1fr_1fr_1fr]">
+
+                        {{-- NAMA ASSESSMENT --}}
+
+                        <div class="{{ $lastBox }}">
+
+                            <p class="{{ $lastLabel }}">
+
+                                Assessment
+
+                            </p>
+
+                            <p class="text-sm font-bold text-[#2c4a3e]">
+
                                 {{ $hasilAssessmentTerakhir->assessmentPeserta->assessment->nama_assessment }}
+
                             </p>
+
                         </div>
 
-                        <div class="dk-last-box" style="text-align: center;">
-                            <p class="dk-last-label">Nilai</p>
-                            <p class="dk-last-score">
+                        {{-- NILAI ASSESSMENT --}}
+
+                        <div class="{{ $lastBox }} text-center">
+
+                            <p class="{{ $lastLabel }}">
+
+                                Nilai
+
+                            </p>
+
+                            <p class="text-[21px] font-bold text-[#2c4a3e]">
+
                                 {{ number_format($hasilAssessmentTerakhir->nilai_akhir, 2) }}
+
                             </p>
+
                         </div>
 
-                        <div class="dk-last-box" style="text-align: center;">
-                            <p class="dk-last-label">Standar</p>
-                            <p class="dk-last-score">
+                        {{-- STANDAR NILAI --}}
+
+                        <div class="{{ $lastBox }} text-center">
+
+                            <p class="{{ $lastLabel }}">
+
+                                Standar
+
+                            </p>
+
+                            <p class="text-[21px] font-bold text-[#2c4a3e]">
+
                                 {{ number_format($hasilAssessmentTerakhir->standar_nilai, 2) }}
+
                             </p>
+
                         </div>
 
-                        <div class="dk-last-box" style="text-align: center;">
-                            <p class="dk-last-label">Status</p>
-                            <div style="margin-top: 4px;">
+                        {{-- STATUS KELULUSAN --}}
+
+                        <div class="{{ $lastBox }} text-center">
+
+                            <p class="{{ $lastLabel }}">
+
+                                Status
+
+                            </p>
+
+                            <div class="mt-1">
+
                                 @if ($hasilAssessmentTerakhir->status === 'lulus')
-                                    <span class="dk-badge lulus">Lulus</span>
+
+                                    <span class="{{ $badgeLulus }}">
+
+                                        Lulus
+
+                                    </span>
+
                                 @else
-                                    <span class="dk-badge tidak_lulus">Tidak Lulus</span>
+
+                                    <span class="{{ $badgeGagal }}">
+
+                                        Tidak Lulus
+
+                                    </span>
+
                                 @endif
+
                             </div>
+
                         </div>
+
                     </div>
+
                 @else
-                    <div class="dk-empty-note">Belum ada hasil assessment.</div>
+
+                    <div class="{{ $empty }}">
+
+                        Belum ada hasil assessment.
+
+                    </div>
+
                 @endif
+
             </div>
+
         </section>
 
-        <!-- Status Pengembangan -->
-        <section class="dk-card">
-            <div class="dk-card-head">
-                <h3>Status Pengembangan</h3>
+        {{-- ========================================
+             STATUS PENGEMBANGAN
+        ======================================== --}}
+
+        <section class="{{ $card }}">
+
+            <div class="{{ $cardHead }} border-l-[#4a7c59]">
+
+                <h3 class="text-base font-bold text-[#2c4a3e]">
+
+                    Status Pengembangan
+
+                </h3>
+
             </div>
 
-            <div class="dk-table-wrap">
-                <table class="dk-table">
-                    <thead>
+            <div class="w-full overflow-x-auto">
+
+                <table class="w-full min-w-[600px] border-collapse text-left">
+
+                    <thead class="border-b border-[#d8e0da]">
+
                         <tr>
-                            <th>Jenis</th>
-                            <th>Tujuan</th>
-                            <th class="dk-center" style="width: 125px;">Nilai</th>
-                            <th class="dk-center" style="width: 155px;">Status</th>
+
+                            <th class="{{ $th }}">
+
+                                Jenis
+
+                            </th>
+
+                            <th class="{{ $th }}">
+
+                                Tujuan
+
+                            </th>
+
+                            <th class="{{ $th }} w-[125px] text-center">
+
+                                Nilai
+
+                            </th>
+
+                            <th class="{{ $th }} w-[155px] text-center">
+
+                                Status
+
+                            </th>
+
                         </tr>
+
                     </thead>
-                    <tbody>
+
+                    <tbody class="divide-y divide-[#e5e7eb]">
+
                         @forelse ($pengajuanTerbaru as $pengajuan)
-                            <tr>
-                                <td><strong>{{ ucwords(str_replace('_', ' ', $pengajuan->jenis_pengajuan)) }}</strong></td>
-                                <td>
+
+                            <tr class="transition-colors hover:bg-[#f4f6f4]">
+
+                                {{-- JENIS PENGEMBANGAN --}}
+
+                                <td class="{{ $td }} font-bold">
+
+                                    {{ ucwords(str_replace('_', ' ', $pengajuan->jenis_pengajuan)) }}
+
+                                </td>
+
+                                {{-- TUJUAN PENGEMBANGAN --}}
+
+                                <td class="{{ $td }}">
+
                                     @if ($pengajuan->jenis_pengajuan === 'peningkatan_skill')
+
                                         {{ $pengajuan->skill?->nama_skill ?? '-' }}
+
                                     @else
+
                                         {{ $pengajuan->jabatanTujuan?->nama_jabatan ?? '-' }}
+
                                     @endif
+
                                 </td>
-                                <td class="dk-center">
-                                    <strong>{{ number_format($pengajuan->hasilAssessment?->nilai_akhir ?? 0, 2) }}</strong>
+
+                                {{-- NILAI ASSESSMENT --}}
+
+                                <td class="{{ $td }} text-center font-bold">
+
+                                    {{ number_format($pengajuan->hasilAssessment?->nilai_akhir ?? 0, 2) }}
+
                                 </td>
-                                <td class="dk-center">
+
+                                {{-- STATUS PENGAJUAN --}}
+
+                                <td class="{{ $td }} text-center">
+
                                     @if ($pengajuan->status === 'disetujui')
-                                        <span class="dk-badge disetujui">Disetujui</span>
+
+                                        <span class="{{ $badgeLulus }}">
+
+                                            Disetujui
+
+                                        </span>
+
                                     @elseif ($pengajuan->status === 'ditolak')
-                                        <span class="dk-badge ditolak">Ditolak</span>
+
+                                        <span class="{{ $badgeGagal }}">
+
+                                            Ditolak
+
+                                        </span>
+
                                     @elseif ($pengajuan->status === 'diproses')
-                                        <span class="dk-badge diproses">Diproses</span>
+
+                                        <span class="{{ $badgeProses }}">
+
+                                            Diproses
+
+                                        </span>
+
                                     @else
-                                        <span class="dk-badge diajukan">Diajukan</span>
+
+                                        <span class="{{ $badgeMenunggu }}">
+
+                                            Diajukan
+
+                                        </span>
+
                                     @endif
+
                                 </td>
+
                             </tr>
+
                         @empty
+
                             <tr>
-                                <td colspan="4" style="padding: 14px 16px;">
-                                    <div class="dk-empty-note">Belum ada pengajuan pengembangan.</div>
+
+                                <td colspan="4" class="px-4 py-3.5">
+
+                                    <div class="{{ $empty }}">
+
+                                        Belum ada pengajuan pengembangan.
+
+                                    </div>
+
                                 </td>
+
                             </tr>
+
                         @endforelse
+
                     </tbody>
+
                 </table>
+
             </div>
+
         </section>
 
     </main>
 
+    {{-- ========================================
+         SCRIPT ACCOUNT DROPDOWN
+    ======================================== --}}
+
     <script>
+
         (function () {
+
             const wrap = document.getElementById('dkAccountDropdown');
+
             const trigger = document.getElementById('dkAccountTrigger');
+
             const menu = document.getElementById('dkAccountMenu');
 
             if (!wrap || !trigger || !menu) return;
 
             function closeMenu() {
-                menu.classList.remove('is-open');
+
+                menu.classList.add('hidden');
+
                 trigger.setAttribute('aria-expanded', 'false');
+
             }
 
-            trigger.addEventListener('click', function (e) {
-                e.stopPropagation();
-                const isOpen = menu.classList.contains('is-open');
-                if (isOpen) {
-                    closeMenu();
-                } else {
-                    menu.classList.add('is-open');
+            trigger.addEventListener('click', function (event) {
+
+                event.stopPropagation();
+
+                if (menu.classList.contains('hidden')) {
+
+                    menu.classList.remove('hidden');
+
                     trigger.setAttribute('aria-expanded', 'true');
+
+                } else {
+
+                    closeMenu();
+
                 }
+
             });
 
-            document.addEventListener('click', function (e) {
-                if (!wrap.contains(e.target)) {
+            document.addEventListener('click', function (event) {
+
+                if (!wrap.contains(event.target)) {
+
                     closeMenu();
+
                 }
+
             });
 
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') {
+            document.addEventListener('keydown', function (event) {
+
+                if (event.key === 'Escape') {
+
+                    const wasOpen = !menu.classList.contains('hidden');
+
                     closeMenu();
+
+                    if (wasOpen) {
+
+                        trigger.focus();
+
+                    }
+
                 }
+
             });
+
         })();
+
     </script>
 
 </body>
