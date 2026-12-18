@@ -6,7 +6,9 @@ use App\Models\AssessmentPeserta;
 use App\Models\BlockchainRecord;
 use App\Models\HasilAssessment;
 use App\Models\Jawaban;
+use App\Models\Karyawan;
 use App\Models\Soal;
+use App\Services\AutomaticExamDevelopmentService;
 use App\Services\BlockchainService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +18,11 @@ class AssessmentController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
+<<<<<<< Updated upstream
     | DAFTAR ASSESSMENT KARYAWAN
+=======
+    | DAFTAR ASSESSMENT
+>>>>>>> Stashed changes
     |--------------------------------------------------------------------------
     */
 
@@ -24,7 +30,7 @@ class AssessmentController extends Controller
     {
         $karyawan = Auth::user()->karyawan;
 
-        if (! $karyawan) {
+        if (!$karyawan) {
             abort(404, 'Data karyawan tidak ditemukan.');
         }
 
@@ -52,12 +58,15 @@ class AssessmentController extends Controller
     {
         $karyawan = Auth::user()->karyawan;
 
-        if (! $karyawan) {
+        if (!$karyawan) {
             abort(404, 'Data karyawan tidak ditemukan.');
         }
 
         if ($peserta->karyawan_id !== $karyawan->id) {
-            abort(403, 'Anda tidak memiliki akses ke assessment ini.');
+            abort(
+                403,
+                'Anda tidak memiliki akses ke assessment ini.'
+            );
         }
 
         $peserta->load([
@@ -82,12 +91,15 @@ class AssessmentController extends Controller
     {
         $karyawan = Auth::user()->karyawan;
 
-        if (! $karyawan) {
+        if (!$karyawan) {
             abort(404, 'Data karyawan tidak ditemukan.');
         }
 
         if ($peserta->karyawan_id !== $karyawan->id) {
-            abort(403, 'Anda tidak memiliki akses ke assessment ini.');
+            abort(
+                403,
+                'Anda tidak memiliki akses ke assessment ini.'
+            );
         }
 
         if (
@@ -106,8 +118,15 @@ class AssessmentController extends Controller
 
             return redirect()
                 ->route('karyawan.assessment.hasil', $peserta)
+<<<<<<< Updated upstream
                 ->with('error', 'Assessment ini sudah selesai.');
 
+=======
+                ->with(
+                    'error',
+                    'Assessment ini sudah selesai.'
+                );
+>>>>>>> Stashed changes
         }
 
         if ($peserta->status === 'ditugaskan') {
@@ -148,7 +167,11 @@ class AssessmentController extends Controller
 
     /*
     |--------------------------------------------------------------------------
+<<<<<<< Updated upstream
     | HALAMAN PENGERJAAN ASSESSMENT
+=======
+    | KERJAKAN ASSESSMENT
+>>>>>>> Stashed changes
     |--------------------------------------------------------------------------
     */
 
@@ -156,29 +179,49 @@ class AssessmentController extends Controller
     {
         $karyawan = Auth::user()->karyawan;
 
-        if (! $karyawan) {
+        if (!$karyawan) {
             abort(404, 'Data karyawan tidak ditemukan.');
         }
 
         if ($peserta->karyawan_id !== $karyawan->id) {
-            abort(403, 'Anda tidak memiliki akses ke assessment ini.');
+            abort(
+                403,
+                'Anda tidak memiliki akses ke assessment ini.'
+            );
         }
 
         if ($peserta->status === 'selesai') {
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
             return redirect()->route(
                 'karyawan.assessment.hasil',
                 $peserta
             );
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
         }
 
         if ($peserta->status !== 'sedang_mengerjakan') {
 
             return redirect()
+<<<<<<< Updated upstream
                 ->route('karyawan.assessment.show', $peserta)
                 ->with('error', 'Assessment belum dimulai.');
 
+=======
+                ->route(
+                    'karyawan.assessment.show',
+                    $peserta
+                )
+                ->with(
+                    'error',
+                    'Assessment belum dimulai.'
+                );
+>>>>>>> Stashed changes
         }
 
         $peserta->load([
@@ -198,8 +241,14 @@ class AssessmentController extends Controller
                             ELSE 4
                         END
                     ")
+<<<<<<< Updated upstream
                     ->orderBy('assessment_soal.nomor_soal');
 
+=======
+                    ->orderBy(
+                        'assessment_soal.nomor_soal'
+                    );
+>>>>>>> Stashed changes
             },
 
         ]);
@@ -209,6 +258,7 @@ class AssessmentController extends Controller
 
                 $soal->setAttribute(
                     'nilai_point',
+<<<<<<< Updated upstream
                     $peserta->assessment->nilaiPointUntukSoal($soal)
                 );
 
@@ -216,6 +266,16 @@ class AssessmentController extends Controller
         );
 
         $soalsPerTipe = $peserta->assessment
+=======
+                    $peserta->assessment
+                        ->nilaiPointUntukSoal($soal)
+                );
+            }
+        );
+
+        $soalsPerTipe = $peserta
+            ->assessment
+>>>>>>> Stashed changes
             ->soals
             ->groupBy('tipe_soal');
 
@@ -230,7 +290,11 @@ class AssessmentController extends Controller
 
     /*
     |--------------------------------------------------------------------------
+<<<<<<< Updated upstream
     | SUBMIT DAN PENILAIAN ASSESSMENT
+=======
+    | SUBMIT ASSESSMENT
+>>>>>>> Stashed changes
     |--------------------------------------------------------------------------
     */
 
@@ -238,18 +302,25 @@ class AssessmentController extends Controller
         Request $request,
         AssessmentPeserta $peserta
     ) {
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
         $karyawan = Auth::user()->karyawan;
 
-        if (! $karyawan) {
+        if (!$karyawan) {
             abort(404, 'Data karyawan tidak ditemukan.');
         }
 
         if ($peserta->karyawan_id !== $karyawan->id) {
-            abort(403, 'Anda tidak memiliki akses ke assessment ini.');
+            abort(
+                403,
+                'Anda tidak memiliki akses ke assessment ini.'
+            );
         }
 
         if ($peserta->status !== 'sedang_mengerjakan') {
+<<<<<<< Updated upstream
 
             return redirect()
                 ->route('karyawan.assessment.hasil', $peserta)
@@ -259,22 +330,31 @@ class AssessmentController extends Controller
                 );
 
         }
+=======
+>>>>>>> Stashed changes
 
-        $peserta->load([
-            'assessment.jabatan',
-            'assessment.soals.pilihanJawabans',
-        ]);
+            return redirect()
+                ->route(
+                    'karyawan.assessment.hasil',
+                    $peserta
+                )
+                ->with(
+                    'error',
+                    'Assessment sudah tidak dapat dikerjakan.'
+                );
+        }
 
         $jawabanInput = $request->input('jawaban', []);
 
-        $waktuMulai = $peserta->waktu_mulai;
         $waktuSelesai = now();
 
         $totalBobot = 0;
+
         $totalNilai = 0;
 
         DB::transaction(function () use (
             $peserta,
+            $karyawan,
             $jawabanInput,
             $waktuSelesai,
             &$totalBobot,
@@ -283,7 +363,44 @@ class AssessmentController extends Controller
 
             /*
             |--------------------------------------------------------------------------
+<<<<<<< Updated upstream
             | HAPUS JAWABAN SEBELUMNYA
+=======
+            | KUNCI DATA KARYAWAN DAN PESERTA
+            |--------------------------------------------------------------------------
+            */
+
+            $karyawan = Karyawan::whereKey(
+                $karyawan->id
+            )
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $peserta = AssessmentPeserta::whereKey(
+                $peserta->id
+            )
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless(
+                (int) $peserta->karyawan_id
+                    === (int) $karyawan->id,
+                403
+            );
+
+            if ($peserta->status !== 'sedang_mengerjakan') {
+                return;
+            }
+
+            $peserta->load([
+                'assessment.jabatan',
+                'assessment.soals.pilihanJawabans',
+            ]);
+
+            /*
+            |--------------------------------------------------------------------------
+            | HAPUS JAWABAN LAMA
+>>>>>>> Stashed changes
             |--------------------------------------------------------------------------
             */
 
@@ -292,9 +409,20 @@ class AssessmentController extends Controller
                 $peserta->id
             )->delete();
 
+            /*
+            |--------------------------------------------------------------------------
+            | PROSES JAWABAN KARYAWAN
+            |--------------------------------------------------------------------------
+            */
+
             foreach ($peserta->assessment->soals as $soal) {
 
+<<<<<<< Updated upstream
                 $bobot = $peserta->assessment
+=======
+                $bobot = $peserta
+                    ->assessment
+>>>>>>> Stashed changes
                     ->nilaiPointUntukSoal($soal);
 
                 $totalBobot += $bobot;
@@ -302,12 +430,17 @@ class AssessmentController extends Controller
                 $jawabanKaryawan =
                     $jawabanInput[$soal->id] ?? [];
 
+<<<<<<< Updated upstream
                 if (! is_array($jawabanKaryawan)) {
 
                     $jawabanKaryawan = [
                         $jawabanKaryawan
                     ];
 
+=======
+                if (!is_array($jawabanKaryawan)) {
+                    $jawabanKaryawan = [$jawabanKaryawan];
+>>>>>>> Stashed changes
                 }
 
                 $jawabanKaryawan = array_values(
@@ -331,12 +464,21 @@ class AssessmentController extends Controller
                     )
                 ) {
 
+<<<<<<< Updated upstream
                     $pilihanId =
                         $jawabanKaryawan[0] ?? null;
 
                     if ($pilihanId) {
 
                         $pilihan = $soal->pilihanJawabans
+=======
+                    $pilihanId = $jawabanKaryawan[0] ?? null;
+
+                    if ($pilihanId) {
+
+                        $pilihan = $soal
+                            ->pilihanJawabans
+>>>>>>> Stashed changes
                             ->firstWhere(
                                 'id',
                                 (int) $pilihanId
@@ -345,7 +487,10 @@ class AssessmentController extends Controller
                         if ($pilihan) {
 
                             Jawaban::create([
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
                                 'assessment_peserta_id' =>
                                     $peserta->id,
 
@@ -354,7 +499,10 @@ class AssessmentController extends Controller
 
                                 'pilihan_jawaban_id' =>
                                     $pilihan->id,
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
                             ]);
 
                             if ($pilihan->is_benar) {
@@ -377,7 +525,8 @@ class AssessmentController extends Controller
 
                 if ($soal->tipe_soal === 'multi_jawaban') {
 
-                    $pilihanBenar = $soal->pilihanJawabans
+                    $pilihanBenar = $soal
+                        ->pilihanJawabans
                         ->where('is_benar', true)
                         ->pluck('id')
                         ->map(fn ($id) => (string) $id)
@@ -385,7 +534,9 @@ class AssessmentController extends Controller
                         ->values()
                         ->toArray();
 
-                    $pilihanDipilih = collect($jawabanKaryawan)
+                    $pilihanDipilih = collect(
+                        $jawabanKaryawan
+                    )
                         ->map(fn ($id) => (string) $id)
                         ->sort()
                         ->values()
@@ -393,7 +544,12 @@ class AssessmentController extends Controller
 
                     foreach ($pilihanDipilih as $pilihanId) {
 
+<<<<<<< Updated upstream
                         $pilihan = $soal->pilihanJawabans
+=======
+                        $pilihan = $soal
+                            ->pilihanJawabans
+>>>>>>> Stashed changes
                             ->firstWhere(
                                 'id',
                                 (int) $pilihanId
@@ -402,7 +558,10 @@ class AssessmentController extends Controller
                         if ($pilihan) {
 
                             Jawaban::create([
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
                                 'assessment_peserta_id' =>
                                     $peserta->id,
 
@@ -411,15 +570,21 @@ class AssessmentController extends Controller
 
                                 'pilihan_jawaban_id' =>
                                     $pilihan->id,
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
                             ]);
 
                         }
 
                     }
 
+<<<<<<< Updated upstream
                     // Nilai penuh jika seluruh pilihan tepat.
 
+=======
+>>>>>>> Stashed changes
                     if ($pilihanDipilih === $pilihanBenar) {
 
                         $totalNilai += $bobot;
@@ -437,16 +602,23 @@ class AssessmentController extends Controller
             */
 
             $nilaiAkhir = $totalBobot > 0
-                ? round(($totalNilai / $totalBobot) * 100, 2)
+                ? round(
+                    ($totalNilai / $totalBobot) * 100,
+                    2
+                )
                 : 0;
 
             $standarNilai = (float) $peserta
                 ->assessment
                 ->standar_nilai;
 
-            $status = $nilaiAkhir >= $standarNilai
-                ? 'lulus'
-                : 'tidak_lulus';
+            $status =
+                $totalBobot > 0
+                && $nilaiAkhir >= $standarNilai
+
+                    ? 'lulus'
+
+                    : 'tidak_lulus';
 
             /*
             |--------------------------------------------------------------------------
@@ -491,30 +663,45 @@ class AssessmentController extends Controller
                     'waktu_selesai' => $waktuSelesai,
 
                 ]
-
             );
 
             /*
             |--------------------------------------------------------------------------
+<<<<<<< Updated upstream
             | RECORD BLOCKCHAIN
+=======
+            | CATAT HASIL ASSESSMENT KE BLOCKCHAIN
+>>>>>>> Stashed changes
             |--------------------------------------------------------------------------
             */
 
             $blockchainRecordExists = BlockchainRecord::query()
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
                 ->where(
                     'entity_type',
                     'hasil_assessment'
                 )
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
                 ->where(
                     'entity_id',
                     $hasil->id
                 )
+<<<<<<< Updated upstream
 
                 ->exists();
 
             if (! $blockchainRecordExists) {
+=======
+                ->exists();
+
+            if (!$blockchainRecordExists) {
+>>>>>>> Stashed changes
 
                 $blockchain = app(BlockchainService::class);
 
@@ -529,9 +716,31 @@ class AssessmentController extends Controller
                 $blockchain->recordAssessmentResultEvent(
                     $hasil
                 );
+<<<<<<< Updated upstream
 
             }
 
+=======
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | PERUBAHAN JABATAN OTOMATIS
+            |--------------------------------------------------------------------------
+            |
+            | Pemindahan Jabatan
+            | Peningkatan Skill
+            | Kenaikan Jabatan
+            |
+            */
+
+            app(AutomaticExamDevelopmentService::class)
+                ->apply(
+                    $hasil,
+                    $peserta,
+                    $karyawan
+                );
+>>>>>>> Stashed changes
         });
 
         return redirect()->route(
@@ -546,7 +755,11 @@ class AssessmentController extends Controller
 
     /*
     |--------------------------------------------------------------------------
+<<<<<<< Updated upstream
     | HASIL ASSESSMENT DAN RINGKASAN KESALAHAN
+=======
+    | HASIL ASSESSMENT
+>>>>>>> Stashed changes
     |--------------------------------------------------------------------------
     */
 
@@ -555,21 +768,33 @@ class AssessmentController extends Controller
 
         $karyawan = Auth::user()->karyawan;
 
+<<<<<<< Updated upstream
         if (! $karyawan) {
 
+=======
+        if (!$karyawan) {
+>>>>>>> Stashed changes
             abort(404, 'Data karyawan tidak ditemukan.');
 
         }
 
         if ($peserta->karyawan_id !== $karyawan->id) {
+<<<<<<< Updated upstream
 
             abort(403, 'Anda tidak memiliki akses ke hasil ini.');
 
+=======
+            abort(
+                403,
+                'Anda tidak memiliki akses ke hasil ini.'
+            );
+>>>>>>> Stashed changes
         }
 
         $peserta->load([
 
             'assessment',
+<<<<<<< Updated upstream
 
             'hasilAssessment',
 
@@ -758,4 +983,15 @@ class AssessmentController extends Controller
 
     }
 
+=======
+            'hasilAssessment.pengajuanPengembangans.jabatanAsal',
+            'hasilAssessment.pengajuanPengembangans.jabatanTujuan',
+        ]);
+
+        return view(
+            'karyawan.assessment.hasil',
+            compact('peserta')
+        );
+    }
+>>>>>>> Stashed changes
 }

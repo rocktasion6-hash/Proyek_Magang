@@ -8,6 +8,7 @@
     <title>Laporan Hasil Assessment</title>
 
     <style>
+
         @page {
             size: A4 portrait;
             margin: 15mm;
@@ -27,9 +28,11 @@
             padding: 0;
         }
 
-        /* ========================================
-           HEADER LAPORAN
-        ======================================== */
+        /*
+        |--------------------------------------------------------------------------
+        | HEADER LAPORAN
+        |--------------------------------------------------------------------------
+        */
 
         .header {
             border: 1px solid #dce8df;
@@ -87,14 +90,16 @@
             color: #374151;
         }
 
-        /* ========================================
-           CARD NILAI TES
-        ======================================== */
+        /*
+        |--------------------------------------------------------------------------
+        | NILAI TES
+        |--------------------------------------------------------------------------
+        */
 
         .score-box {
             padding: 12px;
-            border: 1px solid;
-            border-radius: 7px;
+            border: 1px solid #dce8df;
+            border-radius: 8px;
             text-align: center;
         }
 
@@ -110,100 +115,83 @@
 
         .score-label {
             font-size: 9px;
-            color: #6b7280;
             font-weight: bold;
-            letter-spacing: 0.5px;
-            margin-bottom: 5px;
-        }
-
-        .score-value {
-            font-size: 28px;
-            font-weight: bold;
-            line-height: 1.2;
-        }
-
-        .score-pass .score-value {
+            letter-spacing: 0.7px;
             color: #4c7b58;
         }
 
+        .score-value {
+            font-size: 29px;
+            font-weight: bold;
+            line-height: 1.3;
+            color: #2c4a3e;
+            margin-top: 5px;
+        }
+
         .score-fail .score-value {
-            color: #b91c1c;
+            color: #991b1b;
         }
 
         .score-standard {
-            font-size: 10px;
+            font-size: 9px;
             color: #6b7280;
-            margin-top: 7px;
-        }
-
-        .score-standard strong {
-            color: #374151;
+            margin-top: 3px;
         }
 
         .score-status {
-            font-size: 10px;
+            margin-top: 7px;
+            font-size: 9px;
             font-weight: bold;
-            padding: 4px 10px;
-            margin-top: 8px;
-            border-radius: 4px;
-            display: inline-block;
         }
 
         .status-pass {
-            background: #4c7b58;
-            color: #ffffff;
+            color: #166534;
         }
 
         .status-fail {
-            background: #b91c1c;
-            color: #ffffff;
+            color: #b91c1c;
         }
 
-        /* ========================================
-           INFORMASI KARYAWAN DAN JABATAN
-        ======================================== */
+        /*
+        |--------------------------------------------------------------------------
+        | CARD INFORMASI
+        |--------------------------------------------------------------------------
+        */
 
         .cards {
             width: 100%;
             border-collapse: collapse;
-            table-layout: fixed;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
             page-break-inside: avoid;
         }
 
-        .cards > tbody > tr > td {
+        .card-column {
+            width: 48%;
             vertical-align: top;
             padding: 0;
         }
 
-        .card-column {
-            width: 49%;
-        }
-
         .card-gap {
-            width: 2%;
+            width: 4%;
         }
 
         .card {
-            border: 1px solid #e0e5df;
+            border: 1px solid #dce8df;
+            border-radius: 8px;
             background: #ffffff;
-            border-radius: 7px;
             padding: 12px;
+            min-height: 120px;
         }
-
-        /* ========================================
-           JUDUL BAGIAN
-        ======================================== */
 
         .section-heading {
             color: #304c3f;
             background: #f4f6f3;
             border-left: 4px solid #4c7b58;
             border-radius: 4px;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: bold;
-            padding: 8px 10px;
-            margin-bottom: 12px;
+            padding: 7px 9px;
+            margin-bottom: 10px;
         }
 
         .field-label {
@@ -215,65 +203,57 @@
         .field-value {
             font-size: 11px;
             font-weight: bold;
-            color: #1f2937;
-            line-height: 1.5;
+            color: #374151;
             word-wrap: break-word;
         }
 
         .target-position {
-            color: #304c3f;
+            color: #2c4a3e;
         }
 
         .separator {
             border: 0;
-            border-top: 1px solid #e8ece8;
+            border-top: 1px solid #e5e7eb;
             margin: 9px 0;
         }
 
-        /* ========================================
-           SECTION ANALISIS
-        ======================================== */
+        /*
+        |--------------------------------------------------------------------------
+        | ANALISIS
+        |--------------------------------------------------------------------------
+        */
 
         .analysis-section {
-            border: 1px solid #e0e5df;
-            background: #ffffff;
-            border-radius: 7px;
-            padding: 12px;
+            margin-top: 16px;
             margin-bottom: 14px;
-            page-break-inside: avoid;
         }
 
         .section-description {
-            font-size: 9px;
             color: #6b7280;
-            margin: 0 0 10px;
-            line-height: 1.5;
+            font-size: 9px;
+            margin: 0 0 9px;
         }
-
-        /* ========================================
-           TABEL ANALISIS
-        ======================================== */
 
         .analysis-table {
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
-            font-size: 10px;
         }
 
         .analysis-table th {
+            border: 1px solid #dce8df;
             background: #f4f6f3;
             color: #304c3f;
+            padding: 8px 6px;
             font-size: 9px;
             font-weight: bold;
-            border: 1px solid #e0e5df;
-            padding: 9px 6px;
             vertical-align: middle;
         }
 
         .analysis-table td {
-            border: 1px solid #e0e5df;
-            padding: 9px 7px;
+            border: 1px solid #dce8df;
+            padding: 9px 6px;
+            font-size: 10px;
             vertical-align: middle;
             word-wrap: break-word;
         }
@@ -282,14 +262,8 @@
             page-break-inside: avoid;
         }
 
-        .analysis-table tbody tr:nth-child(even) {
-            background: #fafbf9;
-        }
-
-        .analysis-table tfoot td {
-            background: #f4f6f3;
-            color: #304c3f;
-            font-weight: bold;
+        .analysis-table thead {
+            display: table-header-group;
         }
 
         .text-left {
@@ -298,18 +272,6 @@
 
         .text-center {
             text-align: center;
-        }
-
-        .text-bold {
-            font-weight: bold;
-        }
-
-        .text-green {
-            color: #4c7b58;
-        }
-
-        .text-red {
-            color: #b91c1c;
         }
 
         .text-muted {
@@ -336,22 +298,19 @@
             color: #6b7280;
         }
 
-        .point-value {
-            color: #304c3f;
-            font-weight: bold;
-        }
-
+        .point-value,
         .percentage {
             color: #304c3f;
             font-weight: bold;
         }
 
         .footer-note {
-            margin-top: 10px;
+            margin-top: 14px;
             font-size: 8px;
             color: #9ca3af;
             text-align: right;
         }
+
     </style>
 
 </head>
@@ -359,7 +318,6 @@
 <body>
 
 @php
-
     /*
     |--------------------------------------------------------------------------
     | DATA HASIL ASSESSMENT
@@ -378,11 +336,115 @@
 
     $isLulus = $hasilAssessment->status === 'lulus';
 
-    $jabatanAwal =
-        $karyawan->jabatan?->nama_jabatan ?? '-';
+    /*
+    |--------------------------------------------------------------------------
+    | INFORMASI JABATAN AWAL DAN TUJUAN
+    |--------------------------------------------------------------------------
+    */
+
+    $jabatanAwal = '-';
 
     $jabatanTujuan =
         $assessment->jabatan?->nama_jabatan ?? '-';
+
+    $pengajuanJabatan = $hasilAssessment
+        ->pengajuanPengembangans()
+        ->with([
+            'jabatanAsal',
+            'jabatanTujuan',
+        ])
+        ->where('karyawan_id', $karyawan->id)
+        ->whereIn('jenis_pengajuan', [
+            'pemindahan_jabatan',
+            'peningkatan_skill',
+            'kenaikan_jabatan',
+        ])
+        ->where('status', 'disetujui')
+        ->orderBy('id')
+        ->first();
+
+    if ($pengajuanJabatan) {
+
+        $jabatanAwal =
+            $pengajuanJabatan->jabatanAsal?->nama_jabatan ?? '-';
+
+        $jabatanTujuan =
+            $pengajuanJabatan->jabatanTujuan?->nama_jabatan
+            ?? $jabatanTujuan;
+
+    } else {
+
+        $rencana = \App\Models\RencanaAssessment::with('jabatanAsal')
+            ->where('assessment_peserta_id', $peserta->id)
+            ->where('karyawan_id', $karyawan->id)
+            ->first();
+
+        $waktuUjian =
+            $peserta->waktu_mulai
+            ?? $hasilAssessment->waktu_mulai
+            ?? $hasilAssessment->tanggal_ujian;
+
+        if ($rencana) {
+
+            $jabatanAwal =
+                $rencana->jabatanAsal?->nama_jabatan ?? '-';
+
+        } elseif ($waktuUjian) {
+
+            $waktuUjian = \Carbon\Carbon::parse($waktuUjian);
+
+            $tanggalUjian = $waktuUjian->toDateString();
+
+            $riwayatJabatan = $karyawan
+                ->riwayatJabatans()
+                ->with('jabatan')
+                ->whereDate(
+                    'tanggal_mulai',
+                    '<=',
+                    $tanggalUjian
+                )
+                ->where(
+                    'created_at',
+                    '<=',
+                    $waktuUjian
+                )
+                ->where(function ($query) use ($tanggalUjian) {
+
+                    $query->whereNull('tanggal_selesai')
+                        ->orWhereDate(
+                            'tanggal_selesai',
+                            '>=',
+                            $tanggalUjian
+                        );
+
+                })
+                ->orderByDesc('tanggal_mulai')
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->first();
+
+            $jabatanAwal =
+                $riwayatJabatan?->jabatan?->nama_jabatan ?? '-';
+
+        }
+
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | JENIS ASSESSMENT
+    |--------------------------------------------------------------------------
+    */
+
+    $jenisAssessmentLabels = [
+        'pemindahan_jabatan' => 'Pemindahan Jabatan',
+        'peningkatan_skill' => 'Peningkatan Skill',
+        'kenaikan_jabatan' => 'Kenaikan Jabatan',
+    ];
+
+    $jenisAssessment =
+        $jenisAssessmentLabels[$assessment->jenis_assessment ?? '']
+        ?? 'Assessment';
 
     /*
     |--------------------------------------------------------------------------
@@ -397,6 +459,7 @@
     ];
 
     $kategoriNama = [
+
         'peraturan_perusahaan' =>
             'PP - Peraturan Perusahaan',
 
@@ -405,6 +468,7 @@
 
         'keselamatan_kerja' =>
             'K3 - Keselamatan dan Kesehatan Kerja',
+
     ];
 
     /*
@@ -423,14 +487,11 @@
 
         return match ($tipe) {
 
-            'pilihan_tunggal', 'pg' =>
-                'pilihan_ganda',
+            'pilihan_tunggal', 'pg' => 'pilihan_ganda',
 
-            'mj' =>
-                'multi_jawaban',
+            'mj' => 'multi_jawaban',
 
-            'bs', 'true_false' =>
-                'benar_salah',
+            'bs', 'true_false' => 'benar_salah',
 
             default => $tipe,
 
@@ -451,8 +512,11 @@
         foreach ($tipeLabels as $tipe => $namaTipe) {
 
             $rekapKesalahan[$kategori][$tipe] = [
+
                 'benar' => 0,
+
                 'salah' => 0,
+
             ];
 
         }
@@ -481,7 +545,7 @@
         foreach ($soalKategori as $soal) {
 
             /*
-             * Mengambil bobot soal sesuai assessment.
+             * Ambil bobot soal sesuai level assessment.
              */
 
             $bobot = $assessment->nilaiPointUntukSoal(
@@ -505,7 +569,7 @@
                 ->all();
 
             /*
-             * Kunci jawaban soal.
+             * Kunci jawaban.
              */
 
             $kunci = $soal->pilihanJawabans
@@ -518,10 +582,11 @@
                 ->all();
 
             /*
-             * Menentukan benar atau salah.
+             * Validasi jawaban peserta.
              */
 
-            $benar = count($dipilih) > 0
+            $benar =
+                count($dipilih) > 0
                 && $dipilih === $kunci;
 
             if ($benar) {
@@ -531,8 +596,7 @@
             }
 
             /*
-             * Menghitung kesalahan berdasarkan
-             * kategori dan tipe soal.
+             * Rekap benar dan salah berdasarkan tipe.
              */
 
             $tipe = $normalisasiTipe(
@@ -576,7 +640,7 @@
 @endphp
 
 {{-- =========================================
-     HEADER LAPORAN HASIL ASSESSMENT
+     HEADER LAPORAN
 ========================================= --}}
 
 <div class="header">
@@ -603,21 +667,21 @@
 
                     </h1>
 
-                    {{-- TANGGAL UJIAN --}}
-
                     <div class="header-detail">
 
                         Tanggal Ujian:
 
                         <strong>
 
-                            {{ $hasilAssessment->tanggal_ujian?->format('d M Y H:i') ?? '-' }}
+                            {{ $hasilAssessment->tanggal_ujian
+                                ? \Carbon\Carbon::parse(
+                                    $hasilAssessment->tanggal_ujian
+                                  )->format('d M Y H:i')
+                                : '-' }}
 
                         </strong>
 
                     </div>
-
-                    {{-- JUMLAH SOAL --}}
 
                     <div class="header-detail">
 
@@ -631,18 +695,28 @@
 
                     </div>
 
+                    <div class="header-detail">
+
+                        Jenis Assessment:
+
+                        <strong>
+
+                            {{ $jenisAssessment }}
+
+                        </strong>
+
+                    </div>
+
                 </td>
 
-                {{-- =========================================
-                     NILAI TES
-                ========================================= --}}
+                {{-- NILAI TES --}}
 
                 <td class="header-score">
 
                     <div class="score-box
-                        {{ $isLulus
-                            ? 'score-pass'
-                            : 'score-fail' }}">
+                                {{ $isLulus
+                                    ? 'score-pass'
+                                    : 'score-fail' }}">
 
                         <div class="score-label">
 
@@ -674,16 +748,12 @@
 
                         </div>
 
-                        {{-- STATUS KELULUSAN --}}
-
                         <div class="score-status
-                            {{ $isLulus
-                                ? 'status-pass'
-                                : 'status-fail' }}">
+                                    {{ $isLulus
+                                        ? 'status-pass'
+                                        : 'status-fail' }}">
 
-                            {{ $isLulus
-                                ? 'Lulus'
-                                : 'Tidak Lulus' }}
+                            {{ $isLulus ? 'Lulus' : 'Tidak Lulus' }}
 
                         </div>
 
@@ -709,9 +779,7 @@
 
         <tr>
 
-            {{-- =========================================
-                 INFORMASI KARYAWAN
-            ========================================= --}}
+            {{-- INFORMASI KARYAWAN --}}
 
             <td class="card-column">
 
@@ -753,13 +821,9 @@
 
             </td>
 
-            {{-- JARAK ANTAR CARD --}}
-
             <td class="card-gap"></td>
 
-            {{-- =========================================
-                 INFORMASI JABATAN
-            ========================================= --}}
+            {{-- INFORMASI JABATAN --}}
 
             <td class="card-column">
 
@@ -830,10 +894,13 @@
 
         <colgroup>
 
-            <col width="19%">
-            <col width="27%">
-            <col width="27%">
-            <col width="27%">
+            <col width="16%">
+
+            <col width="28%">
+
+            <col width="28%">
+
+            <col width="28%">
 
         </colgroup>
 
@@ -867,23 +934,16 @@
 
                 <tr>
 
-                    {{-- KATEGORI PENGETAHUAN --}}
-
                     <td class="category-label">
 
                         {{ $nama }}
 
                     </td>
 
-                    {{-- REKAP SETIAP TIPE SOAL --}}
-
                     @foreach ($tipeLabels as $tipe => $label)
 
                         @php
-
-                            $rekap =
-                                $rekapKesalahan[$kategori][$tipe];
-
+                            $rekap = $rekapKesalahan[$kategori][$tipe];
                         @endphp
 
                         <td class="text-center">
@@ -894,10 +954,9 @@
 
                             </div>
 
-                            <div class="
-                                {{ $rekap['salah'] > 0
-                                    ? 'answer-wrong'
-                                    : 'answer-zero' }}">
+                            <div class="{{ $rekap['salah'] > 0
+                                           ? 'answer-wrong'
+                                           : 'answer-zero' }}">
 
                                 {{ $rekap['salah'] }} Salah
 
@@ -931,8 +990,7 @@
 
     <p class="section-description">
 
-        Rincian pencapaian poin berdasarkan
-        kategori pengetahuan.
+        Rincian pencapaian poin berdasarkan kategori pengetahuan.
 
     </p>
 
@@ -941,8 +999,11 @@
         <colgroup>
 
             <col width="43%">
+
             <col width="19%">
+
             <col width="19%">
+
             <col width="19%">
 
         </colgroup>
@@ -985,15 +1046,11 @@
 
                 <tr>
 
-                    {{-- NAMA KATEGORI --}}
-
                     <td class="text-left">
 
                         {{ $item['nama'] }}
 
                     </td>
-
-                    {{-- POIN MAKSIMAL --}}
 
                     <td class="text-center">
 
@@ -1004,8 +1061,6 @@
 
                     </td>
 
-                    {{-- POIN PESERTA --}}
-
                     <td class="text-center point-value">
 
                         {{ number_format(
@@ -1014,8 +1069,6 @@
                         ) }}
 
                     </td>
-
-                    {{-- PERSENTASE --}}
 
                     <td class="text-center percentage">
 
@@ -1036,7 +1089,19 @@
 
 </div>
 
-{{-- LAPORAN SELESAI SAMPAI ANALISIS POIN PENGETAHUAN --}}
+<div class="footer-note">
+
+    Laporan Hasil Assessment
+
+    @if ($hasilAssessment->waktu_selesai)
+
+        | {{ \Carbon\Carbon::parse(
+            $hasilAssessment->waktu_selesai
+        )->format('d M Y H:i') }}
+
+    @endif
+
+</div>
 
 </body>
 

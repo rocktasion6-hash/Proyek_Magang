@@ -12,8 +12,10 @@ use App\Services\ExamRegistrationService;
 use App\Services\ExamAssignmentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use App\Services\BlockchainService;
 
 class ExamRegistrationController extends Controller
 {
@@ -67,7 +69,7 @@ class ExamRegistrationController extends Controller
             'jabatan_ids' => 'nullable|array',
 
             'jabatan_ids.*' =>
-                'integer|distinct|exists:jabatans,id',
+            'integer|distinct|exists:jabatans,id',
         ]);
 
         $ids = array_map(
@@ -77,11 +79,13 @@ class ExamRegistrationController extends Controller
 
         $used = collect();
 
-        foreach ([
-            'karyawans',
-            'assessments',
-            'soal_uploads',
-        ] as $table) {
+        foreach (
+            [
+                'karyawans',
+                'assessments',
+                'soal_uploads',
+            ] as $table
+        ) {
 
             $used = $used->merge(
                 DB::table($table)
@@ -116,7 +120,7 @@ class ExamRegistrationController extends Controller
 
             return back()->withErrors([
                 'jabatan_ids' =>
-                    'Jabatan yang masih digunakan karyawan, '
+                'Jabatan yang masih digunakan karyawan, '
                     . 'bank soal, assessment atau rencana '
                     . 'tidak dapat dilepas.',
             ]);
@@ -173,13 +177,13 @@ class ExamRegistrationController extends Controller
             ],
         ], [
             'file.required' =>
-                'Silakan pilih file Excel terlebih dahulu.',
+            'Silakan pilih file Excel terlebih dahulu.',
 
             'file.mimes' =>
-                'File harus menggunakan format XLS atau XLSX.',
+            'File harus menggunakan format XLS atau XLSX.',
 
             'file.max' =>
-                'Ukuran file maksimal 10 MB.',
+            'Ukuran file maksimal 10 MB.',
         ]);
 
         $book = null;
@@ -238,7 +242,7 @@ class ExamRegistrationController extends Controller
 
                     $this->importError(
                         "Header {$cell} tidak sesuai "
-                        . "dengan template Mandarin tujuh kolom."
+                            . "dengan template Mandarin tujuh kolom."
                     );
                 }
             }
@@ -250,13 +254,19 @@ class ExamRegistrationController extends Controller
             */
 
             $columns = [
-                'A', 'B', 'C', 'D', 'E', 'F', 'G',
+                'A',
+                'B',
+                'C',
+                'D',
+                'E',
+                'F',
+                'G',
             ];
 
             $highestRow = max(
                 array_map(
-                    fn ($column) =>
-                        $sheet->getHighestDataRow($column),
+                    fn($column) =>
+                    $sheet->getHighestDataRow($column),
 
                     $columns
                 )
@@ -290,7 +300,7 @@ class ExamRegistrationController extends Controller
 
                         $this->importError(
                             "Baris {$i}: formula Excel "
-                            . "tidak diperbolehkan."
+                                . "tidak diperbolehkan."
                         );
                     }
                 }
@@ -396,27 +406,29 @@ class ExamRegistrationController extends Controller
 
                     $this->importError(
                         "Baris {$i}: ID Card maksimal "
-                        . "50 karakter."
+                            . "50 karakter."
                     );
                 }
 
-                foreach ([
-                    'PT' => $pt,
+                foreach (
+                    [
+                        'PT' => $pt,
 
-                    'Nama' => $nama,
+                        'Nama' => $nama,
 
-                    'Departemen' => $namaDepartemen,
+                        'Departemen' => $namaDepartemen,
 
-                    'Jabatan Awal' => $namaJabatanAsal,
+                        'Jabatan Awal' => $namaJabatanAsal,
 
-                    'Jabatan Tujuan' => $namaJabatanTujuan,
-                ] as $label => $value) {
+                        'Jabatan Tujuan' => $namaJabatanTujuan,
+                    ] as $label => $value
+                ) {
 
                     if (mb_strlen($value) > 255) {
 
                         $this->importError(
                             "Baris {$i}: {$label} maksimal "
-                            . "255 karakter."
+                                . "255 karakter."
                         );
                     }
                 }
@@ -433,7 +445,7 @@ class ExamRegistrationController extends Controller
 
                     $this->importError(
                         "Baris {$i}: ID Card {$nik} "
-                        . "terduplikasi dalam file Excel."
+                            . "terduplikasi dalam file Excel."
                     );
                 }
 
@@ -448,15 +460,15 @@ class ExamRegistrationController extends Controller
                 $jenisAssessment = match ($kategori) {
 
                     'PEMINDAHAN JABATAN'
-                        => 'pemindahan_jabatan',
+                    => 'pemindahan_jabatan',
 
                     'PENINGKATAN SKILL',
                     'PENINGKATAN LEVEL',
                     'PENINGKATAN SKILL / LEVEL'
-                        => 'peningkatan_skill',
+                    => 'peningkatan_skill',
 
                     'KENAIKAN JABATAN'
-                        => 'kenaikan_jabatan',
+                    => 'kenaikan_jabatan',
 
                     default => null,
                 };
@@ -465,7 +477,7 @@ class ExamRegistrationController extends Controller
 
                     $this->importError(
                         "Baris {$i}: jenis ujian "
-                        . "'{$kategori}' tidak valid."
+                            . "'{$kategori}' tidak valid."
                     );
                 }
 
@@ -500,7 +512,7 @@ class ExamRegistrationController extends Controller
 
                     $this->importError(
                         'Maksimal 500 karyawan '
-                        . 'dalam satu kali import.'
+                            . 'dalam satu kali import.'
                     );
                 }
             }
@@ -665,23 +677,23 @@ class ExamRegistrationController extends Controller
                                 RencanaAssessment::where([
 
                                     'karyawan_id' =>
-                                        $existingEmployee->id,
+                                    $existingEmployee->id,
 
                                     'jenis_assessment' =>
-                                        $row['jenis_assessment'],
+                                    $row['jenis_assessment'],
 
                                     'departemen_tujuan_id' =>
-                                        $departemen->id,
+                                    $departemen->id,
 
                                     'jabatan_asal_id' =>
-                                        $jabatanAsal->id,
+                                    $jabatanAsal->id,
 
                                     'jabatan_tujuan_id' =>
-                                        $jabatanTujuan->id,
+                                    $jabatanTujuan->id,
 
                                 ])
-                                    ->whereNull('dibatalkan_at')
-                                    ->exists();
+                                ->whereNull('dibatalkan_at')
+                                ->exists();
                         }
 
                         /*
@@ -702,10 +714,10 @@ class ExamRegistrationController extends Controller
                             'jabatan_id' => $jabatanAsal->id,
 
                             'jabatan_tujuan_id' =>
-                                $jabatanTujuan->id,
+                            $jabatanTujuan->id,
 
                             'jenis_assessment' =>
-                                $row['jenis_assessment'],
+                            $row['jenis_assessment'],
                         ];
 
                         $employee = $service->register(
@@ -722,7 +734,6 @@ class ExamRegistrationController extends Controller
                         if ($existingEmployee) {
 
                             $stats['karyawan_lama']++;
-
                         } else {
 
                             $stats['karyawan_baru']++;
@@ -734,30 +745,29 @@ class ExamRegistrationController extends Controller
                                 RencanaAssessment::where([
 
                                     'karyawan_id' =>
-                                        $employee->id,
+                                    $employee->id,
 
                                     'jenis_assessment' =>
-                                        $row['jenis_assessment'],
+                                    $row['jenis_assessment'],
 
                                     'departemen_tujuan_id' =>
-                                        $departemen->id,
+                                    $departemen->id,
 
                                     'jabatan_asal_id' =>
-                                        $jabatanAsal->id,
+                                    $jabatanAsal->id,
 
                                     'jabatan_tujuan_id' =>
-                                        $jabatanTujuan->id,
+                                    $jabatanTujuan->id,
 
                                 ])
-                                    ->whereNull('dibatalkan_at')
-                                    ->exists();
+                                ->whereNull('dibatalkan_at')
+                                ->exists();
 
                             if ($newPlan) {
 
                                 $stats['rencana_baru']++;
                             }
                         }
-
                     } catch (ValidationException $e) {
 
                         $message = collect($e->errors())
@@ -827,23 +837,20 @@ class ExamRegistrationController extends Controller
                 ->with('success', $message)
 
                 ->with('import_stats', $stats);
-
         } catch (ValidationException $e) {
 
             return back()->withErrors(
                 $e->errors()
             );
-
         } catch (\Throwable $e) {
 
             report($e);
 
             return back()->withErrors([
                 'file' =>
-                    'Import karyawan gagal. '
+                'Import karyawan gagal. '
                     . 'Periksa format Excel dan log Laravel.',
             ]);
-
         } finally {
 
             if ($book !== null) {
@@ -891,11 +898,11 @@ class ExamRegistrationController extends Controller
 
             ->filter(
 
-                fn ($departemen) =>
+                fn($departemen) =>
 
-                    $this->normalize(
-                        $departemen->nama_departemen
-                    ) === $namaNormal
+                $this->normalize(
+                    $departemen->nama_departemen
+                ) === $namaNormal
             );
 
         /*
@@ -908,8 +915,8 @@ class ExamRegistrationController extends Controller
 
             $this->importError(
                 "Baris {$baris}: departemen "
-                . "'{$namaDepartemen}' memiliki data ganda "
-                . "pada master departemen."
+                    . "'{$namaDepartemen}' memiliki data ganda "
+                    . "pada master departemen."
             );
         }
 
@@ -1002,23 +1009,22 @@ class ExamRegistrationController extends Controller
 
             $matches = $allJobs->filter(
 
-                fn ($jabatan) => $jabatan->isCrew()
+                fn($jabatan) => $jabatan->isCrew()
 
             );
 
-        /*
+            /*
         |--------------------------------------------------------------------------
         | JABATAN STRUKTURAL YANG SUDAH ADA
         |--------------------------------------------------------------------------
         */
-
         } elseif (
 
             $allJobs->contains(
 
-                fn ($jabatan) =>
+                fn($jabatan) =>
 
-                    $jabatan->tipe_jabatan === 'struktural'
+                $jabatan->tipe_jabatan === 'struktural'
 
                     && $this->normalize(
                         $jabatan->nama_jabatan
@@ -1029,21 +1035,20 @@ class ExamRegistrationController extends Controller
 
             $matches = $allJobs->filter(
 
-                fn ($jabatan) =>
+                fn($jabatan) =>
 
-                    $jabatan->tipe_jabatan === 'struktural'
+                $jabatan->tipe_jabatan === 'struktural'
 
                     && $this->normalize(
                         $jabatan->nama_jabatan
                     ) === $namaNormal
             );
 
-        /*
+            /*
         |--------------------------------------------------------------------------
         | MASTER STRUKTURAL BARU
         |--------------------------------------------------------------------------
         */
-
         } elseif (
             isset(
                 self::JABATAN_STRUKTURAL[$namaNormal]
@@ -1069,21 +1074,20 @@ class ExamRegistrationController extends Controller
 
             $matches = $allJobs->filter(
 
-                fn ($jabatan) =>
+                fn($jabatan) =>
 
-                    $jabatan->tipe_jabatan === 'struktural'
+                $jabatan->tipe_jabatan === 'struktural'
 
                     && $this->normalize(
                         $jabatan->nama_jabatan
                     ) === $namaNormal
             );
 
-        /*
+            /*
         |--------------------------------------------------------------------------
         | JABATAN OPERASIONAL DENGAN LEVEL
         |--------------------------------------------------------------------------
         */
-
         } elseif (
             preg_match(
 
@@ -1112,8 +1116,8 @@ class ExamRegistrationController extends Controller
 
                 $this->importError(
                     "Baris {$baris}: level jabatan "
-                    . "'{$namaJabatan}' harus antara "
-                    . "Level 1 sampai Level 5."
+                        . "'{$namaJabatan}' harus antara "
+                        . "Level 1 sampai Level 5."
                 );
             }
 
@@ -1121,16 +1125,14 @@ class ExamRegistrationController extends Controller
                 $this->normalize($namaDasar) === 'crew'
 
                 || isset(
-                    self::JABATAN_STRUKTURAL[
-                        $this->normalize($namaDasar)
-                    ]
+                    self::JABATAN_STRUKTURAL[$this->normalize($namaDasar)]
                 )
             ) {
 
                 $this->importError(
                     "Baris {$baris}: jabatan "
-                    . "'{$namaJabatan}' tidak menggunakan "
-                    . "level operasional 1 sampai 5."
+                        . "'{$namaJabatan}' tidak menggunakan "
+                        . "level operasional 1 sampai 5."
                 );
             }
 
@@ -1158,9 +1160,9 @@ class ExamRegistrationController extends Controller
 
             $matches = $allJobs->filter(
 
-                fn ($jabatan) =>
+                fn($jabatan) =>
 
-                    !$jabatan->isCrew()
+                !$jabatan->isCrew()
 
                     && $jabatan->tipe_jabatan === 'operasional'
 
@@ -1171,7 +1173,7 @@ class ExamRegistrationController extends Controller
                     && (int) $jabatan->level_jabatan === $level
             );
 
-        /*
+            /*
         |--------------------------------------------------------------------------
         | JABATAN TANPA KETERANGAN LEVEL
         |--------------------------------------------------------------------------
@@ -1186,16 +1188,15 @@ class ExamRegistrationController extends Controller
         | Semuanya dianggap Level 1.
         |
         */
-
         } else {
 
             $level = 1;
 
             $matches = $allJobs->filter(
 
-                fn ($jabatan) =>
+                fn($jabatan) =>
 
-                    !$jabatan->isCrew()
+                !$jabatan->isCrew()
 
                     && $jabatan->tipe_jabatan === 'operasional'
 
@@ -1217,8 +1218,8 @@ class ExamRegistrationController extends Controller
 
             $this->importError(
                 "Baris {$baris}: jabatan "
-                . "'{$namaJabatan}' memiliki data ganda "
-                . "pada master jabatan."
+                    . "'{$namaJabatan}' memiliki data ganda "
+                    . "pada master jabatan."
             );
         }
 
@@ -1244,7 +1245,7 @@ class ExamRegistrationController extends Controller
 
                 $this->importError(
                     "Baris {$baris}: jabatan tujuan "
-                    . "Kenaikan Jabatan harus struktural."
+                        . "Kenaikan Jabatan harus struktural."
                 );
             }
 
@@ -1265,8 +1266,8 @@ class ExamRegistrationController extends Controller
 
             $this->importError(
                 "Baris {$baris}: jabatan struktural "
-                . "'{$namaJabatan}' belum dikenali. "
-                . "Periksa nama atau urutan strukturalnya."
+                    . "'{$namaJabatan}' belum dikenali. "
+                    . "Periksa nama atau urutan strukturalnya."
             );
         }
 
@@ -1278,11 +1279,11 @@ class ExamRegistrationController extends Controller
 
         $namaSudahAda = $allJobs->contains(
 
-            fn ($jabatan) =>
+            fn($jabatan) =>
 
-                $this->normalize(
-                    $jabatan->nama_jabatan
-                ) === $this->normalize($namaSimpan)
+            $this->normalize(
+                $jabatan->nama_jabatan
+            ) === $this->normalize($namaSimpan)
 
         );
 
@@ -1290,9 +1291,9 @@ class ExamRegistrationController extends Controller
 
             $this->importError(
                 "Baris {$baris}: nama jabatan "
-                . "'{$namaSimpan}' sudah tersedia, "
-                . "tetapi memiliki tipe atau level berbeda. "
-                . "Periksa master jabatan."
+                    . "'{$namaSimpan}' sudah tersedia, "
+                    . "tetapi memiliki tipe atau level berbeda. "
+                    . "Periksa master jabatan."
             );
         }
 
@@ -1300,7 +1301,7 @@ class ExamRegistrationController extends Controller
 
             $this->importError(
                 "Baris {$baris}: nama jabatan "
-                . "maksimal 255 karakter."
+                    . "maksimal 255 karakter."
             );
         }
 
@@ -1414,7 +1415,7 @@ class ExamRegistrationController extends Controller
             ->withErrors([
 
                 'file' =>
-                    'Silakan gunakan fitur import langsung.',
+                'Silakan gunakan fitur import langsung.',
 
             ]);
     }
@@ -1547,7 +1548,7 @@ class ExamRegistrationController extends Controller
             return back()->withErrors([
 
                 'rencana' =>
-                    'Rencana sudah ditugaskan '
+                'Rencana sudah ditugaskan '
                     . 'atau telah dibatalkan.',
 
             ]);
@@ -1583,9 +1584,9 @@ class ExamRegistrationController extends Controller
 
             $count
 
-            . ' peserta baru berhasil ditugaskan '
+                . ' peserta baru berhasil ditugaskan '
 
-            . 'berdasarkan rencana assessment yang sesuai.'
+                . 'berdasarkan rencana assessment yang sesuai.'
 
         );
     }
@@ -1611,7 +1612,7 @@ class ExamRegistrationController extends Controller
             return back()->withErrors([
 
                 'file' =>
-                    'File template Excel tidak ditemukan '
+                'File template Excel tidak ditemukan '
                     . 'atau tidak dapat dibaca.',
 
             ]);
@@ -1624,12 +1625,11 @@ class ExamRegistrationController extends Controller
                 return back()->withErrors([
 
                     'file' =>
-                        'Format template tidak sesuai '
+                    'Format template tidak sesuai '
                         . 'dengan ekstensi XLSX.',
 
                 ]);
             }
-
         } catch (\Throwable $e) {
 
             report($e);
@@ -1637,7 +1637,7 @@ class ExamRegistrationController extends Controller
             return back()->withErrors([
 
                 'file' =>
-                    'Template Excel rusak '
+                'Template Excel rusak '
                     . 'atau tidak dapat dikenali.',
 
             ]);
@@ -1654,10 +1654,10 @@ class ExamRegistrationController extends Controller
             [
 
                 'Content-Type' =>
-                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 
                 'Cache-Control' =>
-                    'no-store, no-cache, must-revalidate',
+                'no-store, no-cache, must-revalidate',
 
                 'Pragma' => 'no-cache',
 
@@ -1665,5 +1665,357 @@ class ExamRegistrationController extends Controller
 
             ]
         );
+    }
+    public function storeManual(
+        Request $request,
+        ExamRegistrationService $service
+    ) {
+        $data = $request->validate([
+            'nik' => [
+                'required',
+                'string',
+                'max:50',
+            ],
+
+            'nama' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'pt' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'departemen' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'jabatan_asal' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'jabatan_tujuan' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'jenis_assessment' => [
+                'required',
+                'in:pemindahan_jabatan,peningkatan_skill,kenaikan_jabatan',
+            ],
+        ]);
+
+        DB::transaction(function () use ($data, $service) {
+            $stats = [
+                'departemen_baru' => 0,
+                'jabatan_baru' => 0,
+                'relasi_baru' => 0,
+            ];
+
+            $departemen = $this->findOrCreateDepartment(
+                $data['departemen'],
+                0,
+                $stats
+            );
+
+            $jabatanAsal = $this->findOrCreateJabatan(
+                $data['jabatan_asal'],
+                0,
+                $stats
+            );
+
+            $jabatanTujuan = null;
+
+            if ($data['jenis_assessment'] !== 'tanpa_assessment') {
+                $jabatanTujuan = $this->findOrCreateJabatan(
+                    $data['jabatan_tujuan'],
+                    0,
+                    $stats,
+                    $data['jenis_assessment'] === 'kenaikan_jabatan'
+                );
+            }
+
+            $ids = [$jabatanAsal->id];
+
+            if ($jabatanTujuan) {
+                $ids[] = $jabatanTujuan->id;
+            }
+
+            $departemen->jabatans()->syncWithoutDetaching(
+                array_unique($ids)
+            );
+
+            $service->register([
+                'nik' => trim($data['nik']),
+                'nama' => trim($data['nama']),
+                'pt' => $data['pt'] ?? null,
+                'departemen_id' => $departemen->id,
+                'jabatan_id' => $jabatanAsal->id,
+                'jabatan_tujuan_id' => $jabatanTujuan?->id,
+                'jenis_assessment' => $data['jenis_assessment'],
+            ]);
+        });
+
+        return redirect()
+            ->route('hrd.karyawan.index')
+            ->with('success', 'Karyawan berhasil ditambahkan.');
+    }
+
+    public function updateManual(
+        Request $request,
+        Karyawan $karyawan,
+        ExamRegistrationService $service
+    ) {
+        $buatRencana = $request->boolean('buat_rencana');
+
+        $data = $request->validate([
+            'nik' => [
+                'required',
+                'string',
+                'max:50',
+
+                Rule::unique('karyawans', 'nik')
+                    ->ignore($karyawan->id),
+
+                Rule::unique('users', 'username')
+                    ->ignore($karyawan->user_id),
+            ],
+
+            'nama' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'pt' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'status' => [
+                'required',
+                Rule::in(['aktif', 'nonaktif']),
+            ],
+
+            'departemen' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'buat_rencana' => [
+                'sometimes',
+                'boolean',
+            ],
+
+            'jenis_assessment' => [
+                Rule::requiredIf($buatRencana),
+                'nullable',
+                'string',
+                Rule::in([
+                    'pemindahan_jabatan',
+                    'peningkatan_skill',
+                    'kenaikan_jabatan',
+                ]),
+            ],
+
+            'jabatan_tujuan' => [
+                Rule::requiredIf($buatRencana),
+                'nullable',
+                'string',
+                'max:255',
+            ],
+        ]);
+
+        if ($buatRencana && $data['status'] !== 'aktif') {
+            throw ValidationException::withMessages([
+                'buat_rencana' =>
+                'Karyawan harus aktif untuk membuat rencana assessment.',
+            ]);
+        }
+
+        DB::transaction(function () use (
+            $karyawan,
+            $data,
+            $buatRencana,
+            $service
+        ): void {
+
+            $employee = Karyawan::query()
+                ->whereKey($karyawan->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $stats = [
+                'departemen_baru' => 0,
+                'jabatan_baru' => 0,
+                'relasi_baru' => 0,
+            ];
+
+            /*
+        |--------------------------------------------------------------------------
+        | CARI ATAU BUAT DEPARTEMEN
+        |--------------------------------------------------------------------------
+        */
+
+            try {
+
+                $departemen = $this->findOrCreateDepartment(
+                    $data['departemen'],
+                    0,
+                    $stats
+                );
+            } catch (ValidationException $e) {
+
+                $messages = collect($e->errors())
+                    ->flatten()
+                    ->map(
+                        fn($message) =>
+                        preg_replace('/^Baris 0:\s*/u', '', $message)
+                    )
+                    ->all();
+
+                throw ValidationException::withMessages([
+                    'departemen' => $messages,
+                ]);
+            }
+
+            /*
+        |--------------------------------------------------------------------------
+        | HUBUNGKAN JABATAN SAAT INI
+        |--------------------------------------------------------------------------
+        */
+
+            $departemen->jabatans()->syncWithoutDetaching([
+                $employee->jabatan_id,
+            ]);
+
+            /*
+        |--------------------------------------------------------------------------
+        | UPDATE DATA KARYAWAN
+        |--------------------------------------------------------------------------
+        */
+
+            $employee->fill([
+                'nik' => trim($data['nik']),
+
+                'nama' => $this->cleanText($data['nama']),
+
+                'pt' => $data['pt'] ?? null,
+
+                'departemen_id' => $departemen->id,
+
+                'status' => $data['status'],
+            ]);
+
+            /*
+        |--------------------------------------------------------------------------
+        | UPDATE AKUN DAN BLOCKCHAIN
+        |--------------------------------------------------------------------------
+        */
+
+            if ($employee->isDirty()) {
+
+                $employee->save();
+
+                $employee->user()->update([
+                    'username' => $employee->nik,
+                    'name' => $employee->nama,
+                ]);
+
+                app(BlockchainService::class)
+                    ->recordKaryawanEvent(
+                        'karyawan_diubah',
+                        $employee->refresh()
+                    );
+            }
+
+            /*
+        |--------------------------------------------------------------------------
+        | JIKA TIDAK MEMBUAT RENCANA
+        |--------------------------------------------------------------------------
+        */
+
+            if (!$buatRencana) {
+                return;
+            }
+
+            /*
+        |--------------------------------------------------------------------------
+        | CARI ATAU BUAT JABATAN TUJUAN
+        |--------------------------------------------------------------------------
+        */
+
+            try {
+
+                $jabatanTujuan = $this->findOrCreateJabatan(
+                    $data['jabatan_tujuan'],
+                    0,
+                    $stats,
+                    $data['jenis_assessment'] === 'kenaikan_jabatan'
+                );
+            } catch (ValidationException $e) {
+
+                $messages = collect($e->errors())
+                    ->flatten()
+                    ->map(
+                        fn($message) =>
+                        preg_replace('/^Baris 0:\s*/u', '', $message)
+                    )
+                    ->all();
+
+                throw ValidationException::withMessages([
+                    'jabatan_tujuan' => $messages,
+                ]);
+            }
+
+            /*
+        |--------------------------------------------------------------------------
+        | HUBUNGKAN JABATAN TUJUAN KE DEPARTEMEN
+        |--------------------------------------------------------------------------
+        */
+
+            $departemen->jabatans()->syncWithoutDetaching([
+                $jabatanTujuan->id,
+            ]);
+
+            /*
+        |--------------------------------------------------------------------------
+        | SIMPAN RENCANA ASSESSMENT
+        |--------------------------------------------------------------------------
+        */
+
+            $service->register([
+                'nik' => $employee->nik,
+
+                'nama' => $employee->nama,
+
+                'pt' => $employee->pt,
+
+                'departemen_id' => $departemen->id,
+
+                'jabatan_id' => $employee->jabatan_id,
+
+                'jabatan_tujuan_id' => $jabatanTujuan->id,
+
+                'jenis_assessment' => $data['jenis_assessment'],
+            ], true);
+        });
+
+        return redirect()
+            ->route('hrd.karyawan.show', $karyawan)
+            ->with(
+                'success',
+                'Data karyawan berhasil diperbarui.'
+            );
     }
 }

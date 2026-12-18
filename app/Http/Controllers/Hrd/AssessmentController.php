@@ -217,8 +217,8 @@ class AssessmentController extends Controller
 
         $query->when(
             $assessmentTerpilih,
-            fn (Builder $q) =>
-                $q->whereKey($assessmentTerpilih)
+            fn(Builder $q) =>
+            $q->whereKey($assessmentTerpilih)
         );
 
         /*
@@ -240,29 +240,27 @@ class AssessmentController extends Controller
                         $keyword
                     )
 
-                    ->orWhereHas(
-                        'soalUpload',
-                        fn (Builder $q) =>
+                        ->orWhereHas(
+                            'soalUpload',
+                            fn(Builder $q) =>
                             $q->where(
                                 'nama_file',
                                 'like',
                                 $keyword
                             )
-                    )
+                        )
 
-                    ->orWhereHas(
-                        'jabatan',
-                        fn (Builder $q) =>
+                        ->orWhereHas(
+                            'jabatan',
+                            fn(Builder $q) =>
                             $q->where(
                                 'nama_jabatan',
                                 'like',
                                 $keyword
                             )
-                    );
-
+                        );
                 }
             );
-
         }
 
         /*
@@ -273,11 +271,11 @@ class AssessmentController extends Controller
 
         $query->when(
             $departemenTerpilih,
-            fn (Builder $q) =>
-                $q->where(
-                    'departemen_id',
-                    $departemenTerpilih
-                )
+            fn(Builder $q) =>
+            $q->where(
+                'departemen_id',
+                $departemenTerpilih
+            )
         );
 
         /*
@@ -288,11 +286,11 @@ class AssessmentController extends Controller
 
         $query->when(
             $jabatanTerpilih,
-            fn (Builder $q) =>
-                $q->where(
-                    'jabatan_id',
-                    $jabatanTerpilih
-                )
+            fn(Builder $q) =>
+            $q->where(
+                'jabatan_id',
+                $jabatanTerpilih
+            )
         );
 
         /*
@@ -303,11 +301,11 @@ class AssessmentController extends Controller
 
         $query->when(
             $statusTerpilih,
-            fn (Builder $q) =>
-                $q->where(
-                    'status',
-                    $statusTerpilih
-                )
+            fn(Builder $q) =>
+            $q->where(
+                'status',
+                $statusTerpilih
+            )
         );
 
         /*
@@ -373,21 +371,8 @@ class AssessmentController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function edit(
-        Assessment $assessment
-    ): View|RedirectResponse {
-
-        if ($this->hasStartedParticipants($assessment)) {
-
-            return redirect()
-                ->route('hrd.assessment.index')
-                ->with(
-                    'error',
-                    'Assessment tidak dapat diubah karena '
-                    . 'sudah mulai dikerjakan atau memiliki hasil.'
-                );
-        }
-
+    public function edit(Assessment $assessment): View
+    {
         return view(
             'hrd.assessment.edit',
             compact('assessment')
@@ -404,7 +389,6 @@ class AssessmentController extends Controller
         Request $request,
         Assessment $assessment
     ): RedirectResponse {
-
         $validated = $request->validate([
             'nama_assessment' => [
                 'required',
@@ -442,24 +426,10 @@ class AssessmentController extends Controller
             $assessment,
             $validated
         ): void {
-
             $lockedAssessment = Assessment::query()
                 ->whereKey($assessment->id)
                 ->lockForUpdate()
                 ->firstOrFail();
-
-            if (
-                $this->hasStartedParticipants(
-                    $lockedAssessment
-                )
-            ) {
-
-                throw ValidationException::withMessages([
-                    'assessment' =>
-                        'Assessment tidak dapat diubah karena '
-                        . 'sudah mulai dikerjakan atau memiliki hasil.',
-                ]);
-            }
 
             $lockedAssessment->update($validated);
 
@@ -520,8 +490,8 @@ class AssessmentController extends Controller
 
             $statusBaru =
                 $lockedAssessment->status === 'aktif'
-                    ? 'draft'
-                    : 'aktif';
+                ? 'draft'
+                : 'aktif';
 
             $lockedAssessment->update([
                 'status' => $statusBaru,
@@ -565,8 +535,8 @@ class AssessmentController extends Controller
             return back()->with(
                 'success',
                 'Assessment berhasil diaktifkan. '
-                . $jumlahPeserta
-                . ' peserta baru berhasil ditugaskan.'
+                    . $jumlahPeserta
+                    . ' peserta baru berhasil ditugaskan.'
             );
         }
 
@@ -745,21 +715,21 @@ class AssessmentController extends Controller
                     }
                 )
 
-                ->orWhere(
-                    function (Builder $query): void {
+                    ->orWhere(
+                        function (Builder $query): void {
 
-                        $query
-                            ->where(
-                                'tipe_jabatan',
-                                'struktural'
-                            )
+                            $query
+                                ->where(
+                                    'tipe_jabatan',
+                                    'struktural'
+                                )
 
-                            ->whereBetween(
-                                'urutan_struktural',
-                                [1, 6]
-                            );
-                    }
-                );
+                                ->whereBetween(
+                                    'urutan_struktural',
+                                    [1, 6]
+                                );
+                        }
+                    );
             })
 
             ->orderBy('tipe_jabatan')
@@ -785,7 +755,7 @@ class AssessmentController extends Controller
             'departemen',
 
             'rencanaAssessments' =>
-                fn ($query) => $query->siap(),
+            fn($query) => $query->siap(),
 
         ])
             ->where('status', 'aktif')
@@ -823,25 +793,25 @@ class AssessmentController extends Controller
         */
 
         $jabatanBankSoals = $jabatans
-            ->map(fn (Jabatan $jabatan): array => [
+            ->map(fn(Jabatan $jabatan): array => [
 
                 'id' => (int) $jabatan->id,
 
                 'nama' => $jabatan->nama_jabatan,
 
                 'level' =>
-                    $jabatan->tipe_jabatan === 'struktural'
-                        ? 1
-                        : (int) $jabatan->level_jabatan,
+                $jabatan->tipe_jabatan === 'struktural'
+                    ? 1
+                    : (int) $jabatan->level_jabatan,
 
                 'nama_dasar' =>
-                    $jabatan->namaDasar(),
+                $jabatan->namaDasar(),
 
                 'jenis' =>
-                    $jabatan->tipe_jabatan,
+                $jabatan->tipe_jabatan,
 
                 'urutan_struktural' =>
-                    (int) $jabatan->urutan_struktural,
+                (int) $jabatan->urutan_struktural,
 
             ])
             ->values();
@@ -856,7 +826,7 @@ class AssessmentController extends Controller
 
             ->selectRaw(
                 'upload_id, nama_prosedur, '
-                . 'tipe_soal, COUNT(*) AS jumlah'
+                    . 'tipe_soal, COUNT(*) AS jumlah'
             )
 
             ->whereIn(
@@ -885,24 +855,16 @@ class AssessmentController extends Controller
 
             if (
                 !isset(
-                    self::TIPE_SOALS[
-                        $baris->tipe_soal
-                    ]
+                    self::TIPE_SOALS[$baris->tipe_soal]
                 )
             ) {
                 continue;
             }
 
-            $jumlahPerBank
-                [$baris->upload_id]
-                [$tipeProsedur]
-                [$baris->tipe_soal] =
+            $jumlahPerBank[$baris->upload_id][$tipeProsedur][$baris->tipe_soal] =
 
                 (
-                    $jumlahPerBank
-                        [$baris->upload_id]
-                        [$tipeProsedur]
-                        [$baris->tipe_soal] ?? 0
+                    $jumlahPerBank[$baris->upload_id][$tipeProsedur][$baris->tipe_soal] ?? 0
                 )
 
                 + (int) $baris->jumlah;
@@ -933,52 +895,47 @@ class AssessmentController extends Controller
                         as $tipeSoal => $labelSoal
                     ) {
 
-                        $jumlahTersedia
-                            [$tipeProsedur]
-                            [$tipeSoal] =
+                        $jumlahTersedia[$tipeProsedur][$tipeSoal] =
 
-                            $jumlahPerBank
-                                [$soalUpload->id]
-                                [$tipeProsedur]
-                                [$tipeSoal] ?? 0;
+                            $jumlahPerBank[$soalUpload->id][$tipeProsedur][$tipeSoal] ?? 0;
                     }
                 }
 
                 return [
 
                     'id' =>
-                        $soalUpload->id,
+                    $soalUpload->id,
 
                     'jabatan_id' =>
-                        $soalUpload->jabatan_id,
+                    $soalUpload->jabatan_id,
 
                     'departemen_id' =>
-                        $soalUpload->departemen_id,
+                    $soalUpload->departemen_id,
 
                     'nama_dasar' =>
-                        $soalUpload->jabatan?->namaDasar(),
+                    $soalUpload->jabatan?->namaDasar(),
 
                     'nama_file' =>
-                        $soalUpload->nama_file_tampilan,
+                    $soalUpload->nama_file_tampilan,
 
                     'nama_jabatan' =>
-                        $soalUpload->jabatan?->nama_jabatan
+                    $soalUpload->jabatan?->nama_jabatan
                         ?? 'Jabatan tidak tersedia',
 
                     'level_jabatan' =>
-                        (int) $soalUpload
-                            ->jabatan?->level_jabatan,
+                    (int) $soalUpload
+                        ->jabatan?->level_jabatan,
 
                     'jumlah_soal' =>
-                        array_sum(
-                            array_map(
-                                'array_sum',
-                                $jumlahTersedia
-                            )
-                        ),
+                    array_sum(
+                        array_map(
+                            'array_sum',
+                            $jumlahTersedia
+                        )
+                    ),
 
                     'jumlah_tersedia' =>
-                        $jumlahTersedia,
+                    $jumlahTersedia,
 
                 ];
             }
@@ -1034,7 +991,7 @@ class AssessmentController extends Controller
 
                 $level =
                     $sumber->jabatan?->tipe_jabatan
-                        === 'struktural'
+                    === 'struktural'
 
                     ? 1
 
@@ -1046,9 +1003,7 @@ class AssessmentController extends Controller
 
                 if ($soal->upload_id) {
 
-                    $bankPerLevel
-                        [$level]
-                        [$soal->upload_id] = true;
+                    $bankPerLevel[$level][$soal->upload_id] = true;
                 }
 
                 $prosedur =
@@ -1058,8 +1013,8 @@ class AssessmentController extends Controller
 
                 $tipe =
                     $soal->tipe_soal === 'pilihan_tunggal'
-                        ? 'pilihan_ganda'
-                        : $soal->tipe_soal;
+                    ? 'pilihan_ganda'
+                    : $soal->tipe_soal;
 
                 $key = "$level|$prosedur|$tipe";
 
@@ -1082,7 +1037,7 @@ class AssessmentController extends Controller
 
                 $level =
                     $sumber->jabatan?->tipe_jabatan
-                        === 'struktural'
+                    === 'struktural'
 
                     ? 1
 
@@ -1090,9 +1045,7 @@ class AssessmentController extends Controller
                         ->soalUpload
                         ->jabatan?->level_jabatan;
 
-                $bankPerLevel
-                    [$level]
-                    [$sumber->soal_upload_id] = true;
+                $bankPerLevel[$level][$sumber->soal_upload_id] = true;
             }
 
             foreach (
@@ -1108,7 +1061,7 @@ class AssessmentController extends Controller
 
             $konfigurasiAwal =
                 $konfigurasiAwal
-                    ?: array_values($hitung);
+                ?: array_values($hitung);
         }
 
         /*
@@ -1339,7 +1292,7 @@ class AssessmentController extends Controller
                 ->withErrors([
 
                     'jabatan_id' =>
-                        'Jabatan tujuan tidak tersedia '
+                    'Jabatan tujuan tidak tersedia '
                         . 'pada departemen yang dipilih.',
 
                 ]);
@@ -1364,7 +1317,7 @@ class AssessmentController extends Controller
                 if (
 
                     $jabatan->tipe_jabatan
-                        !== 'operasional'
+                    !== 'operasional'
 
                     || (int) $jabatan->level_jabatan < 1
 
@@ -1379,7 +1332,7 @@ class AssessmentController extends Controller
                         ->withErrors([
 
                             'jabatan_id' =>
-                                'Pemindahan Jabatan hanya '
+                            'Pemindahan Jabatan hanya '
                                 . 'dapat ditujukan ke jabatan '
                                 . 'operasional Level 1 sampai 5.',
 
@@ -1399,7 +1352,7 @@ class AssessmentController extends Controller
                 if (
 
                     $jabatan->tipe_jabatan
-                        !== 'operasional'
+                    !== 'operasional'
 
                     || (int) $jabatan->level_jabatan < 2
 
@@ -1414,7 +1367,7 @@ class AssessmentController extends Controller
                         ->withErrors([
 
                             'jabatan_id' =>
-                                'Peningkatan Skill hanya '
+                            'Peningkatan Skill hanya '
                                 . 'dapat ditujukan ke jabatan '
                                 . 'operasional Level 2 sampai 5.',
 
@@ -1448,7 +1401,7 @@ class AssessmentController extends Controller
                         ->withErrors([
 
                             'jabatan_id' =>
-                                'Kenaikan Jabatan hanya '
+                            'Kenaikan Jabatan hanya '
                                 . 'dapat ditujukan ke jabatan '
                                 . 'struktural urutan 1 sampai 6.',
 
@@ -1492,7 +1445,7 @@ class AssessmentController extends Controller
                 ->withErrors([
 
                     'soal_levels' =>
-                        "Pilih level/SOP dari level 1 "
+                    "Pilih level/SOP dari level 1 "
                         . "sampai level tujuan ($levelTujuan).",
 
                 ]);
@@ -1537,7 +1490,7 @@ class AssessmentController extends Controller
                     ->withErrors([
 
                         'prosedur_levels' =>
-                            'Prosedur hanya dapat dipilih '
+                        'Prosedur hanya dapat dipilih '
                             . 'untuk level/SOP yang disertakan.',
 
                     ]);
@@ -1560,7 +1513,7 @@ class AssessmentController extends Controller
                     ->withErrors([
 
                         'prosedur_levels' =>
-                            'Kategori prosedur tidak boleh '
+                        'Kategori prosedur tidak boleh '
                             . 'dipilih lebih dari satu kali '
                             . 'pada level yang sama.',
 
@@ -1588,7 +1541,7 @@ class AssessmentController extends Controller
                     ->withErrors([
 
                         'prosedur_levels' =>
-                            'Prosedur keselamatan dan '
+                        'Prosedur keselamatan dan '
                             . 'peraturan perusahaan hanya '
                             . 'dapat diambil dari Level/SOP 1.',
 
@@ -1604,9 +1557,9 @@ class AssessmentController extends Controller
 
         $kombinasi = array_map(
 
-            fn (array $konfigurasi): string =>
+            fn(array $konfigurasi): string =>
 
-                (int) $konfigurasi['level_soal']
+            (int) $konfigurasi['level_soal']
 
                 . '|'
 
@@ -1636,7 +1589,7 @@ class AssessmentController extends Controller
                 ->withErrors([
 
                     'konfigurasi' =>
-                        'Kombinasi level, prosedur, '
+                    'Kombinasi level, prosedur, '
                         . 'dan tipe soal tidak boleh dipilih '
                         . 'lebih dari satu kali.',
 
@@ -1662,9 +1615,7 @@ class AssessmentController extends Controller
 
                     $konfigurasi['tipe_prosedur'],
 
-                    $prosedurPerLevel[
-                        $levelSoal
-                    ] ?? [],
+                    $prosedurPerLevel[$levelSoal] ?? [],
 
                     true
 
@@ -1679,7 +1630,7 @@ class AssessmentController extends Controller
                     ->withErrors([
 
                         'konfigurasi' =>
-                            'Konfigurasi soal harus sesuai '
+                        'Konfigurasi soal harus sesuai '
                             . 'dengan level/SOP dan '
                             . 'prosedur yang dipilih.',
 
@@ -1699,9 +1650,9 @@ class AssessmentController extends Controller
 
                 $validated['konfigurasi'],
 
-                fn (array $konfigurasi): bool =>
+                fn(array $konfigurasi): bool =>
 
-                    $konfigurasi['jumlah_soal'] > 0
+                $konfigurasi['jumlah_soal'] > 0
 
             )
         );
@@ -1710,9 +1661,9 @@ class AssessmentController extends Controller
 
             array_map(
 
-                fn (array $konfigurasi): int =>
+                fn(array $konfigurasi): int =>
 
-                    (int) $konfigurasi['level_soal'],
+                (int) $konfigurasi['level_soal'],
 
                 $validated['konfigurasi']
 
@@ -1740,7 +1691,7 @@ class AssessmentController extends Controller
                 ->withErrors([
 
                     'konfigurasi' =>
-                        'Setiap level/SOP yang dipilih '
+                    'Setiap level/SOP yang dipilih '
                         . 'harus memiliki minimal satu soal '
                         . 'dengan jumlah lebih dari 0.',
 
@@ -1770,11 +1721,11 @@ class AssessmentController extends Controller
         ], [
 
             'bank_uploads.required' =>
-                'Pilih satu file bank soal untuk '
+            'Pilih satu file bank soal untuk '
                 . 'setiap level/SOP yang dipilih.',
 
             'bank_uploads.*.required' =>
-                'Pilih file bank soal untuk '
+            'Pilih file bank soal untuk '
                 . 'setiap level/SOP yang dipilih.',
 
         ]);
@@ -1796,7 +1747,7 @@ class AssessmentController extends Controller
 
         if (
             $levelBankTerpilih
-                !== $levelSoalsTerurut
+            !== $levelSoalsTerurut
         ) {
 
             return back()
@@ -1806,7 +1757,7 @@ class AssessmentController extends Controller
                 ->withErrors([
 
                     'bank_uploads' =>
-                        'Pilih tepat satu file bank soal '
+                    'Pilih tepat satu file bank soal '
                         . 'untuk setiap level/SOP yang dipilih.',
 
                 ]);
@@ -1825,7 +1776,6 @@ class AssessmentController extends Controller
                 1 => collect([$jabatan]),
 
             ]);
-
         } else {
 
             $jabatansTerkait = Jabatan::query()
@@ -1860,28 +1810,28 @@ class AssessmentController extends Controller
             $jabatanPerLevel =
                 $jabatansTerkait
 
-                    ->filter(
+                ->filter(
 
-                        fn (Jabatan $kandidat): bool =>
+                    fn(Jabatan $kandidat): bool =>
 
-                            in_array(
+                    in_array(
 
-                                (int) $kandidat->id,
+                        (int) $kandidat->id,
 
-                                $jabatanIdsKumulatif,
+                        $jabatanIdsKumulatif,
 
-                                true
+                        true
 
-                            )
                     )
+                )
 
-                    ->groupBy(
+                ->groupBy(
 
-                        fn (Jabatan $kandidat): int =>
+                    fn(Jabatan $kandidat): int =>
 
-                            (int) $kandidat->level_jabatan
+                    (int) $kandidat->level_jabatan
 
-                    );
+                );
         }
 
         /*
@@ -1894,10 +1844,10 @@ class AssessmentController extends Controller
 
             ->filter(
 
-                fn (int $level): bool =>
+                fn(int $level): bool =>
 
-                    $jabatanPerLevel
-                        ->get($level)?->count() !== 1
+                $jabatanPerLevel
+                    ->get($level)?->count() !== 1
 
             )
 
@@ -1913,7 +1863,7 @@ class AssessmentController extends Controller
 
                     'soal_levels' =>
 
-                        'Jabatan harus memiliki tepat satu '
+                    'Jabatan harus memiliki tepat satu '
                         . 'data untuk setiap level/SOP '
                         . 'yang dipilih. Level bermasalah: '
 
@@ -1959,14 +1909,14 @@ class AssessmentController extends Controller
 
             ->keyBy(
 
-                fn (SoalUpload $bankUpload): int =>
+                fn(SoalUpload $bankUpload): int =>
 
-                    $isJabatanStruktural
+                $isJabatanStruktural
 
-                        ? 1
+                    ? 1
 
-                        : (int) $bankUpload
-                            ->jabatan?->level_jabatan
+                    : (int) $bankUpload
+                        ->jabatan?->level_jabatan
 
             );
 
@@ -1983,7 +1933,7 @@ class AssessmentController extends Controller
 
             $jabatanLevel =
                 $jabatanPerLevel
-                    ->get($level)?->first();
+                ->get($level)?->first();
 
             if (
 
@@ -1993,11 +1943,11 @@ class AssessmentController extends Controller
 
                 || (int) $bankUpload->jabatan_id
 
-                    !== (int) $jabatanLevel->id
+                !== (int) $jabatanLevel->id
 
                 || (int) $bankUpload->getKey()
 
-                    !== (int) $bankUploadIdsPerLevel[$level]
+                !== (int) $bankUploadIdsPerLevel[$level]
 
             ) {
 
@@ -2009,15 +1959,15 @@ class AssessmentController extends Controller
 
                         'bank_uploads' =>
 
-                            $isJabatanStruktural
+                        $isJabatanStruktural
 
                             ? 'File bank soal tidak sesuai '
-                                . 'dengan departemen dan '
-                                . 'jabatan struktural assessment.'
+                            . 'dengan departemen dan '
+                            . 'jabatan struktural assessment.'
 
                             : "File bank soal Level $level "
-                                . 'tidak sesuai dengan departemen '
-                                . 'dan jabatan assessment.',
+                            . 'tidak sesuai dengan departemen '
+                            . 'dan jabatan assessment.',
 
                     ]);
             }
@@ -2037,16 +1987,16 @@ class AssessmentController extends Controller
         $bankLevelPerUpload =
             $bankUploadsTerpilih->mapWithKeys(
 
-                fn (SoalUpload $bankUpload): array => [
+                fn(SoalUpload $bankUpload): array => [
 
                     $bankUpload->id =>
 
-                        $isJabatanStruktural
+                    $isJabatanStruktural
 
-                            ? 1
+                        ? 1
 
-                            : (int) $bankUpload
-                                ->jabatan->level_jabatan,
+                        : (int) $bankUpload
+                            ->jabatan->level_jabatan,
 
                 ]
             );
@@ -2097,10 +2047,7 @@ class AssessmentController extends Controller
                     $soal->nama_prosedur
                 );
 
-            $soalPools
-                [$levelSoal]
-                [$tipeProsedur]
-                [$soal->tipe_soal][] = $soal->id;
+            $soalPools[$levelSoal][$tipeProsedur][$soal->tipe_soal][] = $soal->id;
         }
 
         /*
@@ -2115,13 +2062,7 @@ class AssessmentController extends Controller
 
             $tersedia = count(
 
-                $soalPools
-
-                    [$k['level_soal']]
-
-                    [$k['tipe_prosedur']]
-
-                    [$k['tipe_soal']]
+                $soalPools[$k['level_soal']][$k['tipe_prosedur']][$k['tipe_soal']]
 
                     ?? []
 
@@ -2137,21 +2078,17 @@ class AssessmentController extends Controller
 
                         'konfigurasi' =>
 
-                            'Bank soal tidak cukup: Level '
+                        'Bank soal tidak cukup: Level '
 
                             . $k['level_soal']
 
                             . ' / '
 
-                            . self::TIPE_PROSEDURS[
-                                $k['tipe_prosedur']
-                            ]
+                            . self::TIPE_PROSEDURS[$k['tipe_prosedur']]
 
                             . ' / '
 
-                            . self::TIPE_SOALS[
-                                $k['tipe_soal']
-                            ]
+                            . self::TIPE_SOALS[$k['tipe_soal']]
 
                             . " hanya tersedia {$tersedia} soal, "
 
@@ -2201,11 +2138,11 @@ class AssessmentController extends Controller
 
                 )
 
-                    ->orderBy('nomor_soal')
+                ->orderBy('nomor_soal')
 
-                    ->pluck('soal_id')
+                ->pluck('soal_id')
 
-                    ->all()
+                ->all()
 
                 : [];
 
@@ -2218,34 +2155,34 @@ class AssessmentController extends Controller
             $assessment = Assessment::create([
 
                 'nama_assessment' =>
-                    $validated['nama_assessment'],
+                $validated['nama_assessment'],
 
                 'jabatan_id' =>
-                    $jabatan->id,
+                $jabatan->id,
 
                 'departemen_id' =>
-                    $validated['departemen_id'],
+                $validated['departemen_id'],
 
                 'jenis_assessment' =>
-                    $validated['jenis_assessment'],
+                $validated['jenis_assessment'],
 
                 'soal_upload_id' =>
-                    $soalUpload->id,
+                $soalUpload->id,
 
                 'standar_nilai' =>
-                    $validated['standar_nilai'],
+                $validated['standar_nilai'],
 
                 'durasi' =>
-                    $validated['durasi'],
+                $validated['durasi'],
 
                 'tanggal_mulai' =>
-                    $validated['tanggal_mulai'],
+                $validated['tanggal_mulai'],
 
                 'tanggal_selesai' =>
-                    $validated['tanggal_selesai'],
+                $validated['tanggal_selesai'],
 
                 'status' =>
-                    'aktif',
+                'aktif',
 
             ]);
 
@@ -2282,31 +2219,25 @@ class AssessmentController extends Controller
                 AssessmentKonfigurasiSoal::create([
 
                     'assessment_id' =>
-                        $assessment->id,
+                    $assessment->id,
 
                     'level_soal' =>
-                        $k['level_soal'],
+                    $k['level_soal'],
 
                     'tipe_prosedur' =>
-                        $k['tipe_prosedur'],
+                    $k['tipe_prosedur'],
 
                     'tipe_soal' =>
-                        $k['tipe_soal'],
+                    $k['tipe_soal'],
 
                     'jumlah_soal' =>
-                        $k['jumlah_soal'],
+                    $k['jumlah_soal'],
 
                 ]);
 
                 $pool =
 
-                    $soalPools
-
-                        [$k['level_soal']]
-
-                        [$k['tipe_prosedur']]
-
-                        [$k['tipe_soal']];
+                    $soalPools[$k['level_soal']][$k['tipe_prosedur']][$k['tipe_soal']];
 
                 $jumlah =
                     (int) $k['jumlah_soal'];
@@ -2368,13 +2299,13 @@ class AssessmentController extends Controller
                     AssessmentSoal::create([
 
                         'assessment_id' =>
-                            $assessment->id,
+                        $assessment->id,
 
                         'soal_id' =>
-                            $soalId,
+                        $soalId,
 
                         'nomor_soal' =>
-                            $nomorSoal++,
+                        $nomorSoal++,
 
                     ]);
                 }
@@ -2420,9 +2351,9 @@ class AssessmentController extends Controller
 
                 'Assessment berhasil dibuat. '
 
-                . $jumlahPeserta
+                    . $jumlahPeserta
 
-                . ' peserta otomatis ditugaskan.'
+                    . ' peserta otomatis ditugaskan.'
 
             );
     }
@@ -2466,10 +2397,10 @@ class AssessmentController extends Controller
         ], [
 
             'karyawan_ids.required' =>
-                'Minimal satu karyawan harus dipilih.',
+            'Minimal satu karyawan harus dipilih.',
 
             'karyawan_ids.min' =>
-                'Minimal satu karyawan harus dipilih.',
+            'Minimal satu karyawan harus dipilih.',
 
         ]);
 
@@ -2518,7 +2449,7 @@ class AssessmentController extends Controller
                 throw ValidationException::withMessages([
 
                     'karyawan_ids' =>
-                        'Assessment harus aktif dan belum '
+                    'Assessment harus aktif dan belum '
                         . 'melewati batas waktu pengerjaan.',
 
                 ]);
@@ -2545,7 +2476,7 @@ class AssessmentController extends Controller
                 throw ValidationException::withMessages([
 
                     'karyawan_ids' =>
-                        'Jenis ujian assessment belum ditentukan.',
+                    'Jenis ujian assessment belum ditentukan.',
 
                 ]);
             }
@@ -2559,7 +2490,7 @@ class AssessmentController extends Controller
                 throw ValidationException::withMessages([
 
                     'karyawan_ids' =>
-                        'Departemen atau jabatan tujuan '
+                    'Departemen atau jabatan tujuan '
                         . 'tidak tersedia.',
 
                 ]);
@@ -2578,7 +2509,7 @@ class AssessmentController extends Controller
                 ->pluck('jabatans.id')
 
                 ->map(
-                    fn ($id) => (int) $id
+                    fn($id) => (int) $id
                 )
 
                 ->all();
@@ -2600,7 +2531,7 @@ class AssessmentController extends Controller
                 throw ValidationException::withMessages([
 
                     'karyawan_ids' =>
-                        'Jabatan tujuan tidak terdaftar '
+                    'Jabatan tujuan tidak terdaftar '
                         . 'pada departemen.',
 
                 ]);
@@ -2646,7 +2577,7 @@ class AssessmentController extends Controller
 
                     || (int) $karyawan->departemen_id
 
-                        !== (int) $exam->departemen_id
+                    !== (int) $exam->departemen_id
 
                     || !$karyawan->jabatan
 
@@ -2666,7 +2597,7 @@ class AssessmentController extends Controller
 
                         'karyawan_ids' =>
 
-                            $karyawan->nama
+                        $karyawan->nama
 
                             . ' tidak memenuhi ketentuan peserta.',
 
@@ -2692,22 +2623,21 @@ class AssessmentController extends Controller
                             $target
 
                         );
-
                 } catch (ValidationException $e) {
 
                     throw ValidationException::withMessages([
 
                         'karyawan_ids' =>
 
-                            $karyawan->nama
+                        $karyawan->nama
 
                             . ': '
 
                             . collect($e->errors())
 
-                                ->flatten()
+                            ->flatten()
 
-                                ->implode(' '),
+                            ->implode(' '),
 
                     ]);
                 }
@@ -2721,27 +2651,27 @@ class AssessmentController extends Controller
                 $pesertaTerakhir =
                     AssessmentPeserta::query()
 
-                        ->where(
+                    ->where(
 
-                            'assessment_id',
+                        'assessment_id',
 
-                            $exam->id
+                        $exam->id
 
-                        )
+                    )
 
-                        ->where(
+                    ->where(
 
-                            'karyawan_id',
+                        'karyawan_id',
 
-                            $karyawan->id
+                        $karyawan->id
 
-                        )
+                    )
 
-                        ->orderByDesc('percobaan_ke')
+                    ->orderByDesc('percobaan_ke')
 
-                        ->lockForUpdate()
+                    ->lockForUpdate()
 
-                        ->first();
+                    ->first();
 
                 /*
                 |--------------------------------------------------------------------------
@@ -2755,7 +2685,7 @@ class AssessmentController extends Controller
 
                         'karyawan_ids' =>
 
-                            $karyawan->nama
+                        $karyawan->nama
 
                             . ' belum pernah ditugaskan '
                             . 'pada assessment ini. '
@@ -2803,24 +2733,24 @@ class AssessmentController extends Controller
                     AssessmentPeserta::create([
 
                         'assessment_id' =>
-                            $exam->id,
+                        $exam->id,
 
                         'karyawan_id' =>
-                            $karyawan->id,
+                        $karyawan->id,
 
                         'percobaan_ke' =>
 
-                            (int) $pesertaTerakhir
-                                ->percobaan_ke + 1,
+                        (int) $pesertaTerakhir
+                            ->percobaan_ke + 1,
 
                         'status' =>
-                            'ditugaskan',
+                        'ditugaskan',
 
                         'waktu_mulai' =>
-                            null,
+                        null,
 
                         'waktu_selesai' =>
-                            null,
+                        null,
 
                     ]);
 
@@ -2830,14 +2760,25 @@ class AssessmentController extends Controller
                 |--------------------------------------------------------------------------
                 */
 
+                RencanaAssessment::create([
+
+                    'karyawan_id' => $karyawan->id,
+
+                    'jenis_assessment' => $exam->jenis_assessment,
+
+                    'departemen_tujuan_id' => $exam->departemen_id,
+
+                    'jabatan_asal_id' => $karyawan->jabatan_id,
+
+                    'jabatan_tujuan_id' => $exam->jabatan_id,
+
+                    'assessment_peserta_id' => $participant->id,
+                ]);
+
                 app(BlockchainService::class)
-
                     ->recordAssessmentParticipantEvent(
-
                         'assessment_peserta_ditugaskan_ulang',
-
                         $participant
-
                     );
 
                 $jumlahPeserta++;
@@ -2850,9 +2791,9 @@ class AssessmentController extends Controller
 
             $jumlahPeserta
 
-            . ' peserta berhasil ditugaskan kembali. '
+                . ' peserta berhasil ditugaskan kembali. '
 
-            . 'Hasil ujian sebelumnya tetap tersimpan.'
+                . 'Hasil ujian sebelumnya tetap tersimpan.'
 
         );
     }
@@ -2926,7 +2867,7 @@ class AssessmentController extends Controller
                 ->pluck('jabatans.id')
 
                 ->map(
-                    fn ($id) => (int) $id
+                    fn($id) => (int) $id
                 )
 
                 ->all();
@@ -2967,23 +2908,23 @@ class AssessmentController extends Controller
 
                     ->filter(
 
-                        fn ($peserta) =>
+                        fn($peserta) =>
 
-                            in_array(
+                        in_array(
 
-                                $peserta->status,
+                            $peserta->status,
 
-                                [
+                            [
 
-                                    'selesai',
+                                'selesai',
 
-                                    'dibatalkan',
+                                'dibatalkan',
 
-                                ],
+                            ],
 
-                                true
+                            true
 
-                            )
+                        )
                     );
 
                 /*
@@ -3067,7 +3008,6 @@ class AssessmentController extends Controller
                                 );
 
                             return true;
-
                         } catch (
                             ValidationException $e
                         ) {
@@ -3114,23 +3054,23 @@ class AssessmentController extends Controller
 
             ->filter(
 
-                fn (Jabatan $kandidat): bool =>
+                fn(Jabatan $kandidat): bool =>
 
-                    (int) $kandidat->level_jabatan
+                (int) $kandidat->level_jabatan
 
-                        <= (int) $jabatan->level_jabatan
+                    <= (int) $jabatan->level_jabatan
 
                     && $kandidat->namaDasar()
 
-                        === $namaDasar
+                    === $namaDasar
 
             )
 
             ->map(
 
-                fn (Jabatan $kandidat): int =>
+                fn(Jabatan $kandidat): int =>
 
-                    (int) $kandidat->getKey()
+                (int) $kandidat->getKey()
 
             )
 

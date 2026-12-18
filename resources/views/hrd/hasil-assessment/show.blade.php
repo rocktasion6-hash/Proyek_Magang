@@ -7,429 +7,495 @@
 @section('content')
 
 @php
-/*
-|--------------------------------------------------------------------------
-| DATA HASIL ASSESSMENT
-|--------------------------------------------------------------------------
-*/
+    /*
+    |--------------------------------------------------------------------------
+    | DATA HASIL ASSESSMENT
+    |--------------------------------------------------------------------------
+    */
 
-$peserta = $hasilAssessment->assessmentPeserta;
-$karyawan = $peserta->karyawan;
-$assessment = $peserta->assessment;
-$jawabans = $peserta->jawabans;
-$soals = $assessment->soals;
+    $peserta = $hasilAssessment->assessmentPeserta;
+    $karyawan = $peserta->karyawan;
+    $assessment = $peserta->assessment;
 
-$isLulus = $hasilAssessment->status === 'lulus';
+    $jawabans = $peserta->jawabans;
+    $soals = $assessment->soals;
 
-/*
-|--------------------------------------------------------------------------
-| INFORMASI JABATAN BERDASARKAN RIWAYAT ASSESSMENT
-|--------------------------------------------------------------------------
-*/
+    $isLulus = $hasilAssessment->status === 'lulus';
 
-$jabatanAwal = '-';
-$jabatanTujuan = $assessment->jabatan?->nama_jabatan ?? '-';
+    /*
+    |--------------------------------------------------------------------------
+    | INFORMASI JABATAN AWAL DAN TUJUAN
+    |--------------------------------------------------------------------------
+    |
+    | Prioritas jabatan awal:
+    |
+    | 1. Data perubahan jabatan yang sudah diterapkan.
+    | 2. Rencana assessment.
+    | 3. Riwayat jabatan pada saat ujian dimulai.
+    |
+    | Jabatan aktif karyawan tidak langsung digunakan sebagai
+    | jabatan awal karena dapat berubah setelah lulus assessment.
+    |
+    */
 
-// Prioritas: pengajuan yang disetujui untuk hasil assessment ini.
-// Jabatan asal disimpan sebelum jabatan aktif karyawan diperbarui.
-$pengajuanJabatan = $hasilAssessment
-    ->pengajuanPengembangans()
-    ->with(['jabatanAsal', 'jabatanTujuan'])
-    ->where('karyawan_id', $karyawan->id)
-    ->whereIn('jenis_pengajuan', [
-        'pemindahan_jabatan',
-        'peningkatan_skill',
-        'kenaikan_jabatan',
-    ])
-    ->where('status', 'disetujui')
-    ->orderBy('id')
-    ->first();
+    $jabatanAwal = '-';
 
-if ($pengajuanJabatan) {
-    $jabatanAwal = $pengajuanJabatan->jabatanAsal?->nama_jabatan ?? '-';
-    $jabatanTujuan = $pengajuanJabatan->jabatanTujuan?->nama_jabatan
-        ?? $jabatanTujuan;
-} else {
-    // Assessment tidak lulus atau belum disetujui:
-    // cari jabatan yang ditempati pada saat ujian dimulai.
-    $waktuUjian = $peserta->waktu_mulai
-        ?? $hasilAssessment->waktu_mulai
-        ?? $hasilAssessment->tanggal_ujian;
+    $jabatanTujuan = $assessment->jabatan?->nama_jabatan ?? '-';
 
-    if ($waktuUjian) {
-        $waktuUjian = \Carbon\Carbon::parse($waktuUjian);
-        $tanggalUjian = $waktuUjian->toDateString();
+    $pengajuanJabatan = $hasilAssessment
+        ->pengajuanPengembangans()
+        ->with([
+            'jabatanAsal',
+            'jabatanTujuan',
+        ])
+        ->where('karyawan_id', $karyawan->id)
+        ->whereIn('jenis_pengajuan', [
+            'pemindahan_jabatan',
+            'peningkatan_skill',
+            'kenaikan_jabatan',
+        ])
+        ->where('status', 'disetujui')
+        ->orderBy('id')
+        ->first();
 
-        $riwayatJabatan = $karyawan->riwayatJabatans()
-            ->with('jabatan')
-            ->whereDate('tanggal_mulai', '<=', $tanggalUjian)
-            ->where('created_at', '<=', $waktuUjian)
-            ->where(function ($query) use ($tanggalUjian) {
-                $query->whereNull('tanggal_selesai')
-                    ->orWhereDate('tanggal_selesai', '>=', $tanggalUjian);
-            })
-            ->orderByDesc('tanggal_mulai')
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
+    if ($pengajuanJabatan) {
+
+        $jabatanAwal =
+            $pengajuanJabatan->jabatanAsal?->nama_jabatan ?? '-';
+
+        $jabatanTujuan =
+            $pengajuanJabatan->jabatanTujuan?->nama_jabatan
+            ?? $jabatanTujuan;
+
+    } else {
+
+        $rencana = \App\Models\RencanaAssessment::with('jabatanAsal')
+            ->where('assessment_peserta_id', $peserta->id)
+            ->where('karyawan_id', $karyawan->id)
             ->first();
 
-        $jabatanAwal = $riwayatJabatan?->jabatan?->nama_jabatan ?? '-';
+        $waktuUjian =
+            $peserta->waktu_mulai
+            ?? $hasilAssessment->waktu_mulai
+            ?? $hasilAssessment->tanggal_ujian;
+
+        if ($rencana) {
+
+            $jabatanAwal =
+                $rencana->jabatanAsal?->nama_jabatan ?? '-';
+
+        } elseif ($waktuUjian) {
+
+            $waktuUjian = \Carbon\Carbon::parse($waktuUjian);
+
+            $tanggalUjian = $waktuUjian->toDateString();
+
+            $riwayatJabatan = $karyawan
+                ->riwayatJabatans()
+                ->with('jabatan')
+                ->whereDate(
+                    'tanggal_mulai',
+                    '<=',
+                    $tanggalUjian
+                )
+                ->where(
+                    'created_at',
+                    '<=',
+                    $waktuUjian
+                )
+                ->where(function ($query) use ($tanggalUjian) {
+
+                    $query->whereNull('tanggal_selesai')
+                        ->orWhereDate(
+                            'tanggal_selesai',
+                            '>=',
+                            $tanggalUjian
+                        );
+
+                })
+                ->orderByDesc('tanggal_mulai')
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->first();
+
+            $jabatanAwal =
+                $riwayatJabatan?->jabatan?->nama_jabatan ?? '-';
+        }
     }
-}
 
-$kategoriLabels = [
-'peraturan_perusahaan' => 'PP',
-'pengoperasian_jabatan' => 'SOP',
-'keselamatan_kerja' => 'K3',
-];
+    /*
+    |--------------------------------------------------------------------------
+    | JENIS ASSESSMENT
+    |--------------------------------------------------------------------------
+    */
 
-$kategoriNama = [
-'peraturan_perusahaan' => 'PP - Peraturan Perusahaan',
-'pengoperasian_jabatan' => 'SOP - Prosedur Pengoperasian Jabatan',
-'keselamatan_kerja' => 'K3 - Keselamatan dan Kesehatan Kerja',
-];
+    $jenisAssessmentLabels = [
+        'pemindahan_jabatan' => 'Pemindahan Jabatan',
+        'peningkatan_skill' => 'Peningkatan Skill',
+        'kenaikan_jabatan' => 'Kenaikan Jabatan',
+    ];
 
-$tipeLabels = [
-'pilihan_ganda' => 'Pilihan Ganda',
-'multi_jawaban' => 'Multi Jawaban',
-'benar_salah' => 'Benar/Salah',
-];
+    $jenisAssessment =
+        $jenisAssessmentLabels[$assessment->jenis_assessment ?? '']
+        ?? 'Assessment';
 
-$normalisasiTipe = function ($tipe) {
-return match ($tipe) {
-'pilihan_tunggal', 'pg' => 'pilihan_ganda',
-'mj' => 'multi_jawaban',
-'bs', 'true_false' => 'benar_salah',
-default => $tipe,
-};
-};
+    $ujianPengembangan = isset(
+        $jenisAssessmentLabels[$assessment->jenis_assessment ?? '']
+    );
 
-$urutanTipe = [
-'pilihan_ganda' => 1,
-'multi_jawaban' => 2,
-'benar_salah' => 3,
-];
+    /*
+    |--------------------------------------------------------------------------
+    | KATEGORI PENGETAHUAN
+    |--------------------------------------------------------------------------
+    */
 
-$urutanKategori = [
-'peraturan_perusahaan' => 1,
-'pengoperasian_jabatan' => 2,
-'keselamatan_kerja' => 3,
-];
+    $kategoriLabels = [
+        'peraturan_perusahaan' => 'PP',
+        'pengoperasian_jabatan' => 'SOP',
+        'keselamatan_kerja' => 'K3',
+    ];
 
-/*
-|--------------------------------------------------------------------------
-| CLASS TAILWIND
-|--------------------------------------------------------------------------
-*/
+    $kategoriNama = [
+        'peraturan_perusahaan' =>
+            'PP - Peraturan Perusahaan',
 
-$sectionClass = '
-box-border w-full min-w-0 max-w-full
-rounded-xl border border-[#e0e5df]
-bg-white p-4 sm:p-5
-';
+        'pengoperasian_jabatan' =>
+            'SOP - Prosedur Pengoperasian Jabatan',
 
-$sectionTitleClass = '
-relative flex min-h-[46px]
-items-center rounded-lg
-bg-[#f4f6f3]
-py-3 pl-5 pr-4
-';
+        'keselamatan_kerja' =>
+            'K3 - Keselamatan dan Kesehatan Kerja',
+    ];
 
-$sectionLineClass = '
-absolute bottom-2 top-2 left-0
-w-[5px] rounded-full
-bg-[#4c7b58]
-';
+    /*
+    |--------------------------------------------------------------------------
+    | TIPE SOAL
+    |--------------------------------------------------------------------------
+    */
 
-$buttonClass = '
-inline-flex h-10 shrink-0
-cursor-pointer items-center justify-center
-gap-2 whitespace-nowrap rounded-lg
-border px-4 text-sm font-semibold
-transition-colors duration-200
-focus-visible:outline
-focus-visible:outline-2
-focus-visible:outline-offset-2
-';
+    $tipeLabels = [
+        'pilihan_ganda' => 'Pilihan Ganda',
+        'multi_jawaban' => 'Multi Jawaban',
+        'benar_salah' => 'Benar/Salah',
+    ];
 
-$greenButtonClass = '
-border-[#4c7b58] bg-[#4c7b58]
-text-white
-hover:border-[#2c4a3e]
-hover:bg-[#2c4a3e]
-focus-visible:outline-[#4c7b58]
-';
+    $normalisasiTipe = function ($tipe) {
 
-$outlineButtonClass = '
-border-[#c9d4df] bg-white
-text-[#304c3f]
-hover:border-[#4c7b58]
-hover:bg-[#f4f6f3]
-focus-visible:outline-[#4c7b58]
-';
+        return match ($tipe) {
 
-$inputClass = '
-box-border block h-10 w-full min-w-0
-rounded-lg border border-[#dce3dc]
-bg-white px-3
-text-sm text-gray-800
-outline-none placeholder:text-gray-400
-transition-colors duration-200
-focus:border-[#4c7b58]
-focus:ring-2 focus:ring-[#4c7b58]/15
-';
+            'pilihan_tunggal', 'pg' => 'pilihan_ganda',
 
-$tableHeaderClass = '
-px-4 py-3.5 text-xs
-font-bold text-[#304c3f]
-align-middle
-';
+            'mj' => 'multi_jawaban',
 
-$tableBodyClass = '
-px-4 py-4 text-sm
-align-middle leading-relaxed
-';
+            'bs', 'true_false' => 'benar_salah',
 
-/*
-|--------------------------------------------------------------------------
-| URUTAN SOAL
-|--------------------------------------------------------------------------
-*/
+            default => $tipe,
 
-$soalTerurut = $soals
-->sortBy(function ($soal) use (
-$normalisasiTipe,
-$urutanTipe
-) {
-$tipe = $normalisasiTipe($soal->tipe_soal);
+        };
 
-return sprintf(
-'%02d-%08d',
-$urutanTipe[$tipe] ?? 99,
-$soal->pivot->nomor_soal ?? 9999
-);
-})
-->values();
+    };
 
-/*
-|--------------------------------------------------------------------------
-| REKAP KESALAHAN
-|--------------------------------------------------------------------------
-*/
+    $urutanTipe = [
+        'pilihan_ganda' => 1,
+        'multi_jawaban' => 2,
+        'benar_salah' => 3,
+    ];
 
-$rekapKesalahan = [];
+    $urutanKategori = [
+        'peraturan_perusahaan' => 1,
+        'pengoperasian_jabatan' => 2,
+        'keselamatan_kerja' => 3,
+    ];
 
-foreach ($kategoriLabels as $kategori => $label) {
-foreach ($tipeLabels as $tipe => $namaTipe) {
+    /*
+    |--------------------------------------------------------------------------
+    | URUTKAN SOAL
+    |--------------------------------------------------------------------------
+    */
 
-$rekapKesalahan[$kategori][$tipe] = [
-'benar' => 0,
-'salah' => 0,
-];
+    $soalTerurut = $soals
+        ->sortBy(function ($soal) use (
+            $normalisasiTipe,
+            $urutanTipe
+        ) {
 
-}
-}
+            $tipe = $normalisasiTipe($soal->tipe_soal);
 
-/*
-|--------------------------------------------------------------------------
-| ANALISIS POIN PENGETAHUAN
-|--------------------------------------------------------------------------
-*/
+            return sprintf(
+                '%02d-%08d',
+                $urutanTipe[$tipe] ?? 99,
+                $soal->pivot->nomor_soal ?? 9999
+            );
 
-$analisisPengetahuan = [];
+        })
+        ->values();
 
-foreach ($kategoriNama as $kategori => $nama) {
+    /*
+    |--------------------------------------------------------------------------
+    | REKAP KESALAHAN
+    |--------------------------------------------------------------------------
+    */
 
-$soalKategori = $soals
-->where('tipe_prosedur', $kategori);
+    $rekapKesalahan = [];
 
-$poinMaksimal = 0;
-$poinPeserta = 0;
+    foreach ($kategoriLabels as $kategori => $label) {
 
-foreach ($soalKategori as $soal) {
+        foreach ($tipeLabels as $tipe => $namaTipe) {
 
-$bobot = $assessment->nilaiPointUntukSoal($soal);
+            $rekapKesalahan[$kategori][$tipe] = [
+                'benar' => 0,
+                'salah' => 0,
+            ];
 
-$poinMaksimal += $bobot;
+        }
 
-$dipilih = $jawabans
-->where('soal_id', $soal->id)
-->pluck('pilihan_jawaban_id')
-->filter(fn ($id) => $id !== null)
-->map(fn ($id) => (string) $id)
-->unique()
-->sort()
-->values()
-->all();
+    }
 
-$kunci = $soal->pilihanJawabans
-->where('is_benar', true)
-->pluck('id')
-->map(fn ($id) => (string) $id)
-->unique()
-->sort()
-->values()
-->all();
+    /*
+    |--------------------------------------------------------------------------
+    | ANALISIS POIN PENGETAHUAN
+    |--------------------------------------------------------------------------
+    */
 
-$benar = count($dipilih) > 0
-&& $dipilih === $kunci;
+    $analisisPengetahuan = [];
 
-if ($benar) {
-$poinPeserta += $bobot;
-}
+    foreach ($kategoriNama as $kategori => $nama) {
 
-$tipe = $normalisasiTipe($soal->tipe_soal);
+        $soalKategori = $soals->where(
+            'tipe_prosedur',
+            $kategori
+        );
 
-if (isset($rekapKesalahan[$kategori][$tipe])) {
+        $poinMaksimal = 0;
+        $poinPeserta = 0;
 
-$status = $benar ? 'benar' : 'salah';
+        foreach ($soalKategori as $soal) {
 
-$rekapKesalahan[$kategori][$tipe][$status]++;
+            $bobot = $assessment->nilaiPointUntukSoal($soal);
 
-}
-}
+            $poinMaksimal += $bobot;
 
-$analisisPengetahuan[] = [
-'nama' => $nama,
-'maksimal' => $poinMaksimal,
-'peserta' => $poinPeserta,
-'persentase' => $poinMaksimal > 0
-? ($poinPeserta / $poinMaksimal) * 100
-: 0,
-];
+            $dipilih = $jawabans
+                ->where('soal_id', $soal->id)
+                ->pluck('pilihan_jawaban_id')
+                ->filter(fn ($id) => $id !== null)
+                ->map(fn ($id) => (string) $id)
+                ->unique()
+                ->sort()
+                ->values()
+                ->all();
 
-}
+            $kunci = $soal->pilihanJawabans
+                ->where('is_benar', true)
+                ->pluck('id')
+                ->map(fn ($id) => (string) $id)
+                ->unique()
+                ->sort()
+                ->values()
+                ->all();
 
-/*
-|--------------------------------------------------------------------------
-| DETAIL KESALAHAN JAWABAN
-|--------------------------------------------------------------------------
-*/
+            $benar =
+                count($dipilih) > 0
+                && $dipilih === $kunci;
 
-$detailKesalahan = [];
+            if ($benar) {
+                $poinPeserta += $bobot;
+            }
 
-foreach ($soalTerurut as $soal) {
+            $tipe = $normalisasiTipe($soal->tipe_soal);
 
-$kategori = $soal->tipe_prosedur;
-$tipe = $normalisasiTipe($soal->tipe_soal);
+            if (isset($rekapKesalahan[$kategori][$tipe])) {
 
-if (
-!isset($kategoriLabels[$kategori]) ||
-!isset($tipeLabels[$tipe])
-) {
-continue;
-}
+                $status = $benar ? 'benar' : 'salah';
 
-$dipilih = $jawabans
-->where('soal_id', $soal->id)
-->pluck('pilihan_jawaban_id')
-->filter(fn ($id) => $id !== null)
-->map(fn ($id) => (string) $id)
-->unique()
-->sort()
-->values()
-->all();
+                $rekapKesalahan[$kategori][$tipe][$status]++;
 
-$kunci = $soal->pilihanJawabans
-->where('is_benar', true)
-->pluck('id')
-->map(fn ($id) => (string) $id)
-->unique()
-->sort()
-->values()
-->all();
+            }
 
-if (count($dipilih) > 0 && $dipilih === $kunci) {
-continue;
-}
+        }
 
-$jawabanPeserta = $soal->pilihanJawabans
-->filter(fn ($pilihan) => in_array(
-(string) $pilihan->id,
-$dipilih,
-true
-))
-->map(fn ($pilihan) =>
-$pilihan->kode . '. ' . $pilihan->teks_jawaban
-)
-->values()
-->all();
+        $analisisPengetahuan[] = [
+            'nama' => $nama,
+            'maksimal' => $poinMaksimal,
+            'peserta' => $poinPeserta,
 
-$jawabanBenar = $soal->pilihanJawabans
-->where('is_benar', true)
-->map(fn ($pilihan) =>
-$pilihan->kode . '. ' . $pilihan->teks_jawaban
-)
-->values()
-->all();
+            'persentase' => $poinMaksimal > 0
+                ? ($poinPeserta / $poinMaksimal) * 100
+                : 0,
+        ];
 
-$grup = $tipe . '_' . $kategori;
+    }
 
-if (!isset($detailKesalahan[$grup])) {
+    /*
+    |--------------------------------------------------------------------------
+    | DETAIL KESALAHAN JAWABAN
+    |--------------------------------------------------------------------------
+    */
 
-$detailKesalahan[$grup] = [
-'tipe' => $tipe,
-'kategori' => $kategori,
-'nama' => $tipeLabels[$tipe]
-. ' - ' . $kategoriLabels[$kategori],
-'soal' => [],
-];
+    $detailKesalahan = [];
 
-}
+    foreach ($soalTerurut as $soal) {
 
-$detailKesalahan[$grup]['soal'][] = [
-'nomor' => $soal->pivot->nomor_soal ?? '-',
-'pertanyaan' => $soal->pertanyaan,
-'dipilih' => $jawabanPeserta,
-'kunci' => $jawabanBenar,
-];
+        $kategori = $soal->tipe_prosedur;
 
-}
+        $tipe = $normalisasiTipe($soal->tipe_soal);
 
-$detailKesalahan = collect($detailKesalahan)
-->sortBy(function ($item) use (
-$urutanTipe,
-$urutanKategori
-) {
-return sprintf(
-'%02d-%02d',
-$urutanTipe[$item['tipe']] ?? 99,
-$urutanKategori[$item['kategori']] ?? 99
-);
-})
-->values();
+        if (
+            !isset($kategoriLabels[$kategori])
+            || !isset($tipeLabels[$tipe])
+        ) {
+            continue;
+        }
 
-$totalKesalahan = $detailKesalahan->sum(
-fn ($grup) => count($grup['soal'])
-);
+        $dipilih = $jawabans
+            ->where('soal_id', $soal->id)
+            ->pluck('pilihan_jawaban_id')
+            ->filter(fn ($id) => $id !== null)
+            ->map(fn ($id) => (string) $id)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
 
-$totalDetailSoal = $soalTerurut
-->filter(fn ($soal) =>
-isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
-)
-->count();
+        $kunci = $soal->pilihanJawabans
+            ->where('is_benar', true)
+            ->pluck('id')
+            ->map(fn ($id) => (string) $id)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        if (
+            count($dipilih) > 0
+            && $dipilih === $kunci
+        ) {
+            continue;
+        }
+
+        $jawabanPeserta = $soal->pilihanJawabans
+            ->filter(fn ($pilihan) => in_array(
+                (string) $pilihan->id,
+                $dipilih,
+                true
+            ))
+            ->map(fn ($pilihan) =>
+                $pilihan->kode . '. ' . $pilihan->teks_jawaban
+            )
+            ->values()
+            ->all();
+
+        $jawabanBenar = $soal->pilihanJawabans
+            ->where('is_benar', true)
+            ->map(fn ($pilihan) =>
+                $pilihan->kode . '. ' . $pilihan->teks_jawaban
+            )
+            ->values()
+            ->all();
+
+        $grup = $tipe . '_' . $kategori;
+
+        if (!isset($detailKesalahan[$grup])) {
+
+            $detailKesalahan[$grup] = [
+                'tipe' => $tipe,
+                'kategori' => $kategori,
+
+                'nama' =>
+                    $tipeLabels[$tipe]
+                    . ' - '
+                    . $kategoriLabels[$kategori],
+
+                'soal' => [],
+            ];
+
+        }
+
+        $detailKesalahan[$grup]['soal'][] = [
+            'nomor' => $soal->pivot->nomor_soal ?? '-',
+            'pertanyaan' => $soal->pertanyaan,
+            'dipilih' => $jawabanPeserta,
+            'kunci' => $jawabanBenar,
+        ];
+
+    }
+
+    $detailKesalahan = collect($detailKesalahan)
+        ->sortBy(function ($item) use (
+            $urutanTipe,
+            $urutanKategori
+        ) {
+
+            return sprintf(
+                '%02d-%02d',
+                $urutanTipe[$item['tipe']] ?? 99,
+                $urutanKategori[$item['kategori']] ?? 99
+            );
+
+        })
+        ->values();
+
+    $totalKesalahan = $detailKesalahan->sum(
+        fn ($grup) => count($grup['soal'])
+    );
+
+    $totalDetailSoal = $soalTerurut
+        ->filter(fn ($soal) =>
+            isset($tipeLabels[
+                $normalisasiTipe($soal->tipe_soal)
+            ])
+        )
+        ->count();
+
+    /*
+    |--------------------------------------------------------------------------
+    | KELAS TAILWIND
+    |--------------------------------------------------------------------------
+    */
+
+    $sectionClass = 'box-border w-full min-w-0 max-w-full
+        rounded-xl border border-[#e0e5df]
+        bg-white p-4 sm:p-5';
+
+    $sectionTitleClass = 'relative flex min-h-[46px]
+        items-center rounded-lg bg-[#f4f6f3]
+        py-3 pl-5 pr-4';
+
+    $sectionLineClass = 'absolute bottom-2 left-0 top-2
+        w-[5px] rounded-full bg-[#4c7b58]';
+
+    $buttonClass = 'inline-flex h-10 shrink-0 cursor-pointer
+        items-center justify-center gap-2 rounded-lg
+        border px-4 text-sm font-semibold
+        transition-colors duration-200';
+
+    $greenButtonClass = 'border-[#4c7b58]
+        bg-[#4c7b58] text-white
+        hover:border-[#2c4a3e] hover:bg-[#2c4a3e]';
+
+    $outlineButtonClass = 'border-[#dce3dc]
+        bg-white text-[#304c3f]
+        hover:border-[#4c7b58] hover:bg-[#f4f6f3]';
+
+    $inputClass = 'box-border block h-10 min-w-0
+        rounded-lg border border-[#dce3dc]
+        bg-white px-3 text-sm text-gray-800
+        outline-none placeholder:text-gray-400
+        focus:border-[#4c7b58] focus:ring-2
+        focus:ring-[#4c7b58]/15';
 
 @endphp
 
-{{-- =========================================
-     CSS KHUSUS CETAK A4
-
-     Styling halaman tetap menggunakan Tailwind.
-     CSS ini hanya diperlukan untuk pengaturan
-     kertas dan layout induk ketika dicetak.
-========================================= --}}
-
 <style>
+    [hidden] {
+        display: none !important;
+    }
+
     @page {
         size: A4 portrait;
         margin: 12mm;
     }
 
     @media print {
-
-        /* ========================================
-           SEMBUNYIKAN NAVIGASI DAN DETAIL JAWABAN
-        ======================================== */
 
         #hrd-sidebar,
         .sidebar,
@@ -439,252 +505,90 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
             display: none !important;
         }
 
-        /* ========================================
-           RESET LAYOUT HALAMAN
-        ======================================== */
-
         html,
         body,
         #hrd-app,
         #hrd-app .main,
         #hrd-app .content {
-
-            background: white !important;
-
             width: 100% !important;
-
             max-width: none !important;
-
             min-height: 0 !important;
-
             margin: 0 !important;
-
             padding: 0 !important;
-
             overflow: visible !important;
-
+            background: white !important;
         }
 
         #detailHasilAssessmentPage {
-
             width: 100% !important;
-
             max-width: none !important;
-
             margin: 0 !important;
-
             padding: 0 !important;
-
         }
-
-        /* ========================================
-           LAPORAN UTAMA
-        ======================================== */
 
         .hasil-print-area {
-
             width: 100% !important;
-
             max-width: none !important;
-
             margin: 0 !important;
-
             padding: 0 !important;
-
             border: 0 !important;
-
             box-shadow: none !important;
-
-            break-inside: avoid;
-
         }
 
-        /* ========================================
-           BAGIAN ANALISIS
-        ======================================== */
+        .hasil-print-info {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
 
-        #detailHasilAssessmentPage>.hasil-print-section {
-
-            display: block !important;
-
-            width: 100% !important;
-
-            max-width: none !important;
-
-            margin: 14px 0 0 !important;
-
-            padding: 10px !important;
-
-            box-shadow: none !important;
-
+        .hasil-print-card {
+            break-inside: avoid;
             page-break-inside: avoid;
-
-            break-inside: avoid;
-
         }
-
-        /* ========================================
-           JUDUL ANALISIS
-        ======================================== */
-
-        .hasil-print-section h2 {
-
-            font-size: 12px !important;
-
-            line-height: 1.4 !important;
-
-        }
-
-        .hasil-print-section>p {
-
-            font-size: 9px !important;
-
-            margin-top: 8px !important;
-
-            margin-bottom: 10px !important;
-
-        }
-
-        /* ========================================
-           WRAPPER TABEL
-        ======================================== */
-
-        .hasil-print-section .overflow-x-auto {
-
-            overflow: visible !important;
-
-            width: 100% !important;
-
-        }
-
-        /* ========================================
-           TABEL ANALISIS
-        ======================================== */
-
-        .hasil-print-section table {
-
-            width: 100% !important;
-
-            min-width: 0 !important;
-
-            table-layout: fixed !important;
-
-            border-collapse: collapse !important;
-
-            font-size: 10px !important;
-
-        }
-
-        .hasil-print-section table th {
-
-            padding: 8px 6px !important;
-
-            font-size: 10px !important;
-
-            line-height: 1.4 !important;
-
-        }
-
-        .hasil-print-section table td {
-
-            padding: 8px 6px !important;
-
-            font-size: 10px !important;
-
-            line-height: 1.5 !important;
-
-            overflow-wrap: anywhere !important;
-
-        }
-
-        .hasil-print-section table td span {
-
-            font-size: 10px !important;
-
-        }
-
-        .hasil-print-section table tr {
-
-            page-break-inside: avoid;
-
-            break-inside: avoid;
-
-        }
-
-        /* ========================================
-           WARNA TETAP TERCETAK
-        ======================================== */
 
         * {
-
             -webkit-print-color-adjust: exact !important;
-
             print-color-adjust: exact !important;
-
         }
-
     }
 </style>
 
 <div id="detailHasilAssessmentPage"
-    class="box-border w-full min-w-0
-            max-w-full space-y-5 print:space-y-0">
+     class="box-border w-full min-w-0 max-w-full space-y-5">
 
     {{-- =========================================
-         LAPORAN HASIL ASSESSMENT
-
-         Hanya bagian ini yang ikut dicetak.
+         INFORMASI UTAMA HASIL ASSESSMENT
     ========================================= --}}
 
-    <section class="{{ $sectionClass }}
-                    hasil-print-area
-                    print:!m-0 print:!max-w-none
-                    print:!border-0 print:!p-0
-                    print:!shadow-none">
+    <section class="{{ $sectionClass }} hasil-print-area">
 
-        {{-- =========================================
-             TOMBOL AKSI
-        ========================================= --}}
+        {{-- TOMBOL AKSI --}}
 
-        <div class="hasil-no-print mb-5 flex
-                    flex-wrap items-center
-                    justify-end gap-2
-                    border-b border-[#e8ece8]
-                    pb-4 print:hidden">
+        <div class="hasil-no-print mb-5 flex flex-wrap
+                    items-center justify-end gap-2
+                    border-b border-[#e8ece8] pb-4">
 
-            {{-- TOMBOL KEMBALI --}}
-
-            <a
-                href="{{ route('hrd.hasil-assessment.index') }}"
-
-                class="{{ $buttonClass }}
-                       {{ $outlineButtonClass }}">
+            <a href="{{ route('hrd.hasil-assessment.index') }}"
+               class="{{ $buttonClass }} {{ $outlineButtonClass }}">
 
                 Kembali
 
             </a>
 
-            {{-- DOWNLOAD PDF --}}
+            <a href="{{ route('hrd.hasil-assessment.pdf', $hasilAssessment) }}"
+               class="{{ $buttonClass }} {{ $greenButtonClass }}">
 
-            <a
-                href="{{ route('hrd.hasil-assessment.pdf', $hasilAssessment) }}"
+                <svg aria-hidden="true"
+                     class="h-4 w-4"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
 
-                class="{{ $buttonClass }}
-                       {{ $greenButtonClass }}">
-
-                <svg
-                    aria-hidden="true"
-                    class="h-4 w-4 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round">
-
-                    <path d="M12 3v12" />
-                    <path d="m7 10 5 5 5-5" />
-                    <path d="M5 17v4h14v-4" />
+                    <path d="M12 3v12"/>
+                    <path d="m7 10 5 5 5-5"/>
+                    <path d="M5 17v4h14v-4"/>
 
                 </svg>
 
@@ -692,36 +596,23 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
             </a>
 
-            {{-- PRINT LAPORAN --}}
+            <button type="button"
+                    onclick="window.print()"
+                    class="{{ $buttonClass }} {{ $outlineButtonClass }}">
 
-            <button
-                type="button"
-                onclick="window.print()"
+                <svg aria-hidden="true"
+                     class="h-4 w-4"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
 
-                class="{{ $buttonClass }}
-                       {{ $outlineButtonClass }}">
-
-                <svg
-                    aria-hidden="true"
-                    class="h-4 w-4 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round">
-
-                    <path d="M6 9V3h12v6" />
-
-                    <rect
-                        x="3"
-                        y="9"
-                        width="18"
-                        height="10"
-                        rx="2" />
-
-                    <path d="M6 15h12v6H6z" />
-                    <path d="M17 12h.01" />
+                    <path d="M6 9V3h12v6"/>
+                    <rect x="3" y="9" width="18" height="10" rx="2"/>
+                    <path d="M6 15h12v6H6z"/>
+                    <path d="M17 12h.01"/>
 
                 </svg>
 
@@ -732,45 +623,31 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
         </div>
 
         {{-- =========================================
-             INFORMASI ASSESSMENT DAN NILAI
+             INFORMASI ASSESSMENT DAN NILAI TES
         ========================================= --}}
 
-        <div class="flex min-w-0 flex-wrap
-                    items-start justify-between
-                    gap-5 border-b
-                    border-[#e8ece8] pb-5
+        <div class="flex min-w-0 flex-wrap items-start
+                    justify-between gap-5 border-b
+                    border-[#e8ece8] pb-5">
 
-                    print:!flex-nowrap
-                    print:!gap-4">
+            <div class="min-w-0 flex-1 basis-[280px]">
 
-            {{-- INFORMASI ASSESSMENT --}}
-
-            <div class="min-w-0 flex-1
-                        basis-[280px] print:!basis-auto">
-
-                <p class="mb-2 text-xs font-semibold
-                          uppercase tracking-wide
-                          text-[#4c7b58]">
+                <p class="mb-2 text-xs font-semibold uppercase
+                          tracking-wide text-[#4c7b58]">
 
                     Laporan Hasil Assessment
 
                 </p>
 
-                <h2 class="text-xl font-bold
-                           leading-relaxed text-[#304c3f]
-                           [overflow-wrap:anywhere]
-                           sm:text-2xl print:!text-xl">
+                <h2 class="text-xl font-bold leading-relaxed
+                           text-[#304c3f] [overflow-wrap:anywhere]
+                           sm:text-2xl">
 
                     {{ $assessment->nama_assessment }}
 
                 </h2>
 
-                <div class="mt-4 grid min-w-0
-                            grid-cols-1 gap-3
-                            sm:grid-cols-2
-                            print:!grid-cols-2">
-
-                    {{-- TANGGAL UJIAN --}}
+                <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
 
                     <div>
 
@@ -778,16 +655,17 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
                             Tanggal Ujian
                         </p>
 
-                        <p class="mt-1.5 text-sm
-                                  font-semibold text-gray-800">
+                        <p class="mt-1.5 text-sm font-semibold text-gray-800">
 
-                            {{ $hasilAssessment->tanggal_ujian?->format('d M Y H:i') ?? '-' }}
+                            {{ $hasilAssessment->tanggal_ujian
+                                ? \Carbon\Carbon::parse(
+                                    $hasilAssessment->tanggal_ujian
+                                  )->format('d M Y H:i')
+                                : '-' }}
 
                         </p>
 
                     </div>
-
-                    {{-- JUMLAH SOAL --}}
 
                     <div>
 
@@ -795,10 +673,23 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
                             Jumlah Soal
                         </p>
 
-                        <p class="mt-1.5 text-sm
-                                  font-semibold text-gray-800">
+                        <p class="mt-1.5 text-sm font-semibold text-gray-800">
 
                             {{ $soals->count() }} Soal
+
+                        </p>
+
+                    </div>
+
+                    <div>
+
+                        <p class="text-xs text-gray-500">
+                            Jenis Assessment
+                        </p>
+
+                        <p class="mt-1.5 text-sm font-semibold text-gray-800">
+
+                            {{ $jenisAssessment }}
 
                         </p>
 
@@ -808,109 +699,113 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
             </div>
 
-            {{-- =========================================
-                 CARD NILAI TES
-            ========================================= --}}
+            {{-- NILAI TES --}}
 
-            <div class="box-border w-full shrink-0
-                        rounded-xl border p-4
-                        sm:w-[224px]
-
-                        print:!w-[160px]
-                        print:!break-inside-avoid
-
+            <div class="w-full rounded-xl border p-4 text-center
+                        sm:w-[170px]
                         {{ $isLulus
-                            ? 'border-[#d3e3d6] bg-[#f0f6f1]'
+                            ? 'border-[#d3e3d6] bg-[#edf3ee]'
                             : 'border-red-200 bg-red-50' }}">
 
-                <p class="text-xs font-semibold
-                          uppercase tracking-wide text-gray-500">
+                <p class="text-xs font-semibold uppercase tracking-wide
+                          {{ $isLulus
+                              ? 'text-[#4c7b58]'
+                              : 'text-red-700' }}">
 
                     Nilai Tes
 
                 </p>
 
-                <p class="mt-2 text-3xl font-bold
-                          tabular-nums print:!text-2xl
-
+                <p class="mt-2 text-4xl font-bold tabular-nums
                           {{ $isLulus
-                                ? 'text-[#4c7b58]'
-                                : 'text-red-700' }}">
+                              ? 'text-[#2c4a3e]'
+                              : 'text-red-800' }}">
 
                     {{ number_format($hasilAssessment->nilai_akhir, 2) }}
 
                 </p>
 
-                <div class="mt-3 flex items-center
-                            justify-between gap-2
-                            border-t
-                            {{ $isLulus
-                                ? 'border-[#d3e3d6]'
-                                : 'border-red-200' }}
-                            pt-3">
+                <p class="mt-2 text-xs text-gray-600">
 
-                    <span class="text-xs text-gray-500">
+                    Standar
+                    {{ number_format($hasilAssessment->standar_nilai, 2) }}
 
-                        Standar
-
-                    </span>
-
-                    <span class="text-sm font-semibold
-                                 tabular-nums text-gray-700">
-
-                        {{ number_format($hasilAssessment->standar_nilai, 2) }}
-
-                    </span>
-
-                </div>
-
-                <div class="mt-3">
-
-                    <span class="inline-flex items-center
-                                 justify-center gap-1.5
-                                 rounded-md px-2.5 py-1.5
-                                 text-xs font-semibold
-
-                                 {{ $isLulus
-                                    ? 'bg-[#4c7b58] text-white'
-                                    : 'bg-red-600 text-white' }}">
-
-                        {{ $isLulus ? 'Lulus' : 'Tidak Lulus' }}
-
-                    </span>
-
-                </div>
+                </p>
 
             </div>
 
         </div>
 
         {{-- =========================================
+             STATUS PERUBAHAN OTOMATIS
+        ========================================= --}}
+
+        @if ($ujianPengembangan && $isLulus)
+
+            @if ($pengajuanJabatan)
+
+                <div class="hasil-no-print mt-4 rounded-lg
+                            border border-[#d3e3d6]
+                            bg-[#edf3ee] px-4 py-3">
+
+                    <p class="text-sm font-semibold text-[#3b6649]">
+
+                        Perubahan jabatan telah diterapkan
+
+                    </p>
+
+                    <p class="mt-1 text-xs text-[#304c3f]">
+
+                        {{ $jabatanAwal }}
+                        &rarr;
+                        {{ $jabatanTujuan }}
+
+                    </p>
+
+                </div>
+
+            @else
+
+                <div class="hasil-no-print mt-4 rounded-lg
+                            border border-[#E3B535]
+                            bg-[#FDF6DF] px-4 py-3">
+
+                    <p class="text-sm font-semibold text-[#806719]">
+
+                        Hasil assessment lulus
+
+                    </p>
+
+                    <p class="mt-1 text-xs leading-relaxed text-[#806719]">
+
+                        Perubahan jabatan belum tercatat.
+                        Periksa kesesuaian rencana assessment,
+                        departemen, dan jabatan awal karyawan.
+
+                    </p>
+
+                </div>
+
+            @endif
+
+        @endif
+
+        {{-- =========================================
              INFORMASI KARYAWAN DAN JABATAN
         ========================================= --}}
 
-        <div class="mt-5 grid min-w-0
-                    grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))]
-                    gap-4
+        <div class="hasil-print-info mt-5 grid min-w-0
+                    grid-cols-1 gap-4 lg:grid-cols-2">
 
-                    print:!grid-cols-2
-                    print:!gap-3">
+            {{-- INFORMASI KARYAWAN --}}
 
-            {{-- =========================================
-                 INFORMASI KARYAWAN
-            ========================================= --}}
-
-            <div class="min-w-0 rounded-xl
-                        border border-[#e0e5df]
-                        bg-white p-4
-                        print:!break-inside-avoid">
+            <div class="hasil-print-card min-w-0 rounded-xl
+                        border border-[#e0e5df] bg-white p-4">
 
                 <div class="{{ $sectionTitleClass }}">
 
-                    <span
-                        aria-hidden="true"
-                        class="{{ $sectionLineClass }}">
-                    </span>
+                    <span aria-hidden="true"
+                          class="{{ $sectionLineClass }}"></span>
 
                     <h3 class="text-base font-bold text-[#304c3f]">
 
@@ -922,22 +817,16 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
                 <dl class="mt-3 divide-y divide-[#e8ece8]">
 
-                    {{-- NAMA KARYAWAN --}}
+                    <div class="grid grid-cols-5 items-start gap-3 py-3">
 
-                    <div class="grid grid-cols-5
-                                items-start gap-3 py-3">
-
-                        <dt class="col-span-2 text-sm
-                                   font-medium text-gray-500">
+                        <dt class="col-span-2 text-sm font-medium text-gray-500">
 
                             Nama Karyawan
 
                         </dt>
 
-                        <dd class="col-span-3 min-w-0
-                                   text-sm font-semibold
-                                   text-gray-800
-                                   [overflow-wrap:anywhere]">
+                        <dd class="col-span-3 min-w-0 text-sm font-semibold
+                                   text-gray-800 [overflow-wrap:anywhere]">
 
                             {{ $karyawan->nama }}
 
@@ -945,22 +834,16 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
                     </div>
 
-                    {{-- NIK --}}
+                    <div class="grid grid-cols-5 items-start gap-3 py-3">
 
-                    <div class="grid grid-cols-5
-                                items-start gap-3 py-3">
-
-                        <dt class="col-span-2 text-sm
-                                   font-medium text-gray-500">
+                        <dt class="col-span-2 text-sm font-medium text-gray-500">
 
                             NIK
 
                         </dt>
 
-                        <dd class="col-span-3 min-w-0
-                                   text-sm font-semibold
-                                   text-gray-800
-                                   [overflow-wrap:anywhere]">
+                        <dd class="col-span-3 min-w-0 text-sm font-semibold
+                                   text-gray-800 [overflow-wrap:anywhere]">
 
                             {{ $karyawan->nik }}
 
@@ -972,21 +855,15 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
             </div>
 
-            {{-- =========================================
-                 INFORMASI JABATAN
-            ========================================= --}}
+            {{-- INFORMASI JABATAN --}}
 
-            <div class="min-w-0 rounded-xl
-                        border border-[#e0e5df]
-                        bg-white p-4
-                        print:!break-inside-avoid">
+            <div class="hasil-print-card min-w-0 rounded-xl
+                        border border-[#e0e5df] bg-white p-4">
 
                 <div class="{{ $sectionTitleClass }}">
 
-                    <span
-                        aria-hidden="true"
-                        class="{{ $sectionLineClass }}">
-                    </span>
+                    <span aria-hidden="true"
+                          class="{{ $sectionLineClass }}"></span>
 
                     <h3 class="text-base font-bold text-[#304c3f]">
 
@@ -998,22 +875,16 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
                 <dl class="mt-3 divide-y divide-[#e8ece8]">
 
-                    {{-- JABATAN AWAL --}}
+                    <div class="grid grid-cols-5 items-start gap-3 py-3">
 
-                    <div class="grid grid-cols-5
-                                items-start gap-3 py-3">
-
-                        <dt class="col-span-2 text-sm
-                                   font-medium text-gray-500">
+                        <dt class="col-span-2 text-sm font-medium text-gray-500">
 
                             Jabatan Awal
 
                         </dt>
 
-                        <dd class="col-span-3 min-w-0
-                                   text-sm font-semibold
-                                   text-gray-800
-                                   [overflow-wrap:anywhere]">
+                        <dd class="col-span-3 min-w-0 text-sm font-semibold
+                                   text-gray-800 [overflow-wrap:anywhere]">
 
                             {{ $jabatanAwal }}
 
@@ -1021,22 +892,16 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
                     </div>
 
-                    {{-- JABATAN TUJUAN --}}
+                    <div class="grid grid-cols-5 items-start gap-3 py-3">
 
-                    <div class="grid grid-cols-5
-                                items-start gap-3 py-3">
-
-                        <dt class="col-span-2 text-sm
-                                   font-medium text-gray-500">
+                        <dt class="col-span-2 text-sm font-medium text-gray-500">
 
                             Jabatan Tujuan
 
                         </dt>
 
-                        <dd class="col-span-3 min-w-0
-                                   text-sm font-semibold
-                                   text-gray-800
-                                   [overflow-wrap:anywhere]">
+                        <dd class="col-span-3 min-w-0 text-sm font-semibold
+                                   text-gray-800 [overflow-wrap:anywhere]">
 
                             {{ $jabatanTujuan }}
 
@@ -1056,18 +921,12 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
          ANALISIS KESALAHAN PER TIPE JAWABAN
     ========================================= --}}
 
-    <section class="{{ $sectionClass }}
-                hasil-print-section
-                print:!p-3
-                print:!rounded-lg
-                print:!break-inside-avoid">
+    <section class="{{ $sectionClass }} hasil-no-print">
 
         <div class="{{ $sectionTitleClass }}">
 
-            <span
-                aria-hidden="true"
-                class="{{ $sectionLineClass }}">
-            </span>
+            <span aria-hidden="true"
+                  class="{{ $sectionLineClass }}"></span>
 
             <h2 class="text-base font-bold text-[#304c3f]">
 
@@ -1077,32 +936,22 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
         </div>
 
-        <p class="mb-4 mt-4 text-sm
-                  leading-relaxed text-gray-500">
+        <p class="mt-3 text-sm leading-relaxed text-gray-500">
 
-            Jumlah jawaban benar dan salah
-            berdasarkan kategori PP, SOP, dan K3.
+            Jumlah jawaban benar dan salah berdasarkan kategori PP, SOP, dan K3.
 
         </p>
 
-        {{-- TABEL ANALISIS KESALAHAN --}}
+        <div class="mt-4 w-full overflow-x-auto">
 
-        <div class="w-full min-w-0 overflow-x-auto
-                    rounded-lg border border-[#e0e5df]
-                    [scrollbar-width:thin]
-                    [scrollbar-color:#c4d0c7_#f4f6f3]">
-
-            <table class="w-full min-w-[650px]
-                          table-fixed border-collapse
-                          text-sm">
+            <table class="w-full min-w-[600px] border-collapse text-sm">
 
                 <thead class="bg-[#f4f6f3]">
 
                     <tr>
 
-                        <th scope="col"
-                            class="{{ $tableHeaderClass }}
-                                   w-[18%] text-left">
+                        <th class="border border-[#e0e5df] px-4 py-3
+                                   text-left text-xs font-bold text-[#304c3f]">
 
                             Kategori
 
@@ -1110,13 +959,12 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
                         @foreach ($tipeLabels as $tipe => $label)
 
-                        <th scope="col"
-                            class="{{ $tableHeaderClass }}
-                                       text-center">
+                            <th class="border border-[#e0e5df] px-4 py-3
+                                       text-center text-xs font-bold text-[#304c3f]">
 
-                            {{ $label }}
+                                {{ $label }}
 
-                        </th>
+                            </th>
 
                         @endforeach
 
@@ -1124,63 +972,47 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
                 </thead>
 
-                <tbody class="divide-y divide-[#e8ece8]">
+                <tbody>
 
                     @foreach ($kategoriLabels as $kategori => $nama)
 
-                    <tr class="transition-colors
-                                   duration-150
-                                   hover:bg-[#fafbf9]">
+                        <tr class="hover:bg-[#fafbf9]">
 
-                        <td class="{{ $tableBodyClass }}
-                                       font-semibold
-                                       text-[#304c3f]">
+                            <td class="border border-[#e0e5df]
+                                       px-4 py-4 font-semibold text-[#304c3f]">
 
-                            {{ $nama }}
+                                {{ $nama }}
 
-                        </td>
+                            </td>
 
-                        @foreach ($tipeLabels as $tipe => $label)
+                            @foreach ($tipeLabels as $tipe => $label)
 
-                        @php
-                        $rekap = $rekapKesalahan[$kategori][$tipe];
-                        @endphp
+                                @php
+                                    $rekap = $rekapKesalahan[$kategori][$tipe];
+                                @endphp
 
-                        <td class="{{ $tableBodyClass }}
-                                           text-center">
+                                <td class="border border-[#e0e5df] px-4 py-4 text-center">
 
-                            <div class="flex flex-col
-                                                items-center
-                                                justify-center gap-1">
+                                    <div class="text-xs font-semibold text-[#4c7b58]">
 
-                                <span class="text-sm
-                                                     font-medium
-                                                     tabular-nums
-                                                     text-[#4c7b58]">
+                                        {{ $rekap['benar'] }} Benar
 
-                                    {{ $rekap['benar'] }} Benar
+                                    </div>
 
-                                </span>
+                                    <div class="mt-1 text-xs font-semibold
+                                                {{ $rekap['salah'] > 0
+                                                    ? 'text-red-700'
+                                                    : 'text-gray-500' }}">
 
-                                <span class="text-sm
-                                                     font-medium
-                                                     tabular-nums
+                                        {{ $rekap['salah'] }} Salah
 
-                                                     {{ $rekap['salah'] > 0
-                                                        ? 'text-red-600'
-                                                        : 'text-gray-500' }}">
+                                    </div>
 
-                                    {{ $rekap['salah'] }} Salah
+                                </td>
 
-                                </span>
+                            @endforeach
 
-                            </div>
-
-                        </td>
-
-                        @endforeach
-
-                    </tr>
+                        </tr>
 
                     @endforeach
 
@@ -1196,18 +1028,12 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
          ANALISIS POIN PENGETAHUAN
     ========================================= --}}
 
-    <section class="{{ $sectionClass }}
-                    hasil-print-section
-                    print:!p-3
-                    print:!rounded-lg
-                    print:!break-inside-avoid">
+    <section class="{{ $sectionClass }} hasil-no-print">
 
         <div class="{{ $sectionTitleClass }}">
 
-            <span
-                aria-hidden="true"
-                class="{{ $sectionLineClass }}">
-            </span>
+            <span aria-hidden="true"
+                  class="{{ $sectionLineClass }}"></span>
 
             <h2 class="text-base font-bold text-[#304c3f]">
 
@@ -1217,59 +1043,43 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
         </div>
 
-        <p class="mb-4 mt-4 text-sm
-                  leading-relaxed text-gray-500">
+        <p class="mt-3 text-sm leading-relaxed text-gray-500">
 
-            Rincian pencapaian poin berdasarkan
-            kategori pengetahuan.
+            Rincian pencapaian poin berdasarkan kategori pengetahuan.
 
         </p>
 
-        <div class="w-full min-w-0 overflow-x-auto
-                    rounded-lg border border-[#e0e5df]
-                    [scrollbar-width:thin]
-                    [scrollbar-color:#c4d0c7_#f4f6f3]">
+        <div class="mt-4 w-full overflow-x-auto">
 
-            <table class="w-full min-w-[720px]
-                          table-fixed border-collapse
-                          text-sm">
-
-                <colgroup>
-
-                    <col class="w-[40%]">
-                    <col class="w-[15%]">
-                    <col class="w-[15%]">
-                    <col class="w-[30%]">
-
-                </colgroup>
+            <table class="w-full min-w-[620px] border-collapse text-sm">
 
                 <thead class="bg-[#f4f6f3]">
 
                     <tr>
 
-                        <th scope="col"
-                            class="{{ $tableHeaderClass }} text-left">
+                        <th class="border border-[#e0e5df] px-4 py-3
+                                   text-left text-xs font-bold text-[#304c3f]">
 
                             Kategori Pengetahuan
 
                         </th>
 
-                        <th scope="col"
-                            class="{{ $tableHeaderClass }} text-center">
+                        <th class="border border-[#e0e5df] px-4 py-3
+                                   text-center text-xs font-bold text-[#304c3f]">
 
                             Poin Maksimal
 
                         </th>
 
-                        <th scope="col"
-                            class="{{ $tableHeaderClass }} text-center">
+                        <th class="border border-[#e0e5df] px-4 py-3
+                                   text-center text-xs font-bold text-[#304c3f]">
 
                             Poin Peserta
 
                         </th>
 
-                        <th scope="col"
-                            class="{{ $tableHeaderClass }} text-center">
+                        <th class="border border-[#e0e5df] px-4 py-3
+                                   text-center text-xs font-bold text-[#304c3f]">
 
                             Persentase
 
@@ -1279,100 +1089,43 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
                 </thead>
 
-                <tbody class="divide-y divide-[#e8ece8]">
+                <tbody>
 
                     @foreach ($analisisPengetahuan as $item)
 
-                    <tr class="transition-colors
-                                   hover:bg-[#fafbf9]">
+                        <tr class="hover:bg-[#fafbf9]">
 
-                        {{-- KATEGORI --}}
+                            <td class="border border-[#e0e5df] px-4 py-4
+                                       font-medium text-gray-700">
 
-                        <td class="{{ $tableBodyClass }}
-                                       font-medium text-gray-800
-                                       [overflow-wrap:anywhere]">
+                                {{ $item['nama'] }}
 
-                            {{ $item['nama'] }}
+                            </td>
 
-                        </td>
+                            <td class="border border-[#e0e5df] px-4 py-4
+                                       text-center tabular-nums text-gray-700">
 
-                        {{-- POIN MAKSIMAL --}}
+                                {{ number_format($item['maksimal'], 2) }}
 
-                        <td class="{{ $tableBodyClass }}
-                                       text-center tabular-nums
-                                       text-gray-700">
+                            </td>
 
-                            {{ number_format($item['maksimal'], 2) }}
+                            <td class="border border-[#e0e5df] px-4 py-4
+                                       text-center font-semibold tabular-nums
+                                       text-[#304c3f]">
 
-                        </td>
+                                {{ number_format($item['peserta'], 2) }}
 
-                        {{-- POIN PESERTA --}}
+                            </td>
 
-                        <td class="{{ $tableBodyClass }}
-                                       text-center font-semibold
-                                       tabular-nums text-[#304c3f]">
+                            <td class="border border-[#e0e5df] px-4 py-4
+                                       text-center font-semibold tabular-nums
+                                       text-[#304c3f]">
 
-                            {{ number_format($item['peserta'], 2) }}
+                                {{ number_format($item['persentase'], 2) }}%
 
-                        </td>
+                            </td>
 
-                        {{-- PERSENTASE DAN PROGRESS BAR --}}
-
-                        <td class="{{ $tableBodyClass }}">
-
-                            <div class="mx-auto w-full
-                                            max-w-[210px] space-y-2">
-
-                                <div class="flex items-center
-                                                justify-end">
-
-                                    <span class="text-xs
-                                                     font-semibold
-                                                     tabular-nums
-                                                     text-[#304c3f]">
-
-                                        {{ number_format($item['persentase'], 2) }}%
-
-                                    </span>
-
-                                </div>
-
-                                <svg
-                                    role="img"
-
-                                    aria-label="Pencapaian {{ number_format($item['persentase'], 2) }} persen"
-
-                                    class="block h-2 w-full"
-
-                                    viewBox="0 0 100 8"
-
-                                    preserveAspectRatio="none">
-
-                                    <rect
-                                        x="0"
-                                        y="0"
-                                        width="100"
-                                        height="8"
-                                        rx="2"
-                                        fill="#e8eee9" />
-
-                                    <rect
-                                        x="0"
-                                        y="0"
-
-                                        width="{{ max(0, min(100, $item['persentase'])) }}"
-
-                                        height="8"
-                                        rx="2"
-                                        fill="#4c7b58" />
-
-                                </svg>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
+                        </tr>
 
                     @endforeach
 
@@ -1388,16 +1141,12 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
          DETAIL KESALAHAN JAWABAN
     ========================================= --}}
 
-    <section class="{{ $sectionClass }}
-                    hasil-no-print print:hidden">
+    <section class="{{ $sectionClass }} hasil-no-print">
 
-        <div class="{{ $sectionTitleClass }}
-                    flex-wrap justify-between gap-3">
+        <div class="{{ $sectionTitleClass }}">
 
-            <span
-                aria-hidden="true"
-                class="{{ $sectionLineClass }}">
-            </span>
+            <span aria-hidden="true"
+                  class="{{ $sectionLineClass }}"></span>
 
             <h2 class="text-base font-bold text-[#304c3f]">
 
@@ -1405,286 +1154,138 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
             </h2>
 
-            <span class="text-xs font-semibold
-                         tabular-nums
-
-                         {{ $totalKesalahan > 0
-                            ? 'text-red-600'
-                            : 'text-gray-500' }}">
-
-                {{ $totalKesalahan }} Jawaban Salah
-
-            </span>
-
         </div>
 
-        <p class="mb-4 mt-4 text-sm
-                  leading-relaxed text-gray-500">
+        <p class="mt-3 text-sm leading-relaxed text-gray-500">
 
-            Klik kategori untuk melihat
-            soal yang dijawab salah.
+            Jumlah soal yang dijawab salah atau tidak dijawab:
+            <strong class="text-[#304c3f]">{{ $totalKesalahan }}</strong>.
 
         </p>
 
-        <div class="space-y-3">
+        <div class="mt-4 space-y-4">
 
             @forelse ($detailKesalahan as $grup)
 
-            <details class="group/kesalahan min-w-0
-                                overflow-hidden rounded-lg
-                                border border-[#e0e5df]
-                                bg-white">
+                <div class="overflow-hidden rounded-xl
+                            border border-[#e0e5df]">
 
-                {{-- =========================================
-                         HEADER ACCORDION
-                    ========================================= --}}
+                    <div class="flex flex-wrap items-center
+                                justify-between gap-2
+                                bg-[#f4f6f3] px-4 py-3">
 
-                <summary class="cursor-pointer
-                                    list-none bg-[#fafbf9]
-                                    px-4 py-4
-                                    transition-colors duration-200
-                                    hover:bg-[#f4f6f3]
-                                    group-open/kesalahan:bg-[#f4f6f3]
-                                    [&::-webkit-details-marker]:hidden">
+                        <h3 class="text-sm font-bold text-[#304c3f]">
 
-                    <div class="flex min-w-0
-                                    flex-wrap items-center
-                                    justify-between gap-3">
+                            {{ $grup['nama'] }}
 
-                        <div class="flex min-w-0
-                                        flex-wrap
-                                        items-center gap-3">
+                        </h3>
 
-                            <span class="text-sm font-semibold
-                                             text-[#304c3f]">
+                        <span class="rounded-md border border-red-200
+                                     bg-red-50 px-3 py-1
+                                     text-xs font-semibold text-red-700">
 
-                                {{ $grup['nama'] }}
+                            {{ count($grup['soal']) }} Salah
 
-                            </span>
-
-                            <span class="text-xs font-medium
-                                             tabular-nums text-red-600">
-
-                                {{ count($grup['soal']) }} Salah
-
-                            </span>
-
-                        </div>
-
-                        <div class="flex shrink-0
-                                        items-center gap-2
-                                        text-[#4c7b58]">
-
-                            <span class="text-xs font-semibold
-                                             group-open/kesalahan:hidden">
-
-                                Lihat Detail
-
-                            </span>
-
-                            <span class="hidden text-xs font-semibold
-                                             group-open/kesalahan:inline">
-
-                                Tutup Detail
-
-                            </span>
-
-                            <svg
-                                aria-hidden="true"
-
-                                class="h-4 w-4
-                                           transition-transform
-                                           duration-200
-                                           group-open/kesalahan:rotate-180
-                                           motion-reduce:!transition-none"
-
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round">
-
-                                <path d="m6 9 6 6 6-6" />
-
-                            </svg>
-
-                        </div>
+                        </span>
 
                     </div>
 
-                </summary>
+                    <div class="divide-y divide-[#e8ece8]">
 
-                {{-- =========================================
-                         ISI ACCORDION
-                    ========================================= --}}
+                        @foreach ($grup['soal'] as $item)
 
-                <div class="space-y-3 border-t
-                                border-[#e0e5df]
-                                bg-[#fafbf9] p-4">
+                            <article class="space-y-3 p-4">
 
-                    @foreach ($grup['soal'] as $item)
+                                <p class="text-sm font-bold text-[#304c3f]">
 
-                    <article class="min-w-0 rounded-lg
-                                            border border-[#e0e5df]
-                                            bg-white p-4">
-
-                        {{-- NOMOR SOAL --}}
-
-                        <p class="text-xs font-semibold
-                                          text-[#4c7b58]">
-
-                            Soal Nomor {{ $item['nomor'] }}
-
-                        </p>
-
-                        {{-- PERTANYAAN --}}
-
-                        <p class="mt-2 text-sm
-                                          font-medium leading-6
-                                          text-gray-800
-                                          whitespace-pre-line
-                                          [overflow-wrap:anywhere]">
-
-                            {{ $item['pertanyaan'] }}
-
-                        </p>
-
-                        <div class="mt-4 grid min-w-0
-                                            grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]
-                                            gap-3">
-
-                            {{-- JAWABAN PESERTA --}}
-
-                            <div class="min-w-0 rounded-lg
-                                                border border-red-200
-                                                bg-red-50 p-4">
-
-                                <p class="mb-3 text-xs
-                                                  font-semibold text-red-700">
-
-                                    Jawaban Peserta
+                                    Soal No. {{ $item['nomor'] }}
 
                                 </p>
 
-                                <div class="space-y-2">
+                                <p class="whitespace-pre-line text-sm
+                                          leading-6 text-gray-800">
+
+                                    {{ $item['pertanyaan'] }}
+
+                                </p>
+
+                                <div>
+
+                                    <p class="text-xs font-semibold text-gray-500">
+
+                                        Jawaban Karyawan
+
+                                    </p>
 
                                     @forelse ($item['dipilih'] as $jawaban)
 
-                                    <p class="text-sm
-                                                          leading-relaxed
-                                                          text-red-800
-                                                          [overflow-wrap:anywhere]">
+                                        <p class="mt-1 text-sm text-red-700">
 
-                                        {{ $jawaban }}
+                                            {{ $jawaban }}
 
-                                    </p>
+                                        </p>
 
                                     @empty
 
-                                    <p class="text-sm text-red-700">
+                                        <p class="mt-1 text-sm text-gray-500">
 
-                                        Tidak dijawab
+                                            Tidak Dijawab
 
-                                    </p>
+                                        </p>
 
                                     @endforelse
 
                                 </div>
 
-                            </div>
+                                <div>
 
-                            {{-- JAWABAN YANG BENAR --}}
+                                    <p class="text-xs font-semibold text-gray-500">
 
-                            <div class="min-w-0 rounded-lg
-                                                border border-[#d7e6d9]
-                                                bg-[#f0f6f1] p-4">
+                                        Kunci Jawaban
 
-                                <p class="mb-3 text-xs
-                                                  font-semibold
-                                                  text-[#304c3f]">
-
-                                    Jawaban yang Benar
-
-                                </p>
-
-                                <div class="space-y-2">
+                                    </p>
 
                                     @forelse ($item['kunci'] as $jawaban)
 
-                                    <p class="text-sm
-                                                          leading-relaxed
-                                                          text-[#304c3f]
-                                                          [overflow-wrap:anywhere]">
+                                        <p class="mt-1 text-sm font-medium
+                                                  text-[#3b6649]">
 
-                                        {{ $jawaban }}
+                                            {{ $jawaban }}
 
-                                    </p>
+                                        </p>
 
                                     @empty
 
-                                    <p class="text-sm text-gray-500">
+                                        <p class="mt-1 text-sm text-gray-500">
 
-                                        Kunci jawaban tidak tersedia.
+                                            Kunci jawaban tidak tersedia.
 
-                                    </p>
+                                        </p>
 
                                     @endforelse
 
                                 </div>
 
-                            </div>
+                            </article>
 
-                        </div>
+                        @endforeach
 
-                    </article>
-
-                    @endforeach
+                    </div>
 
                 </div>
 
-            </details>
-
             @empty
 
-            <div class="rounded-lg border
-                            border-[#e0e5df]
-                            bg-[#fafbf9] px-5 py-8
-                            text-center">
+                <div class="rounded-lg border border-[#e0e5df]
+                            bg-[#fafbf9] px-4 py-6 text-center">
 
-                <svg
-                    aria-hidden="true"
+                    <p class="text-sm text-gray-500">
 
-                    class="mx-auto mb-3 h-9 w-9
-                               text-[#4c7b58]"
+                        Tidak ada kesalahan jawaban pada kategori yang dianalisis.
 
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round">
+                    </p>
 
-                    <circle cx="12" cy="12" r="9" />
-
-                    <path d="m8 12 3 3 5-6" />
-
-                </svg>
-
-                <p class="text-sm font-semibold text-[#304c3f]">
-
-                    Tidak ditemukan jawaban salah.
-
-                </p>
-
-                <p class="mt-1 text-xs text-gray-500">
-
-                    Tidak ada kesalahan pada soal
-                    yang dapat dianalisis.
-
-                </p>
-
-            </div>
+                </div>
 
             @endforelse
 
@@ -1696,139 +1297,74 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
          DETAIL SELURUH JAWABAN
     ========================================= --}}
 
-    <section class="{{ $sectionClass }}
-                    hasil-no-print print:hidden">
+    <section class="{{ $sectionClass }} hasil-no-print">
 
-        {{-- =========================================
-             HEADER DAN LIVE FILTER
-        ========================================= --}}
+        <div class="flex min-w-0 flex-wrap items-center
+                    justify-between gap-3">
 
-        <div class="{{ $sectionTitleClass }}
-                    flex-wrap justify-between
-                    gap-x-4 gap-y-3">
+            <div class="{{ $sectionTitleClass }}">
 
-            <span
-                aria-hidden="true"
-                class="{{ $sectionLineClass }}">
-            </span>
+                <span aria-hidden="true"
+                      class="{{ $sectionLineClass }}"></span>
 
-            <h2 class="shrink-0 text-base
-                       font-bold text-[#304c3f]">
+                <h2 class="text-base font-bold text-[#304c3f]">
 
-                Detail Jawaban
+                    Detail Jawaban
 
-            </h2>
+                </h2>
 
-            {{-- =========================================
-                 FORM FILTER OTOMATIS
-            ========================================= --}}
+            </div>
 
-            <div class="flex min-w-0 flex-1
-                        basis-[400px] flex-wrap
-                        items-center justify-end gap-2">
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
 
-                {{-- LIVE SEARCH PERTANYAAN --}}
+                {{-- PENCARIAN SOAL --}}
 
-                <div class="relative min-w-0
-                            flex-1 basis-[180px]
-                            max-w-[260px]">
+                <input type="search"
+                       id="searchDetailJawaban"
+                       placeholder="Cari soal..."
+                       aria-label="Cari nomor atau pertanyaan soal"
+                       autocomplete="off"
+                       class="{{ $inputClass }} w-[200px]">
 
-                    <svg
-                        aria-hidden="true"
+                {{-- FILTER TIPE --}}
 
-                        class="pointer-events-none absolute
-                               left-3 top-1/2 h-4 w-4
-                               -translate-y-1/2
-                               text-gray-400"
+                <select id="filterTipeSoal"
+                        aria-label="Filter tipe soal"
+                        class="{{ $inputClass }} w-[145px] cursor-pointer">
 
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8">
-
-                        <circle cx="11" cy="11" r="7" />
-
-                        <path d="m16 16 4 4"
-                            stroke-linecap="round" />
-
-                    </svg>
-
-                    <input
-                        type="search"
-                        id="searchDetailJawaban"
-                        autocomplete="off"
-
-                        aria-label="Cari nomor atau pertanyaan soal"
-
-                        placeholder="Cari soal..."
-
-                        class="{{ $inputClass }} !pl-9">
-
-                </div>
-
-                {{-- FILTER TIPE SOAL --}}
-
-                <select
-                    id="filterTipeSoal"
-                    aria-label="Filter tipe soal"
-
-                    class="{{ $inputClass }}
-                           !w-[145px] cursor-pointer">
-
-                    <option value="">
-
-                        Semua Tipe
-
-                    </option>
+                    <option value="">Semua Tipe</option>
 
                     @foreach ($tipeLabels as $tipe => $label)
 
-                    <option value="{{ $tipe }}">
+                        <option value="{{ $tipe }}">
 
-                        {{ $label }}
+                            {{ $label }}
 
-                    </option>
+                        </option>
 
                     @endforeach
 
                 </select>
 
-                {{-- FILTER STATUS JAWABAN --}}
+                {{-- FILTER STATUS --}}
 
-                <select
-                    id="filterStatusJawaban"
-                    aria-label="Filter status jawaban"
+                <select id="filterStatusJawaban"
+                        aria-label="Filter status jawaban"
+                        class="{{ $inputClass }} w-[140px] cursor-pointer">
 
-                    class="{{ $inputClass }}
-                           !w-[135px] cursor-pointer">
+                    <option value="">Semua Status</option>
 
-                    <option value="">
-                        Semua Status
-                    </option>
+                    <option value="benar">Benar</option>
 
-                    <option value="benar">
-                        Benar
-                    </option>
+                    <option value="salah">Salah</option>
 
-                    <option value="salah">
-                        Salah
-                    </option>
-
-                    <option value="tidak_dijawab">
-                        Tidak Dijawab
-                    </option>
+                    <option value="tidak_dijawab">Tidak Dijawab</option>
 
                 </select>
 
-                {{-- TOMBOL RESET --}}
-
-                <button
-                    type="button"
-                    id="resetDetailJawaban"
-
-                    class="{{ $buttonClass }}
-                           {{ $outlineButtonClass }}
-                           w-[76px]">
+                <button type="button"
+                        id="resetDetailJawaban"
+                        class="{{ $buttonClass }} {{ $outlineButtonClass }}">
 
                     Reset
 
@@ -1838,27 +1374,20 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
         </div>
 
-        {{-- DESKRIPSI DAN JUMLAH HASIL --}}
+        <div class="mb-4 mt-4 flex flex-wrap items-center
+                    justify-between gap-2">
 
-        <div class="mb-5 mt-4 flex min-w-0
-                    flex-wrap items-center
-                    justify-between gap-3">
+            <p class="text-sm text-gray-500">
 
-            <p class="text-sm leading-relaxed text-gray-500">
-
-                Seluruh soal dan jawaban peserta
-                berdasarkan tipe soal.
+                Seluruh soal dan jawaban peserta berdasarkan tipe soal.
 
             </p>
 
-            <span
-                id="jumlahDetailJawaban"
-                role="status"
-                aria-live="polite"
-
-                class="rounded-md bg-[#e8eee9]
-                       px-3 py-1.5 text-xs font-semibold
-                       tabular-nums text-[#304c3f]">
+            <span id="jumlahDetailJawaban"
+                  role="status"
+                  aria-live="polite"
+                  class="rounded-md bg-[#e8eee9] px-3 py-1.5
+                         text-xs font-semibold text-[#304c3f]">
 
                 {{ $totalDetailSoal }} Soal
 
@@ -1866,381 +1395,241 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 
         </div>
 
-        {{-- =========================================
-             DAFTAR SOAL
-        ========================================= --}}
-
-        <div id="detailJawabanContainer"
-            class="min-w-0 space-y-6">
+        <div id="detailJawabanContainer" class="space-y-6">
 
             @foreach ($tipeLabels as $kodeTipe => $namaTipe)
 
-            @php
-            $soalTipe = $soalTerurut->filter(
-            fn ($soal) =>
-            $normalisasiTipe($soal->tipe_soal) === $kodeTipe
-            );
-            @endphp
+                @php
+                    $soalTipe = $soalTerurut->filter(
+                        fn ($soal) =>
+                            $normalisasiTipe($soal->tipe_soal) === $kodeTipe
+                    );
+                @endphp
 
-            @if ($soalTipe->isNotEmpty())
+                @if ($soalTipe->isNotEmpty())
 
-            <section
-                data-grup-tipe
+                    <section data-grup-tipe class="space-y-3">
 
-                class="min-w-0
-                               [&[hidden]]:!hidden">
+                        <div class="{{ $sectionTitleClass }}">
 
-                {{-- =========================================
-                             JUDUL TIPE SOAL
-                        ========================================= --}}
+                            <span aria-hidden="true"
+                                  class="{{ $sectionLineClass }}"></span>
 
-                <div class="mb-4 flex min-w-0
-                                    items-center justify-between
-                                    gap-3 rounded-lg
-                                    border border-[#e0e5df]
-                                    bg-[#f4f6f3]
-                                    px-4 py-3">
+                            <h3 class="text-sm font-bold text-[#304c3f]">
 
-                    <h3 class="text-sm font-semibold
-                                       text-[#304c3f]">
+                                {{ $namaTipe }}
 
-                        {{ $namaTipe }}
-
-                    </h3>
-
-                    <span
-                        data-jumlah-grup
-
-                        class="shrink-0 text-xs
-                                       font-medium text-gray-500">
-
-                        {{ $soalTipe->count() }} Soal
-
-                    </span>
-
-                </div>
-
-                <div class="min-w-0 space-y-3">
-
-                    @foreach ($soalTipe as $soal)
-
-                    @php
-
-                    $pilihanDipilih = $jawabans
-                    ->where('soal_id', $soal->id)
-                    ->pluck('pilihan_jawaban_id')
-                    ->filter(fn ($id) => $id !== null)
-                    ->map(fn ($id) => (string) $id)
-                    ->unique()
-                    ->sort()
-                    ->values()
-                    ->all();
-
-                    $pilihanBenar = $soal->pilihanJawabans
-                    ->where('is_benar', true)
-                    ->pluck('id')
-                    ->map(fn ($id) => (string) $id)
-                    ->unique()
-                    ->sort()
-                    ->values()
-                    ->all();
-
-                    $jawabanBenar =
-                    count($pilihanDipilih) > 0
-                    && $pilihanDipilih === $pilihanBenar;
-
-                    $tidakDijawab = empty($pilihanDipilih);
-
-                    $nomorSoal =
-                    $soal->pivot->nomor_soal
-                    ?? $loop->iteration;
-
-                    $statusJawaban = $tidakDijawab
-                    ? 'tidak_dijawab'
-                    : ($jawabanBenar ? 'benar' : 'salah');
-
-                    @endphp
-
-                    {{-- =========================================
-                                     CARD SOAL
-                                ========================================= --}}
-
-                    <article
-                        data-detail-soal
-
-                        data-nomor="{{ $nomorSoal }}"
-
-                        data-pertanyaan="{{ $soal->pertanyaan }}"
-
-                        data-tipe="{{ $kodeTipe }}"
-
-                        data-status="{{ $statusJawaban }}"
-
-                        class="min-w-0 overflow-hidden
-                                           rounded-lg border
-                                           border-[#e0e5df] bg-white
-                                           [&[hidden]]:!hidden">
-
-                        {{-- HEADER CARD SOAL --}}
-
-                        <div class="flex min-w-0
-                                                flex-wrap items-center
-                                                justify-between gap-3
-                                                border-b
-                                                border-[#e0e5df]
-                                                bg-[#fafbf9]
-                                                px-4 py-3">
-
-                            <div class="flex min-w-0
-                                                    flex-wrap
-                                                    items-center gap-3">
-
-                                <span class="text-sm
-                                                         font-bold
-                                                         text-[#304c3f]">
-
-                                    Soal {{ $nomorSoal }}
-
-                                </span>
-
-                                <span class="text-xs
-                                                         text-gray-500">
-
-                                    {{ $kategoriLabels[$soal->tipe_prosedur]
-                                                    ?? $soal->tipe_prosedur }}
-
-                                </span>
-
-                            </div>
-
-                            {{-- STATUS JAWABAN --}}
-
-                            <span class="inline-flex
-                                                     min-h-[26px]
-                                                     items-center
-                                                     justify-center
-                                                     rounded-md border
-                                                     px-3 py-1
-                                                     text-xs font-semibold
-
-                                                     {{ $jawabanBenar
-                                                        ? 'border-[#d3e3d6] bg-[#edf3ee] text-[#4c7b58]'
-                                                        : 'border-red-200 bg-red-50 text-red-700' }}">
-
-                                {{ $tidakDijawab
-                                                ? 'Tidak Dijawab'
-                                                : ($jawabanBenar ? 'Benar' : 'Salah') }}
-
-                            </span>
+                            </h3>
 
                         </div>
 
-                        {{-- =========================================
-                                         PERTANYAAN DAN PILIHAN
-                                    ========================================= --}}
+                        @foreach ($soalTipe as $soal)
 
-                        <div class="min-w-0 p-4">
+                            @php
+                                $pilihanDipilih = $jawabans
+                                    ->where('soal_id', $soal->id)
+                                    ->pluck('pilihan_jawaban_id')
+                                    ->filter(fn ($id) => $id !== null)
+                                    ->map(fn ($id) => (string) $id)
+                                    ->unique()
+                                    ->sort()
+                                    ->values()
+                                    ->all();
 
-                            {{-- PERTANYAAN --}}
+                                $pilihanBenar = $soal->pilihanJawabans
+                                    ->where('is_benar', true)
+                                    ->pluck('id')
+                                    ->map(fn ($id) => (string) $id)
+                                    ->unique()
+                                    ->sort()
+                                    ->values()
+                                    ->all();
 
-                            <p class="mb-4 text-sm
-                                                  font-medium
-                                                  leading-6
-                                                  text-gray-800
-                                                  whitespace-pre-line
-                                                  [overflow-wrap:anywhere]">
+                                $tidakDijawab = empty($pilihanDipilih);
 
-                                {{ $soal->pertanyaan }}
+                                $jawabanBenar =
+                                    !$tidakDijawab
+                                    && $pilihanDipilih === $pilihanBenar;
 
-                            </p>
+                                $nomorSoal =
+                                    $soal->pivot->nomor_soal
+                                    ?? $loop->iteration;
 
-                            {{-- =========================================
-                                             PILIHAN JAWABAN
-                                        ========================================= --}}
+                                $statusJawaban = $tidakDijawab
+                                    ? 'tidak_dijawab'
+                                    : ($jawabanBenar ? 'benar' : 'salah');
+                            @endphp
 
-                            <div class="space-y-2">
+                            <article
+                                data-detail-soal
+                                data-nomor="{{ $nomorSoal }}"
+                                data-pertanyaan="{{ $soal->pertanyaan }}"
+                                data-tipe="{{ $kodeTipe }}"
+                                data-status="{{ $statusJawaban }}"
+                                class="overflow-hidden rounded-lg
+                                       border border-[#e0e5df] bg-white">
 
-                                @foreach ($soal->pilihanJawabans as $pilihan)
+                                <div class="flex flex-wrap items-center
+                                            justify-between gap-3
+                                            border-b border-[#e8ece8]
+                                            bg-[#fafbf9] px-4 py-3">
 
-                                @php
+                                    <div>
 
-                                $dipilih = in_array(
-                                (string) $pilihan->id,
-                                $pilihanDipilih,
-                                true
-                                );
+                                        <p class="text-sm font-bold text-[#304c3f]">
 
-                                @endphp
+                                            Soal No. {{ $nomorSoal }}
 
-                                <div class="flex min-w-0
-                                                            flex-wrap
-                                                            items-start gap-3
-                                                            rounded-lg
-                                                            border p-3
+                                        </p>
 
-                                                            {{ $pilihan->is_benar
-                                                                ? 'border-[#d3e3d6] bg-[#f0f6f1]'
-                                                                : ($dipilih
-                                                                    ? 'border-red-200 bg-red-50'
-                                                                    : 'border-[#e0e5df] bg-white') }}">
+                                        <p class="mt-1 text-xs text-gray-500">
 
-                                    {{-- KODE JAWABAN --}}
+                                            {{ $kategoriLabels[$soal->tipe_prosedur]
+                                                ?? $soal->tipe_prosedur
+                                                ?? '-' }}
 
-                                    <span class="w-5 shrink-0
-                                                                 text-sm
-                                                                 font-semibold
-                                                                 text-[#304c3f]">
-
-                                        {{ $pilihan->kode }}.
-
-                                    </span>
-
-                                    {{-- TEKS JAWABAN --}}
-
-                                    <p class="min-w-0 flex-1
-                                                              basis-[160px]
-                                                              text-sm
-                                                              leading-6
-                                                              text-gray-700
-                                                              [overflow-wrap:anywhere]">
-
-                                        {{ $pilihan->teks_jawaban }}
-
-                                    </p>
-
-                                    {{-- KETERANGAN JAWABAN --}}
-
-                                    <div class="flex shrink-0
-                                                                flex-wrap
-                                                                items-center
-                                                                justify-end
-                                                                gap-2">
-
-                                        @if ($dipilih)
-
-                                        <span class="text-xs
-                                                                         font-semibold
-
-                                                                         {{ $pilihan->is_benar
-                                                                            ? 'text-[#304c3f]'
-                                                                            : 'text-red-700' }}">
-
-                                            Dipilih
-
-                                        </span>
-
-                                        @endif
-
-                                        @if ($pilihan->is_benar)
-
-                                        <span class="rounded-md
-                                                                         bg-[#4c7b58]
-                                                                         px-2.5 py-1
-                                                                         text-xs
-                                                                         font-semibold
-                                                                         text-white">
-
-                                            Jawaban Benar
-
-                                        </span>
-
-                                        @endif
+                                        </p>
 
                                     </div>
 
+                                    <span class="rounded-md border
+                                                 px-3 py-1 text-xs font-semibold
+                                                 {{ $jawabanBenar
+                                                     ? 'border-[#d3e3d6] bg-[#edf3ee] text-[#4c7b58]'
+                                                     : 'border-red-200 bg-red-50 text-red-700' }}">
+
+                                        {{ $tidakDijawab
+                                            ? 'Tidak Dijawab'
+                                            : ($jawabanBenar ? 'Benar' : 'Salah') }}
+
+                                    </span>
+
                                 </div>
 
-                                @endforeach
+                                <div class="space-y-3 p-4">
 
-                            </div>
+                                    <p class="whitespace-pre-line text-sm
+                                              font-medium leading-6 text-gray-800">
 
-                            {{-- PESERTA TIDAK MENJAWAB --}}
+                                        {{ $soal->pertanyaan }}
 
-                            @if ($tidakDijawab)
+                                    </p>
 
-                            <p class="mt-3 text-xs
-                                                      font-medium
-                                                      text-red-600">
+                                    @foreach ($soal->pilihanJawabans as $pilihan)
 
-                                Peserta tidak memberikan jawaban.
+                                        @php
+                                            $dipilih = in_array(
+                                                (string) $pilihan->id,
+                                                $pilihanDipilih,
+                                                true
+                                            );
+                                        @endphp
 
-                            </p>
+                                        <div class="rounded-lg border px-4 py-3
+                                                    {{ $pilihan->is_benar
+                                                        ? 'border-[#d3e3d6] bg-[#edf3ee]'
+                                                        : ($dipilih
+                                                            ? 'border-red-200 bg-red-50'
+                                                            : 'border-[#e0e5df] bg-white') }}">
 
-                            @endif
+                                            <div class="flex flex-wrap items-start
+                                                        justify-between gap-2">
 
-                        </div>
+                                                <p class="min-w-0 flex-1 text-sm
+                                                          leading-relaxed text-gray-800">
 
-                    </article>
+                                                    <strong>
 
-                    @endforeach
+                                                        {{ $pilihan->kode }}.
 
-                </div>
+                                                    </strong>
 
-            </section>
+                                                    {{ $pilihan->teks_jawaban }}
 
-            @endif
+                                                </p>
+
+                                                <div class="flex flex-wrap gap-2">
+
+                                                    @if ($dipilih)
+
+                                                        <span class="rounded-md
+                                                                     border border-[#c9d4df]
+                                                                     bg-white px-2 py-1
+                                                                     text-xs text-gray-600">
+
+                                                            Dipilih
+
+                                                        </span>
+
+                                                    @endif
+
+                                                    @if ($pilihan->is_benar)
+
+                                                        <span class="rounded-md
+                                                                     border border-[#d3e3d6]
+                                                                     bg-[#edf3ee] px-2 py-1
+                                                                     text-xs font-semibold
+                                                                     text-[#4c7b58]">
+
+                                                            Kunci Jawaban
+
+                                                        </span>
+
+                                                    @endif
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    @endforeach
+
+                                    @if ($tidakDijawab)
+
+                                        <p class="text-xs text-gray-500">
+
+                                            Karyawan tidak memilih jawaban pada soal ini.
+
+                                        </p>
+
+                                    @endif
+
+                                </div>
+
+                            </article>
+
+                        @endforeach
+
+                    </section>
+
+                @endif
 
             @endforeach
 
         </div>
 
-        {{-- =========================================
-             HASIL FILTER KOSONG
-        ========================================= --}}
-
-        <div
-            id="detailJawabanEmpty"
-
-            @if ($totalDetailSoal> 0) hidden @endif
-
-            class="rounded-lg border border-dashed
-            border-[#e0e5df] bg-[#fafbf9]
-            px-5 py-12 text-center
-            [&[hidden]]:!hidden">
-
-            <svg
-                aria-hidden="true"
-
-                class="mx-auto mb-3 h-10 w-10
-                       text-[#9caf9f]"
-
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round">
-
-                <circle cx="10" cy="10" r="6" />
-
-                <path d="m15 15 5 5" />
-
-                <path d="M7.5 10h5" />
-
-            </svg>
+        <div id="detailJawabanEmpty"
+             @if ($totalDetailSoal > 0) hidden @endif
+             class="mt-4 rounded-lg border border-dashed
+                    border-[#e0e5df] bg-[#fafbf9] px-5 py-8 text-center">
 
             <p class="text-sm font-semibold text-gray-700">
 
-                Soal tidak ditemukan.
+                Soal tidak ditemukan
 
             </p>
 
-            <p class="mt-1.5 text-xs text-gray-500">
+            <p class="mt-1 text-xs text-gray-500">
 
-                Tidak ada soal yang sesuai dengan
-                pencarian atau filter yang dipilih.
+                Tidak ada soal yang sesuai dengan pencarian atau filter.
 
             </p>
 
-            <button
-                type="button"
-                id="resetDetailJawabanEmpty"
-
-                class="mt-4 text-sm font-semibold
-                       text-[#4c7b58]
-                       transition-colors
-                       hover:text-[#2c4a3e]
-                       hover:underline">
+            <button type="button"
+                    id="resetDetailJawabanEmpty"
+                    class="mt-3 text-sm font-semibold text-[#4c7b58]
+                           hover:text-[#2c4a3e] hover:underline">
 
                 Reset Pencarian
 
@@ -2253,308 +1642,153 @@ isset($tipeLabels[$normalisasiTipe($soal->tipe_soal)])
 </div>
 
 {{-- =========================================
-     JAVASCRIPT LIVE FILTER DETAIL JAWABAN
+     LIVE FILTER DETAIL JAWABAN
 ========================================= --}}
 
 <script>
-    (() => {
+(() => {
 
-        const container = document.getElementById(
-            'detailJawabanContainer'
-        );
+    const container = document.getElementById('detailJawabanContainer');
 
-        const searchInput = document.getElementById(
-            'searchDetailJawaban'
-        );
+    const searchInput = document.getElementById('searchDetailJawaban');
 
-        const tipeInput = document.getElementById(
-            'filterTipeSoal'
-        );
+    const tipeInput = document.getElementById('filterTipeSoal');
 
-        const statusInput = document.getElementById(
-            'filterStatusJawaban'
-        );
+    const statusInput = document.getElementById('filterStatusJawaban');
 
-        const resetButton = document.getElementById(
-            'resetDetailJawaban'
-        );
+    const resetButton = document.getElementById('resetDetailJawaban');
 
-        const resetEmptyButton = document.getElementById(
-            'resetDetailJawabanEmpty'
-        );
+    const resetEmpty = document.getElementById('resetDetailJawabanEmpty');
 
-        const jumlahSoal = document.getElementById(
-            'jumlahDetailJawaban'
-        );
+    const jumlah = document.getElementById('jumlahDetailJawaban');
 
-        const emptyState = document.getElementById(
-            'detailJawabanEmpty'
-        );
+    const empty = document.getElementById('detailJawabanEmpty');
 
-        if (
-            !container ||
-            !searchInput ||
-            !tipeInput ||
-            !statusInput ||
-            !resetButton ||
-            !jumlahSoal ||
-            !emptyState
-        ) {
-            return;
-        }
+    if (
+        !container ||
+        !searchInput ||
+        !tipeInput ||
+        !statusInput ||
+        !resetButton ||
+        !jumlah ||
+        !empty
+    ) {
+        return;
+    }
 
-        /*
-        |--------------------------------------------------------------------------
-        | DATA SOAL DAN GRUP
-        |--------------------------------------------------------------------------
-        */
+    const cards = Array.from(
+        container.querySelectorAll('[data-detail-soal]')
+    );
 
-        const cards = Array.from(
-            container.querySelectorAll('[data-detail-soal]')
-        );
+    const groups = Array.from(
+        container.querySelectorAll('[data-grup-tipe]')
+    );
 
-        const groups = Array.from(
-            container.querySelectorAll('[data-grup-tipe]')
-        );
+    const filterJawaban = () => {
 
-        const totalSoal = cards.length;
+        const search = searchInput.value
+            .trim()
+            .toLowerCase();
 
-        /*
-        |--------------------------------------------------------------------------
-        | NORMALISASI TEKS
-        |--------------------------------------------------------------------------
-        */
+        const tipe = tipeInput.value;
 
-        function normalizeText(value) {
+        const status = statusInput.value;
 
-            return String(value ?? '')
-                .toLowerCase()
-                .trim()
-                .replace(/\s+/g, ' ');
+        let visibleCount = 0;
 
-        }
+        cards.forEach(card => {
 
-        /*
-        |--------------------------------------------------------------------------
-        | LIVE FILTER
-        |--------------------------------------------------------------------------
-        */
+            const nomor = String(card.dataset.nomor ?? '')
+                .toLowerCase();
 
-        function filterDetailJawaban() {
+            const pertanyaan = String(
+                card.dataset.pertanyaan ?? ''
+            ).toLowerCase();
 
-            const keyword = normalizeText(
-                searchInput.value
+            const cocokSearch =
+                !search ||
+                nomor.includes(search) ||
+                pertanyaan.includes(search);
+
+            const cocokTipe =
+                !tipe ||
+                card.dataset.tipe === tipe;
+
+            const cocokStatus =
+                !status ||
+                card.dataset.status === status;
+
+            const tampil =
+                cocokSearch &&
+                cocokTipe &&
+                cocokStatus;
+
+            card.hidden = !tampil;
+
+            if (tampil) {
+                visibleCount++;
+            }
+
+        });
+
+        groups.forEach(group => {
+
+            const groupCards = Array.from(
+                group.querySelectorAll('[data-detail-soal]')
             );
 
-            const tipe = tipeInput.value;
+            group.hidden = !groupCards.some(
+                card => !card.hidden
+            );
 
-            const status = statusInput.value;
+        });
 
-            let jumlahDitampilkan = 0;
+        jumlah.textContent = `${visibleCount} Soal`;
 
-            cards.forEach((card) => {
+        empty.hidden = visibleCount > 0;
 
-                const nomor = normalizeText(
-                    card.dataset.nomor
-                );
+    };
 
-                const pertanyaan = normalizeText(
-                    card.dataset.pertanyaan
-                );
+    const resetFilter = () => {
 
-                const tipeSoal = card.dataset.tipe;
+        searchInput.value = '';
 
-                const statusJawaban = card.dataset.status;
+        tipeInput.value = '';
 
-                /*
-                 * Pencarian nomor dan pertanyaan.
-                 */
+        statusInput.value = '';
 
-                const cocokSearch =
-                    keyword === '' ||
-                    nomor.includes(keyword) ||
-                    `soal ${nomor}`.includes(keyword) ||
-                    pertanyaan.includes(keyword);
+        filterJawaban();
 
-                /*
-                 * Filter tipe soal.
-                 */
+    };
 
-                const cocokTipe =
-                    tipe === '' ||
-                    tipeSoal === tipe;
+    searchInput.addEventListener(
+        'input',
+        filterJawaban
+    );
 
-                /*
-                 * Filter status jawaban.
-                 *
-                 * Tidak dijawab tetap termasuk
-                 * jawaban salah dalam penilaian.
-                 */
+    tipeInput.addEventListener(
+        'change',
+        filterJawaban
+    );
 
-                const cocokStatus =
-                    status === '' ||
-                    statusJawaban === status ||
-                    (
-                        status === 'salah' &&
-                        statusJawaban === 'tidak_dijawab'
-                    );
+    statusInput.addEventListener(
+        'change',
+        filterJawaban
+    );
 
-                const tampilkan =
-                    cocokSearch &&
-                    cocokTipe &&
-                    cocokStatus;
+    resetButton.addEventListener(
+        'click',
+        resetFilter
+    );
 
-                card.hidden = !tampilkan;
+    resetEmpty?.addEventListener(
+        'click',
+        resetFilter
+    );
 
-                if (tampilkan) {
+    filterJawaban();
 
-                    jumlahDitampilkan++;
-
-                }
-
-            });
-
-            /*
-            |--------------------------------------------------------------------------
-            | UPDATE JUMLAH SOAL PER GRUP
-            |--------------------------------------------------------------------------
-            */
-
-            groups.forEach((group) => {
-
-                const soalGrup = Array.from(
-                    group.querySelectorAll(
-                        '[data-detail-soal]'
-                    )
-                );
-
-                const jumlahGrup = soalGrup.filter(
-                    (card) => !card.hidden
-                ).length;
-
-                const jumlahLabel = group.querySelector(
-                    '[data-jumlah-grup]'
-                );
-
-                if (jumlahLabel) {
-
-                    jumlahLabel.textContent =
-                        `${jumlahGrup} Soal`;
-
-                }
-
-                /*
-                 * Sembunyikan grup jika
-                 * tidak memiliki hasil.
-                 */
-
-                group.hidden = jumlahGrup === 0;
-
-            });
-
-            /*
-            |--------------------------------------------------------------------------
-            | UPDATE TOTAL HASIL
-            |--------------------------------------------------------------------------
-            */
-
-            const filterAktif =
-                keyword !== '' ||
-                tipe !== '' ||
-                status !== '';
-
-            jumlahSoal.textContent = filterAktif
-
-                ?
-                `${jumlahDitampilkan} dari ${totalSoal} Soal`
-
-                :
-                `${jumlahDitampilkan} Soal`;
-
-            /*
-             * Tampilkan kondisi hasil kosong.
-             */
-
-            emptyState.hidden =
-                jumlahDitampilkan !== 0;
-
-            container.hidden =
-                jumlahDitampilkan === 0;
-
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | PENCARIAN LANGSUNG SAAT MENGETIK
-        |--------------------------------------------------------------------------
-        */
-
-        searchInput.addEventListener(
-            'input',
-            filterDetailJawaban
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | FILTER TIPE SOAL
-        |--------------------------------------------------------------------------
-        */
-
-        tipeInput.addEventListener(
-            'change',
-            filterDetailJawaban
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | FILTER STATUS JAWABAN
-        |--------------------------------------------------------------------------
-        */
-
-        statusInput.addEventListener(
-            'change',
-            filterDetailJawaban
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | RESET FILTER
-        |--------------------------------------------------------------------------
-        */
-
-        function resetFilter() {
-
-            searchInput.value = '';
-
-            tipeInput.value = '';
-
-            statusInput.value = '';
-
-            filterDetailJawaban();
-
-            searchInput.focus();
-
-        }
-
-        resetButton.addEventListener(
-            'click',
-            resetFilter
-        );
-
-        resetEmptyButton?.addEventListener(
-            'click',
-            resetFilter
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | INISIALISASI FILTER
-        |--------------------------------------------------------------------------
-        */
-
-        filterDetailJawaban();
-
-    })();
+})();
 </script>
 
 @endsection
